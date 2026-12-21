@@ -1,7 +1,7 @@
 @echo off
-rem Builds 7-Widget-1.0.0.exe into the "dist" folder at the top of the repo.
+rem Builds 7-Widget-1.1.0.exe into the "dist" folder at the top of the repo.
 cd /d "%~dp0"
-set NAME=7-Widget-1.0.0
+set NAME=7-Widget-1.1.0
 echo Installing dependencies...
 python -m pip install -q -r requirements.txt
 if errorlevel 1 goto fail
@@ -14,7 +14,7 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --log-level WARN 
   --collect-all winrt --collect-all winrt_runtime --collect-all pystray --collect-all webview ^
   --collect-all pycaw --collect-submodules comtypes ^
   --hidden-import winrt.windows.foundation.collections --hidden-import winrt.windows.foundation ^
-  --hidden-import liner_state --hidden-import liner_idb ^
+  --hidden-import liner_state --hidden-import liner_idb --hidden-import updater ^
   app.py
 if errorlevel 1 goto fail
 echo.

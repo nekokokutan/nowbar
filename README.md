@@ -28,7 +28,7 @@
 
 ## ✦ Get it into OBS
 
-1. Download `7-Widget-1.0.0.exe` from [Releases](../../releases/latest) and open it. No install, it just runs.
+1. Download `7-Widget-1.1.0.exe` from [Releases](../../releases/latest) and open it. No install, it just runs.
 2. Pick a layout and a cover style in the panel. The preview updates as you click.
 3. Click **Copy link**.
 4. In OBS: **Sources → + → Browser**, paste the link in **URL** and set it to **800 × 600**. If you raise **Size** in the panel, make the source bigger too.
@@ -45,6 +45,7 @@ Play a song and it shows up. Pause it and it hides, if you want it to (the **Vis
 - **Liner:** if Liner doesn't show up in Windows' list, 7-Widget reads Liner's own files to keep up. It only reads them, it never changes them.
 - **Profiles:** each profile has its own look and its own link, so a "Just chatting" scene and a "Gaming" scene can have different cards.
 - **Tray:** the ↓ button sends it to the tray, where it keeps OBS showing the music. The X asks before quitting. It can also start with Windows.
+- **Updates:** it checks GitHub every few hours and asks before updating. Say yes and it swaps itself and comes back in a few seconds. You can also check from the tray icon. (1.0.0 doesn't have this, so grab 1.1.0 once.)
 - **Stays on your PC:** the widget is served from `127.0.0.1`, which only your own PC can open. No account, no sign-in.
 
 ## ✦ For developers
@@ -60,6 +61,7 @@ python app.py
 - `app.py` is the window and tray. `server.py` reads the media session and serves the panel, the widget and a small JSON API on `127.0.0.1`.
 - `widget.html` is the OBS page. `settings.html` is the panel.
 - `liner_idb.py` and `liner_state.py` read Liner's state, read-only.
+- `updater.py` checks `version.json` (key `widget`) in [nekokokutan/ae-plugins](https://github.com/nekokokutan/ae-plugins) and swaps the .exe after a SHA-256 check.
 - `make_icon.py` rebuilds `icon.ico`.
 - `build.bat` builds the .exe with PyInstaller (one file, windowed) into `dist\`.
 

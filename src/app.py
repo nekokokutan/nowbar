@@ -1,6 +1,6 @@
 """7-Widget - desktop app (settings window + tray icon).
 
-Run:   python app.py        Build the .exe:  build.bat  (writes ..\\dist\\7-Widget-1.0.0.exe)
+Run:   python app.py        Build the .exe:  build.bat  (writes ..\\7-Widget.exe)
 """
 import ctypes
 import json
@@ -15,6 +15,7 @@ import zlib
 from ctypes import wintypes
 
 import server
+import updater
 
 APP_NAME = "NowPlayingWidget"  # name of the "start with Windows" registry value (kept for older installs)
 WINDOW_TITLE = "7-Widget"
@@ -33,14 +34,24 @@ TEXTS = {
            "quit": "Encerrar", "q1": "Encerrar o 7-Widget?\n\nO OBS vai parar de mostrar a música.",
            "q2": "Tem certeza? Esta é a segunda confirmação.",
            "tray": "Continuo rodando aqui na bandeja. Clique duas vezes no ícone para abrir o painel.",
-           "copied": "Link copiado! Cole numa fonte Navegador do OBS."},
+           "copied": "Link copiado! Cole numa fonte Navegador do OBS.",
+           "upd": "Procurar atualização",
+           "upd_ask": "Tem uma versão nova do 7-Widget: {new} (você tem a {cur}).\n\nAtualizar agora? Leva alguns segundos e o widget volta sozinho.",
+           "upd_getting": "Baixando o 7-Widget {v}…",
+           "upd_none": "Você já tem a versão mais nova ({v}).",
+           "upd_fail": "Não deu para atualizar agora. Abrindo a página de download."},
     "en": {"moved": "Port {old} is used by another program, so the widget now uses port {new}.\n\n"
                     "Copy the link again in the panel and paste it into the OBS source.",
            "open": "Open panel", "copy": "Copy widget link", "startup": "Start with Windows",
            "quit": "Quit", "q1": "Quit 7-Widget?\n\nOBS will stop showing the music.",
            "q2": "Are you sure? This is the second confirmation.",
            "tray": "Still running here in the tray. Double-click the icon to open the panel.",
-           "copied": "Link copied! Paste it into an OBS Browser source."},
+           "copied": "Link copied! Paste it into an OBS Browser source.",
+           "upd": "Check for updates",
+           "upd_ask": "A new 7-Widget is out: {new} (you have {cur}).\n\nUpdate now? It takes a few seconds and the widget comes back on its own.",
+           "upd_getting": "Downloading 7-Widget {v}…",
+           "upd_none": "You already have the latest version ({v}).",
+           "upd_fail": "Couldn't update right now. Opening the download page."},
 }
 
 
@@ -221,10 +232,19 @@ def run_tray():
         Item(lambda _: tr("open"), lambda: show_window(), default=True),
         Item(lambda _: tr("copy"), lambda: copy_link()),
         Item(lambda _: tr("startup"), lambda: startup_set(not startup_get()), checked=lambda _: startup_get()),
+        Item(lambda _: tr("upd"), lambda: threading.Thread(target=check_updates, args=(True,), daemon=True).start()),
         pystray.Menu.SEPARATOR,
         Item(lambda _: tr("quit"), lambda: quit_app()),
     ))
     tray.run()
+
+
+def ask_update(text):
+    return ctypes.windll.user32.MessageBoxW(None, text, WINDOW_TITLE, MB_YESNO | 0x40 | 0x40000) == IDYES  # info icon, topmost
+
+
+def check_updates(manual=False):
+    updater.check(ask_update, notify, lambda: quit_app(confirm=False), tr, manual=manual)
 
 
 def on_closing():
@@ -251,6 +271,10 @@ def main():
     global window
     if not single_instance():
         return
+    if "--update-test" in sys.argv:  # test the self-update without a window or popups
+        updater.cleanup()
+        updater.check(lambda t: True, print, lambda: os._exit(0), tr, manual=True)
+        os._exit(0)
     if "--headless" in sys.argv:  # server only, no window (for testing)
         server.hooks.update(quit=lambda: os._exit(0))
         server.start_server()
@@ -267,6 +291,7 @@ def main():
         threading.Thread(target=lambda: ctypes.windll.user32.MessageBoxW(
             None, tr("moved").format(old=old, new=new), WINDOW_TITLE, 0x40), daemon=True).start()
     threading.Thread(target=run_tray, daemon=True).start()
+    updater.start(ask_update, notify, lambda: quit_app(confirm=False), tr)
     window = webview.create_window(WINDOW_TITLE, server.URL + "/", width=800, height=760, min_size=(660, 460),
                                    frameless=True, easy_drag=False, background_color="#161616", js_api=Api())
     window.events.closing += on_closing
