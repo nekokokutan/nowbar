@@ -24,6 +24,7 @@ import sys
 import threading
 import time
 import urllib.parse
+import webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -138,9 +139,10 @@ GLOBAL_DEFAULTS = {
     "fileOutput": False,
     "fileFormat": "{artist} - {title}",
 }
-UI_DEFAULTS = {"active": MAIN_PROFILE, "previewH": 240, "tab": "visual", "lang": "pt",  # lang = interface
+UI_DEFAULTS = {"active": MAIN_PROFILE, "previewH": 220, "tab": "visual", "lang": "pt",  # lang = interface
                "port": DEFAULT_PORT, "skipVersion": "",
-               "autoUpdate": True, "autoTried": ""}  # autoTried: version already installed by itself (never loops)
+               "guide": True,  # show the OBS steps after copying the link
+               "autoInstall": False, "autoTried": ""}  # autoTried: version already installed by itself (never loops)
 
 # Windows PlaybackStatus enum
 STATUS = {0: "closed", 1: "opened", 2: "changing", 3: "stopped", 4: "playing", 5: "paused"}
@@ -700,6 +702,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path, _, query = self.path.partition("?")
         if path == "/api/now":
+            if "obs=" in query:  # the widget inside OBS says whether it is live or recording
+                updater.obs_says("obs=1" in query)
             with lock:
                 body = dict(state)
                 body["sv"] = settings_version
@@ -731,6 +735,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(404, b"", "text/plain")
         if path == "/widget":
             return self.send_file("widget.html", "text/html; charset=utf-8")
+        if path == "/icon":
+            return self.send_file("icon.ico", "image/x-icon")
         if path in ("/", "/settings"):
             return self.send_file("settings.html", "text/html; charset=utf-8")
         return self.send(404, b"not found", "text/plain")
@@ -767,6 +773,10 @@ class Handler(BaseHTTPRequestHandler):
                 os.startfile(DATA_DIR)
             except Exception as e:
                 log("open folder error:", repr(e))
+            return self.send_json({"ok": True})
+        if path == "/api/open-github":
+            changes = self.read_body().get("page") == "changes"
+            webbrowser.open(updater.REPO + ("/blob/main/CHANGELOG.md" if changes else ""))
             return self.send_json({"ok": True})
         if path == "/api/idle-cover":
             body = self.read_body()

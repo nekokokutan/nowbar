@@ -1,0 +1,31 @@
+# Changelog
+
+## 1.3.0 (2026-12-21)
+
+- New panel: sidebar, the preview always in sight, and a short explanation next to the options that need one.
+- Copying the link shows the four steps to add it to OBS, with the right size for your card.
+- When a new version is out, a window shows what changed: Update now, Later or Skip this version. Never during a live or a recording.
+- Updates no longer install without asking. If you prefer that, turn on Update without asking in Settings.
+- The Pill and Poster layouts were fixed, and the Terminal layout now follows the card language.
+- Opening Nowbar right after closing it works every time.
+
+## 1.2.0 (2026-12-21)
+
+- 7-Widget is now called Nowbar. Your profiles, settings and OBS links stay as they are.
+- New icon, and the panel now uses the pink of the icon.
+- Updates by itself: it downloads the new version, checks the file, swaps it and reopens in a few seconds.
+- To be asked first, turn off "Update by itself" in the Advanced tab.
+
+## 1.1.0 (2026-12-21)
+
+- The panel tells you when a new version is out, with Update now, Later and Skip this version.
+- The Advanced tab shows your version and has a button to check for updates.
+- If you have 1.0.0, download this one once by hand.
+
+## 1.0.0 (2026-12-21)
+
+- First public release, still named 7-Widget.
+- Shows the song playing on Windows in OBS, with the cover and the time.
+- 11 layouts, 21 fonts and colors taken from the cover.
+- Profiles: each one has its own look and its own link, for different scenes.
+- A single .exe, with no install and no account.

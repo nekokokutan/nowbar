@@ -23,6 +23,12 @@
   body.align-center #stage { transform-origin: top center; }
   body.align-right #stage { transform-origin: top right; }
 
+  /* panel preview: centered in height and shrunk to fit; OBS never gets this */
+  body.preview { height: 100vh; min-height: 0; align-items: center; padding: 14px 24px 44px; }
+  body.preview #stage { transform: scale(calc(var(--scale) * var(--fit, 1))); transform-origin: left center; flex: none; }
+  body.preview.align-center #stage { transform-origin: center; }
+  body.preview.align-right #stage { transform-origin: right center; }
+
   /* ---------- card base ---------- */
   #card {
     position: relative; display: none; flex-direction: column; overflow: hidden; box-sizing: border-box; color: var(--fg);
@@ -32,7 +38,7 @@
   #card.visible { display: flex; }
   body.noshadow #card { box-shadow: none !important; }
   body.border #card { outline: 1px solid var(--border-c); outline-offset: -1px; }
-  #card.ghost { opacity: .3; filter: grayscale(1); }
+  #card.ghost { opacity: .5 !important; }
   #bg { position: absolute; inset: 0; background: center/cover no-repeat; z-index: 0; display: none; pointer-events: none; }
   #glow { position: absolute; inset: -40%; background: center/cover no-repeat; filter: blur(42px) saturate(160%); opacity: 0; z-index: 0; transition: opacity .6s; pointer-events: none; }
   #card.glow #glow { opacity: .5; }
@@ -124,7 +130,7 @@
   .skin-shell #body { padding: 12px; }
   .skin-shell #cover { width: 60px; height: 60px; border-radius: calc(4px * var(--round)); }
   .skin-shell #title { font-size: 14px; font-weight: 600; } .skin-shell #title::before { content: "> "; color: var(--fill); }
-  .skin-shell #artist { font-size: 12px; } .skin-shell #artist::before { content: "  by "; }
+  .skin-shell #artist { font-size: 12px; } .skin-shell #artist::before { content: "  de "; } html[lang=en] .skin-shell #artist::before { content: "  by "; }
   .skin-shell #track { background: rgba(128,128,128,.16); border-radius: 0; height: 6px; } .skin-shell #fill { border-radius: 0; }
 
   .skin-discord #card { width: 330px; padding: 12px 14px 14px; border-radius: calc(8px * var(--round)); }
@@ -143,8 +149,8 @@
   .skin-pill #cover { width: 40px; height: 40px; border-radius: 50%; }
   .skin-pill #meta { gap: 0; }
   .skin-pill #title { font-size: 14px; } .skin-pill #artist { font-size: 12px; }
-  .skin-pill #progress { position: absolute; left: 22px; right: 22px; bottom: 0; margin: 0; }
-  .skin-pill #track { height: 2px; border-radius: 0; background: transparent; }
+  .skin-pill #progress { position: absolute; left: 28px; right: 28px; bottom: 0; margin: 0; }
+  .skin-pill #track { height: 2px; }
   .skin-pill #cur, .skin-pill #dur { display: none; }
 
   /* new: glass */
@@ -176,6 +182,7 @@
   .skin-spotlight #meta, .skin-spotlight #artist, .skin-spotlight #progress, .skin-spotlight #label,
   .skin-spotlight #albumLine, .skin-spotlight #nextLine, .skin-spotlight #sourceLine { --muted: rgba(255,255,255,.72); --track: rgba(255,255,255,.22); }
   .skin-spotlight #title { font-size: 19px; } .skin-spotlight #artist { font-size: 13.5px; }
+  .skin-spotlight #pauseIco { bottom: 26%; }
   .skin-spotlight #bars { position: absolute; top: 12px; right: 12px; z-index: 3; }
 
   /* ---------- reveal / exit animations ---------- */
@@ -281,7 +288,7 @@
 
   function applySettings(s) {
     S = s;
-    document.body.className = ['skin-' + s.skin, 'align-' + (s.align || 'left'), s.shadow === false ? 'noshadow' : '',
+    document.body.className = [PREVIEW ? 'preview' : '', 'skin-' + s.skin, 'align-' + (s.align || 'left'), s.shadow === false ? 'noshadow' : '',
       s.border ? 'border' : '', s.uppercase ? 'upper' : '', s.textOutline ? 'outline' : ''].join(' ');
     // Custom background color: replaces the theme's card color; text turns dark on light backgrounds.
     const bg = /^#([0-9a-f]{6})$/i.exec(s.bgColor || '');
@@ -340,7 +347,13 @@
       line.classList.add('marquee');
     }
   }
-  const fitAll = () => { fitMarquee('titleLine', 'title'); fitMarquee('artistLine', 'artist'); fitMarquee('nextLine', 'next'); };
+  function fitPreview() {
+    if (!PREVIEW || !card.offsetHeight) return;
+    const k = (S && S.scale) || 1;
+    root.style.setProperty('--fit', Math.min(1, (innerHeight - 58) / (card.offsetHeight * k), (innerWidth - 48) / (card.offsetWidth * k)));
+  }
+  if (PREVIEW) { new ResizeObserver(fitPreview).observe(card); addEventListener('resize', fitPreview); }
+  const fitAll = () => { fitPreview(); fitMarquee('titleLine', 'title'); fitMarquee('artistLine', 'artist'); fitMarquee('nextLine', 'next'); };
 
   function setArt(url) {
     const v = url ? `url("${url}")` : 'none';
@@ -363,7 +376,9 @@
 
   // In the preview the card always stays on screen; when OBS would hide it, it's dimmed
   // and the panel says why.
+  let why = '';
   function setObs(visible, reason, extra) {
+    why = reason;
     obsVisible = visible;
     if (PREVIEW) {
       show();
@@ -394,7 +409,9 @@
       }
       return;
     }
+    clearTimeout(changeTimer);
     if (d.status === 'paused' && S.hideOnPause) {
+      if (!obsVisible && why !== 'paused-hidden') return setObs(false, 'paused-hidden');
       if (obsVisible && !hideTimer) {
         const secs = S.hideDelay || 0;
         if (secs > 0) setObs(true, 'paused-wait', secs);
@@ -479,9 +496,18 @@
     lastKey = '';  // re-render texts (idle texts may have changed)
   }
 
+  // Inside OBS: tell the panel when a live or a recording is on, so an update never interrupts it.
+  // An OBS that doesn't share its status counts as live.
+  let onAir = null;
+  if (!PREVIEW && (window.obsstudio || / OBS\//.test(navigator.userAgent))) {
+    onAir = 1;
+    const ask = () => { try { obsstudio.getStatus(s => { if (s) onAir = s.streaming || s.recording ? 1 : 0; }); } catch {} };
+    ask(); setInterval(ask, 5000);
+  }
+
   async function poll() {
     try {
-      const r = await fetch('/api/now' + (PREVIEW ? '?demo=1' : ''), { cache: 'no-store' });
+      const r = await fetch('/api/now' + (PREVIEW ? '?demo=1' : onAir === null ? '' : '?obs=' + onAir), { cache: 'no-store' });
       const d = await r.json();
       if (d.sv !== sv) await loadSettings();
       render(d);

@@ -3,543 +3,928 @@
 <head>
 <meta charset="utf-8">
 <title>Nowbar</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/icon">
 <style>
-  /* Gray panel with one accent: the pink of the icon (--acc, --acc2 when hovered or pressed). */
+  /* Apple-like dark panel: a stage with the card on top, glass sidebar, grouped settings.
+     One accent, the pink of the icon, only on what can be clicked or is on. */
   :root {
     color-scheme: dark;
-    --bg: #161616; --panel: #1b1b1b; --raised: #222222; --hover: #2a2a2a; --line: #2a2a2a; --line2: #363636;
-    --fg: #ececec; --muted: #8e8e8e; --dim: #5e5e5e; --acc: #f866a8; --acc2: #c72670; --acc-ink: #111111; --input: #111111;
+    --bg: #1b1a1c; --menu: #38363a; --sheet: #2b292d;
+    --card: rgba(255,255,255,.055); --fill: rgba(255,255,255,.1); --fill-2: rgba(255,255,255,.16); --fill-3: rgba(255,255,255,.22); --field: rgba(0,0,0,.28);
+    --text: rgba(255,255,255,.93); --text-2: rgba(255,255,255,.62); --line: rgba(255,255,255,.085); --edge: rgba(255,255,255,.15);
+    --acc: #d6337f; --acc-hi: #e2468f; --acc-lo: #b92568; --tint: #ff8fc0; --ring: rgba(255,143,192,.7); --red: #ff7a72;
+    --spring: cubic-bezier(.2,.9,.25,1); --side: 212px;
+    font: 400 13px/17px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 12px/1.35 Inter, system-ui, "Segoe UI", sans-serif; overflow: hidden; }
-  body { display: grid; grid-template-rows: 32px 42px 1fr; border: 1px solid var(--line); }
-  ::selection { background: var(--acc2); color: #fff; }
+  @media (prefers-contrast: more) { :root { --card: rgba(255,255,255,.08); --text: #fff; --text-2: rgba(255,255,255,.85); --line: rgba(255,255,255,.32); --edge: rgba(255,255,255,.5); } }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body { background: var(--bg); color: var(--text); user-select: none; position: relative; }
+  button, input, select { font: inherit; color: inherit; }
+  button { border: 0; background: none; padding: 0; text-align: inherit; }
+  svg { display: block; flex: none; }
+  .ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  :focus { outline: none; }
+  :focus-visible { outline: 3px solid var(--ring); outline-offset: 1px; }
+  ::selection { background: var(--acc); color: #fff; }
+  .one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  #titlebar { display: flex; align-items: center; background: var(--panel); border-bottom: 1px solid var(--line); user-select: none; }
-  #titlebar .name { padding: 0 12px; font-weight: 600; font-size: 11.5px; color: var(--muted); flex: 1; }
-  #titlebar .wb { width: 40px; height: 32px; display: flex; align-items: center; justify-content: center; color: var(--muted); cursor: pointer; }
-  #titlebar .wb:hover { background: var(--hover); color: var(--fg); }
-  #titlebar .wb.x:hover { background: #3a3a3a; color: #fff; }
-  #titlebar svg { width: 11px; height: 11px; stroke: currentColor; stroke-width: 1.3; fill: none; }
+  /* light from the cover of the song, behind the glass */
+  #amb { position: absolute; left: -60px; top: -60px; width: 420px; height: calc(100% + 120px); background: center/cover no-repeat; filter: blur(70px) saturate(150%); opacity: 0; transition: opacity 1s; pointer-events: none; }
+  #amb.on { opacity: .24; }
 
-  header { display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--line); min-width: 0; }
-  header input { flex: 1; min-width: 120px; }
-  #profile { width: 132px; flex: none; }
-  #uiLang { width: 62px; flex: none; padding-left: 26px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238e8e8e' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 7px center; }
-  #status { color: var(--muted); font-size: 11px; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* sidebar */
+  #side { position: absolute; z-index: 3; left: 10px; top: 10px; bottom: 10px; width: var(--side); display: flex; flex-direction: column; border-radius: 18px; corner-shape: superellipse(1.4); background: linear-gradient(rgba(255,255,255,.09), rgba(255,255,255,.045)); box-shadow: inset 0 0 0 .5px var(--edge), inset 0 1px 0 rgba(255,255,255,.12), 0 10px 30px rgba(0,0,0,.28); padding: 8px; }
+  #brand { display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 8px; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  #brand img { width: 24px; height: 24px; }
+  #nav { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; scrollbar-width: none; min-height: 0; flex: 1; padding: 3px; margin: -3px; }
+  .tab { display: flex; align-items: center; gap: 10px; height: 34px; flex: none; padding: 0 10px; border-radius: 10px; }
+  .tab .ic { color: var(--text-2); }
+  .tab:hover { background: rgba(255,255,255,.06); }
+  .tab:active { background: var(--fill-2); }
+  .tab.on { background: var(--fill-2); font-weight: 600; }
+  .tab.on .ic { color: var(--tint); }
+  .tab.gap { margin-top: 10px; }
+  #updPill { display: none; align-items: center; justify-content: center; height: 32px; border-radius: 16px; background: var(--acc); color: #fff; font-weight: 600; margin: 8px 2px 2px; flex: none; }
+  #updPill:hover { background: var(--acc-hi); }
+  #np { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 7px; border-radius: 12px; background: rgba(0,0,0,.2); width: 100%; flex: none; }
+  #np:hover { background: rgba(0,0,0,.32); }
+  #npArt { width: 36px; height: 36px; border-radius: 7px; background: var(--fill) center/cover no-repeat; display: grid; place-items: center; color: var(--text-2); flex: none; }
+  #np div { min-width: 0; flex: 1; }
+  #np b { display: block; font-weight: 600; font-size: 12px; line-height: 16px; }
+  #np small { display: block; font-size: 11px; line-height: 15px; color: var(--text-2); }
 
-  button { font: inherit; border: 1px solid var(--line2); background: var(--raised); color: var(--fg); padding: 6px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
-  button:hover { background: var(--hover); }
-  button.primary { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); font-weight: 600; }
-  button.primary:hover { background: var(--acc2); border-color: var(--acc2); color: #fff; }
-  button:disabled { opacity: .4; cursor: default; }
-  select, input[type=text] { background-color: var(--input); border: 1px solid var(--line); color: var(--fg); padding: 6px 8px; border-radius: 6px; font: inherit; width: 100%; outline: none; }
-  select:focus, input[type=text]:focus { border-color: var(--acc); }
-  input[type=range] { width: 130px; vertical-align: middle; accent-color: var(--acc); }
+  /* right side */
+  #main { position: absolute; inset: 0 0 0 calc(var(--side) + 20px); display: grid; grid-template-rows: 60px var(--ph, 220px) 15px minmax(0,1fr); }
+  #bar { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 0; min-width: 0; }
+  #bar .sp { flex: 1; }
+  .wb { width: 32px; height: 32px; border-radius: 16px; display: grid; place-items: center; color: var(--text-2); flex: none; }
+  .wb svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 1.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .wb:hover { background: var(--fill); color: var(--text); }
+  .wb:active { background: var(--fill-2); }
+  .wb.x:hover { background: #c42b1c; color: #fff; }
 
-  main { display: grid; grid-template-rows: var(--ph, 240px) 7px 34px 1fr; min-height: 0; }
-  #previewWrap { padding: 8px 10px 6px; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
-  #preview { flex: 1; min-height: 0; width: 100%; border: 0; border-radius: 8px; background: #121212 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='8' height='8' fill='%231a1a1a'/%3E%3Crect x='8' y='8' width='8' height='8' fill='%231a1a1a'/%3E%3C/svg%3E"); }
-  #chip { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--muted); min-height: 15px; }
-  #chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); flex: none; }
-  #chip.off i { background: transparent; box-shadow: inset 0 0 0 1.5px #6e6e6e; }
-  #chip button { padding: 2px 8px; font-size: 11px; margin-left: auto; }
-  #divider { background: var(--line); cursor: ns-resize; position: relative; }
-  #divider::after { content: ""; position: absolute; left: 50%; top: 2px; width: 36px; height: 3px; margin-left: -18px; border-radius: 3px; background: #4a4a4a; }
-  #divider:hover, #divider.on { background: #3a3a3a; }
-  #divider:hover::after, #divider.on::after { background: var(--acc); }
+  #stage { position: relative; margin-right: 10px; min-height: 0; border-radius: 18px; corner-shape: superellipse(1.4); overflow: hidden; background: #38373b conic-gradient(#403f43 25%, transparent 0 50%, #403f43 0 75%, transparent 0) 0 0/24px 24px; box-shadow: inset 0 0 0 .5px var(--edge); }
+  #preview { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; color-scheme: light; }
+  #chip { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .pill { pointer-events: auto; height: 28px; padding: 0 12px; border-radius: 14px; background: rgba(48,46,50,.86); box-shadow: inset 0 0 0 .5px var(--edge); font-size: 12px; line-height: 28px; min-width: 0; }
+  button.pill:hover { background: rgba(70,67,73,.92); }
+  button.pill:active { background: rgba(92,88,96,.92); }
+  button.pill { flex: none; }
+  #chipText { pointer-events: none; }
+  #divider { cursor: ns-resize; position: relative; margin-right: 10px; }
+  #divider::after { content: ""; position: absolute; left: 50%; top: 6px; width: 34px; height: 4px; margin-left: -17px; border-radius: 3px; background: var(--fill-2); transition: background .15s, width .2s var(--spring), margin .2s var(--spring); }
+  #divider:hover::after, #divider.on::after { background: var(--text-2); width: 46px; margin-left: -23px; }
 
-  #tabs { display: flex; gap: 2px; padding: 0 8px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
-  .tab { padding: 0 10px; display: flex; align-items: center; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; font-weight: 500; white-space: nowrap; user-select: none; }
-  .tab:hover { color: var(--fg); }
-  .tab.on { color: var(--fg); border-bottom-color: var(--acc); }
+  #form { overflow-y: auto; padding: 4px 10px 24px 4px; scrollbar-width: none; mask: linear-gradient(transparent, #000 10px, #000 calc(100% - 22px), transparent); }
+  #form::-webkit-scrollbar { display: none; }
+  #form:focus-visible { outline: none; }
+  .pane { display: none; max-width: 760px; margin: 0 auto; padding-top: 6px; } .pane.on { display: block; animation: pane .22s ease-out; }
+  @keyframes pane { from { opacity: 0; transform: translateY(5px); } }
+  h2 { font-size: 13px; line-height: 17px; font-weight: 600; margin: 20px 0 8px 12px; }
+  .pane > h2:first-child { margin-top: 0; }
+  .note { font-size: 12px; line-height: 16px; color: var(--text-2); margin: 7px 12px 0; }
+  .note:empty { display: none; }
 
-  #form { overflow-y: auto; padding: 10px 14px 20px; }
-  #form::-webkit-scrollbar { width: 8px; } #form::-webkit-scrollbar-thumb { background: #2f2f2f; border-radius: 8px; }
-  .pane { display: none; } .pane.on { display: block; }
-  h2 { font-size: 10.5px; margin: 14px 0 6px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
-  .pane > h2:first-child { margin-top: 2px; }
-  .tiles { display: flex; flex-wrap: wrap; gap: 5px; }
-  .tile { padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; background: #191919; cursor: pointer; font-size: 11px; color: var(--muted); user-select: none; }
-  .tile:hover { color: var(--fg); border-color: var(--line2); }
-  .tile.on { border-color: var(--acc); color: #fff; background: var(--raised); }
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); min-height: 34px; }
-  .row .t { font-weight: 500; } .row .d { color: var(--muted); font-size: 11px; }
-  .row .ctl { display: flex; gap: 6px; align-items: center; flex: none; }
-  .switch { position: relative; width: 32px; height: 18px; flex: none; cursor: pointer; }
-  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
-  .switch i { position: absolute; inset: 0; background: #333; border-radius: 18px; transition: .15s; }
-  .switch i::after { content: ""; position: absolute; width: 14px; height: 14px; left: 2px; top: 2px; background: #d6d6d6; border-radius: 50%; transition: .15s; }
+  .card { background: var(--card); border-radius: 13px; corner-shape: superellipse(1.3); }
+  .card + .card { margin-top: 12px; }
+  .row { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 7px 12px; position: relative; width: 100%; }
+  .row + .row::before, .row + details::before { content: ""; position: absolute; top: 0; left: 12px; right: 12px; height: 1px; background: var(--line); }
+  .row > .g { flex: 1; min-width: 0; }
+  .d { font-size: 12px; line-height: 15px; color: var(--text-2); margin-top: 1px; overflow-wrap: anywhere; }
+  .d b { color: var(--text); font-weight: 600; }
+  .d:empty { display: none; }
+  .row.dim > * { opacity: .55; }
+  .ctl { display: flex; align-items: center; gap: 8px; flex: none; }
+  label.row { cursor: default; }
+
+  .btn { height: 28px; padding: 0 13px; border-radius: 14px; background: var(--fill); white-space: nowrap; text-align: center; flex: none; }
+  .btn:hover { background: var(--fill-2); } .btn:active { background: var(--fill-3); }
+  .btn.main { background: var(--acc); color: #fff; font-weight: 600; }
+  .btn.main:hover { background: var(--acc-hi); } .btn.main:active { background: var(--acc-lo); }
+  .btn.red { color: var(--red); }
+  .btn:disabled { opacity: .4; pointer-events: none; }
+  #copy { height: 34px; padding: 0 16px; border-radius: 17px; }
+  .link { color: var(--tint); border-radius: 4px; }
+  .link:hover { text-decoration: underline; }
+
+  .switch { width: 40px; height: 24px; flex: none; position: relative; display: block; }
+  .switch input { position: absolute; inset: -8px -6px; width: calc(100% + 12px); height: calc(100% + 16px); opacity: 0; margin: 0; z-index: 1; }
+  .switch i { position: absolute; inset: 0; border-radius: 12px; background: var(--fill-2); box-shadow: inset 0 0 0 .5px var(--edge); transition: background .2s; }
+  .switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 20px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .3s var(--spring); }
   .switch input:checked + i { background: var(--acc); }
-  .switch:hover input:checked + i { background: var(--acc2); }
-  .switch input:checked + i::after { transform: translateX(14px); background: #fff; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .swatches { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-  .sw { width: 18px; height: 18px; border-radius: 5px; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+  .switch input:checked + i::after { transform: translateX(14px); }
+  .switch input:focus-visible + i { outline: 3px solid var(--ring); outline-offset: 1px; }
+
+  input[type=text] { height: 28px; border-radius: 8px; border: 1px solid var(--edge); background: var(--field); padding: 0 9px; min-width: 0; width: 100%; user-select: text; }
+  input[type=text]:focus { outline: 3px solid var(--ring); outline-offset: 0; }
+  input::placeholder { color: rgba(255,255,255,.42); }
+  .ctl input[type=text] { width: 210px; }
+
+  input[type=range] { appearance: none; width: 170px; height: 24px; background: none; --p: 50%; }
+  input[type=range]::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--acc-hi) var(--p), var(--fill-2) var(--p)); }
+  input[type=range]::-webkit-slider-thumb { appearance: none; width: 24px; height: 16px; margin-top: -5.5px; border-radius: 9px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); transition: transform .2s var(--spring); }
+  input[type=range]:active::-webkit-slider-thumb { transform: scale(1.14); }
+  input[type=range]:focus-visible { outline: none; }
+  input[type=range]:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--ring); }
+  #profLbl { color: var(--text-2); padding-left: 4px; }
+  .val { width: 48px; text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+  /* pop-up menus */
+  select, ::picker(select) { appearance: base-select; }
+  select { height: 28px; min-width: 0; max-width: 260px; flex: none; padding: 0 8px 0 10px; border: 0; border-radius: 8px; background: transparent; display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; margin-right: -6px; }
+  select:hover, select:open { background: var(--fill); }
+  select::picker-icon { content: ""; flex: none; width: 10px; height: 14px; margin-left: auto; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' fill='none' stroke='%23c4c2c6' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 5 3-3 3 3M2 9l3 3 3-3'/%3E%3C/svg%3E") center no-repeat; }
+  ::picker(select) { margin: 4px 0; padding: 5px; border: 0; border-radius: 12px; background: var(--menu); color: var(--text); box-shadow: 0 0 0 .5px var(--edge), 0 12px 32px rgba(0,0,0,.5); min-width: max(anchor-size(width), 150px); max-width: 320px; max-height: 320px; scrollbar-width: thin; }
+  option { display: flex; align-items: center; gap: 6px; min-height: 27px; padding: 4px 12px 4px 6px; border-radius: 8px; white-space: nowrap; }
+  option::checkmark { content: "✓"; width: 14px; text-align: center; font-weight: 600; }
+  option:hover, option:focus { background: var(--acc); color: #fff; outline: none; }
+  #profile { height: 34px; border-radius: 17px; padding: 0 12px 0 14px; background: var(--fill); font-weight: 600; margin: 0; max-width: 220px; }
+  #profile:hover, #profile:open { background: var(--fill-2); }
+
+  /* segmented control */
+  .seg { display: flex; padding: 2px; border-radius: 15px; background: var(--fill); }
+  .seg button { height: 26px; padding: 0 13px; border-radius: 13px; white-space: nowrap; }
+  .seg button:hover:not(.on) { background: rgba(255,255,255,.06); }
+  .seg button.on { background: rgba(255,255,255,.24); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+
+  /* picture choices */
+  .pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .pics button { display: grid; gap: 7px; padding: 6px 6px 8px; border-radius: 13px; text-align: center; background: var(--card); font-size: 12px; line-height: 15px; }
+  .pics button > span { display: block; }
+  .pics .art { height: 58px; border-radius: 8px; background: rgba(0,0,0,.28); display: grid; place-items: center; overflow: hidden; }
+  .pics .art svg { width: 88px; height: 50px; }
+  .pics button:hover { background: var(--fill); }
+  .pics button:active { background: var(--fill-2); }
+  .pics button.on { box-shadow: 0 0 0 2px var(--acc-hi); font-weight: 600; }
+  .pics .b { fill: #4a474d; } .pics .c { fill: #ff8fc0; } .pics .l { fill: #fff; } .pics .m { fill: rgba(255,255,255,.45); } .pics .k { fill: #28262a; }
+  #covers { grid-template-columns: repeat(5, minmax(0,1fr)); }
+
+  /* colors */
+  .swatches { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; padding: 12px; }
+  .sw { width: 26px; height: 26px; border-radius: 13px; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.35); transition: transform .2s var(--spring); }
+  .sw:hover { transform: scale(1.1); }
   .sw.on { outline: 2px solid #fff; outline-offset: 2px; }
-  input[type=color] { width: 24px; height: 22px; border: 0; background: none; padding: 0; cursor: pointer; }
-  .small { color: var(--muted); font-size: 11px; }
-  .val { color: var(--muted); font-size: 11px; width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
-  .paths { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 8px; align-items: center; margin-top: 8px; }
-  .paths input { color: var(--muted); }
-  .btnrow { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-  #toast { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); background: #2c2c2c; border: 1px solid var(--line2); padding: 6px 12px; border-radius: 6px; opacity: 0; transition: .2s; pointer-events: none; font-size: 11.5px; z-index: 60; }
-  #toast.on { opacity: 1; }
-  #updPill { display: none; flex: none; border-color: var(--acc); background: #2f2f2f; font-weight: 600; padding: 5px 10px; }
-  #updPill i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--acc); margin-right: 6px; vertical-align: 1px; animation: updDot 1.6s ease-in-out infinite; }
-  @keyframes updDot { 50% { opacity: .35; } }
-  #updModal { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.55); }
-  #updModal.on { display: flex; }
-  #updModal .box { width: min(400px, calc(100% - 40px)); background: var(--panel); border: 1px solid var(--line2); border-radius: 12px; padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.6); animation: updIn .22s cubic-bezier(.2,.9,.3,1.2); }
-  @keyframes updIn { from { transform: translateY(8px) scale(.97); opacity: 0; } }
-  #updModal h3 { margin: 0 0 6px; font-size: 15px; }
-  #updModal p { margin: 0 0 16px; color: var(--muted); line-height: 1.5; }
-  #updModal .btns { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
-  #updModal .skip { margin-right: auto; background: transparent; border-color: transparent; color: var(--muted); padding-left: 0; }
-  #updModal .skip:hover { color: var(--fg); background: transparent; }
-  #verText b { color: var(--fg); }
-  body.dragging { user-select: none; } body.dragging iframe { pointer-events: none; }
+  .swatches .btn.on { background: rgba(255,255,255,.28); font-weight: 600; }
+  input[type=color] { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 13px; background: conic-gradient(#ff5a5a, #ffd43b, #4cd964, #4fb3ff, #b04fff, #ff5a5a); overflow: hidden; }
+  input[type=color]::-webkit-color-swatch-wrapper { padding: 6px; }
+  input[type=color]::-webkit-color-swatch { border: 1.5px solid #fff; border-radius: 50%; }
+  input[type=color].on { outline: 2px solid #fff; outline-offset: 2px; }
+
+  /* profiles */
+  button.row { border-radius: 13px; }
+  button.row:hover { background: rgba(255,255,255,.04); }
+  .row .ck { width: 16px; color: var(--tint); visibility: hidden; }
+  .row[aria-pressed=true] .ck { visibility: visible; }
+  .row[aria-pressed=true] .g { font-weight: 600; }
+  .btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+
+  details { position: relative; }
+  summary { list-style: none; display: flex; align-items: center; gap: 7px; font-weight: 600; margin: 20px 0 8px 12px; width: max-content; border-radius: 5px; }
+  summary::-webkit-details-marker { display: none; }
+  summary .ic { width: 12px; height: 12px; stroke-width: 2.2; color: var(--text-2); transition: transform .25s var(--spring); }
+  details[open] summary .ic { transform: rotate(90deg); }
+
+  #about { display: flex; align-items: center; gap: 14px; padding: 14px; }
+  #about img { width: 56px; height: 56px; }
+  #about b { font-size: 15px; line-height: 20px; font-weight: 600; display: block; }
+  #about .g { flex: 1; min-width: 0; }
+
+  /* sheets */
+  dialog { border: 0; padding: 0; margin: auto; color: var(--text); background: var(--sheet); border-radius: 22px; corner-shape: superellipse(1.4); box-shadow: 0 0 0 .5px var(--edge), 0 24px 60px rgba(0,0,0,.55); width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); opacity: 0; transform: scale(.96); transition: opacity .18s, transform .32s var(--spring), overlay .18s allow-discrete, display .18s allow-discrete; overflow: auto; scrollbar-width: none; }
+  dialog[open] { opacity: 1; transform: none; }
+  dialog::backdrop { background: rgba(0,0,0,.5); opacity: 0; transition: opacity .18s, overlay .18s allow-discrete, display .18s allow-discrete; }
+  dialog[open]::backdrop { opacity: 1; }
+  @starting-style { dialog[open] { opacity: 0; transform: scale(.96); } dialog[open]::backdrop { opacity: 0; } }
+  dialog h3 { font-size: 17px; line-height: 22px; font-weight: 600; }
+  dialog p { color: var(--text-2); margin-top: 6px; line-height: 18px; }
+  .sheet { padding: 22px; }
+  #updModal { width: min(520px, calc(100vw - 32px)); }
+  #updModal::backdrop { background: rgba(20,18,20,.42); backdrop-filter: blur(22px) saturate(130%); }
+  #updModal .sheet { padding: 28px; display: flex; flex-direction: column; max-height: calc(100vh - 32px); }
+  #updHead { display: flex; align-items: center; gap: 16px; }
+  #updHead img { width: 64px; height: 64px; }
+  #updHead h3 { font-size: 22px; line-height: 28px; }
+  #updHead p { margin-top: 2px; }
+  #updNews { min-height: 0; overflow-y: auto; margin-top: 20px; padding: 14px 16px; border-radius: 14px; background: var(--card); line-height: 19px; scrollbar-width: thin; }
+  #updNews b { font-weight: 600; }
+  #updNews ul { margin: 6px 0 0; padding: 0 0 0 17px; display: grid; gap: 5px; color: var(--text-2); }
+  #updNews li::marker { color: var(--tint); }
+  #updBar { height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; margin-top: 18px; flex: none; }
+  #updBar i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--acc); transition: width .3s; }
+  #updModal .foot .btn { height: 36px; border-radius: 18px; }
+  .sheet .foot { display: flex; gap: 8px; margin-top: 20px; justify-content: flex-end; align-items: center; }
+  .sheet .foot .btn { height: 32px; border-radius: 16px; min-width: 84px; padding: 0 16px; }
+  .sheet .foot .left { margin-right: auto; }
+  #askInput { margin-top: 14px; height: 32px; }
+  #askErr { color: var(--red); font-size: 12px; margin-top: 6px; }
+  #askErr:empty { display: none; }
+  .steps { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; counter-reset: s; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 24px 1fr; gap: 10px; line-height: 18px; color: var(--text-2); }
+  .steps li::before { content: counter(s); width: 24px; height: 24px; border-radius: 12px; background: var(--fill); color: var(--text); font-weight: 600; font-size: 12px; line-height: 24px; text-align: center; }
+  .steps li > div { padding-top: 3px; min-width: 0; }
+  .steps b { color: var(--text); font-weight: 600; }
+  .copyline { display: flex; gap: 8px; margin-top: 7px; }
+  .tipbox { margin-top: 16px; padding: 10px 12px; border-radius: 12px; background: var(--card); font-size: 12px; line-height: 16px; }
+
+  #toast { position: fixed; z-index: 90; bottom: 20px; left: calc(50% + var(--side) / 2); transform: translate(-50%, 14px); background: rgba(66,63,68,.97); box-shadow: 0 0 0 .5px var(--edge), 0 8px 24px rgba(0,0,0,.4); padding: 9px 16px; border-radius: 18px; opacity: 0; transition: opacity .2s, transform .35s var(--spring); pointer-events: none; max-width: 70vw; }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  body.dragging iframe { pointer-events: none; }
   .rz { position: fixed; z-index: 50; }
-  .rz.r { top: 0; right: 0; width: 5px; bottom: 0; cursor: ew-resize; }
+  .rz.r { top: 60px; right: 0; width: 5px; bottom: 0; cursor: ew-resize; }
   .rz.b { left: 0; right: 0; bottom: 0; height: 5px; cursor: ns-resize; }
   .rz.c { right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; }
-  .rz.c::after { content: ""; position: absolute; right: 3px; bottom: 3px; width: 7px; height: 7px; border-right: 2px solid #4a4a4a; border-bottom: 2px solid #4a4a4a; }
+
+  @media (max-width: 800px) { :root { --side: 176px; } input[type=range] { width: 130px; } .ctl input[type=text] { width: 160px; } }
+  @media (max-height: 580px) { .tab { height: 30px; } .tab.gap { margin-top: 4px; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01s !important; } }
 </style>
 </head>
 <body>
-<div id="titlebar">
-  <span class="name">Nowbar</span>
-  <span class="wb" id="wMin" data-tt="win.min"><svg viewBox="0 0 12 12"><path d="M1 6h10"/></svg></span>
-  <span class="wb" id="wTray" data-tt="win.tray"><svg viewBox="0 0 12 12"><path d="M2 8l4 3 4-3M6 1v10"/></svg></span>
-  <span class="wb x" id="wClose" data-tt="win.close"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></span>
-</div>
-<header>
-  <select id="profile" data-tt="hdr.profile"></select>
-  <input type="text" id="url" readonly value="">
-  <button class="primary" id="copy" data-t="hdr.copy"></button>
-  <select id="uiLang" data-tt="hdr.lang"><option value="pt">PT</option><option value="en">EN</option></select>
-  <button id="updPill"><i></i><span data-t="upd.pill"></span></button>
-  <span id="status">—</span>
-</header>
-<main>
-  <div id="previewWrap">
-    <iframe id="preview"></iframe>
-    <div id="chip"><i></i><span id="chipText">—</span><button id="replay" data-t="chip.replay" data-tt="chip.replayTip"></button></div>
+<div id="amb"></div>
+
+<aside id="side">
+  <div id="brand" class="pywebview-drag-region"><img src="/icon" alt="" draggable="false">Nowbar</div>
+  <nav id="nav">
+    <button class="tab" data-pane="visual"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3.5"/><rect x="6" y="9" width="6" height="6" rx="1.5"/><path d="M15 10.5h3M15 13.5h3"/></svg><span data-t="tab.visual"></span></button>
+    <button class="tab" data-pane="cores"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3.5s6 6.3 6 10.5a6 6 0 0 1-12 0c0-4.200 6-10.500 6-10.500Z"/><path d="M12 17a3 3 0 0 0 3-3"/></svg><span data-t="tab.colors"></span></button>
+    <button class="tab" data-pane="texto"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7.500V5h14v2.500M12 5v14M9 19h6"/></svg><span data-t="tab.text"></span></button>
+    <button class="tab" data-pane="progresso"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h7M14 12h7"/><circle cx="12" cy="12" r="2.500"/></svg><span data-t="tab.progress"></span></button>
+    <button class="tab" data-pane="anim"><svg class="ic" viewBox="0 0 24 24"><rect x="11" y="6" width="10" height="12" rx="3"/><path d="M3 9h4M4.500 12H7M3 15h4"/></svg><span data-t="tab.anim"></span></button>
+    <button class="tab gap" data-pane="vis"><svg class="ic" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="2.800"/></svg><span data-t="tab.vis"></span></button>
+    <button class="tab" data-pane="fonte"><svg class="ic" viewBox="0 0 24 24"><path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg><span data-t="tab.source"></span></button>
+    <button class="tab" data-pane="perfis"><svg class="ic" viewBox="0 0 24 24"><rect x="3.500" y="8" width="13" height="12" rx="3"/><path d="M8 4.500h9.500a3 3 0 0 1 3 3V16"/></svg><span data-t="tab.profiles"></span></button>
+    <button class="tab gap" data-pane="avancado"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span data-t="tab.adv"></span></button>
+  </nav>
+  <button id="updPill"></button>
+  <button id="np"><span id="npArt"></span><div><b class="one" id="npT"></b><small class="one" id="npA"></small></div></button>
+</aside>
+
+<div id="main">
+  <div id="bar">
+    <span id="profLbl" data-t="hdr.profileLbl"></span>
+    <select id="profile" data-tt="hdr.profile"></select>
+    <button class="btn main" id="copy" data-t="hdr.copy"></button>
+    <div class="sp"></div>
+    <button class="wb" id="wMin" data-tt="win.min"><svg viewBox="0 0 12 12"><path d="M1.500 6h9"/></svg></button>
+    <button class="wb" id="wTray" data-tt="win.tray"><svg viewBox="0 0 12 12"><path d="M2.500 4.500L6 8l3.500-3.500"/></svg></button>
+    <button class="wb x" id="wClose" data-tt="win.close"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+  </div>
+  <div id="stage">
+    <iframe id="preview" tabindex="-1" title="Nowbar"></iframe>
+    <div id="chip"><span class="pill one" id="chipText"></span><button class="pill" id="replay" data-t="chip.replay" data-tt="chip.replayTip"></button></div>
   </div>
   <div id="divider" data-tt="divider"></div>
-  <nav id="tabs">
-    <div class="tab" data-pane="visual" data-t="tab.visual"></div>
-    <div class="tab" data-pane="cores" data-t="tab.colors"></div>
-    <div class="tab" data-pane="texto" data-t="tab.text"></div>
-    <div class="tab" data-pane="progresso" data-t="tab.progress"></div>
-    <div class="tab" data-pane="anim" data-t="tab.anim"></div>
-    <div class="tab" data-pane="vis" data-t="tab.vis"></div>
-    <div class="tab" data-pane="avancado" data-t="tab.adv"></div>
-  </nav>
   <div id="form">
 
     <section class="pane" data-pane="visual">
       <h2 data-t="h.layout"></h2>
-      <div class="tiles" data-key="skin">
-        <div class="tile" data-v="compact">Compact</div><div class="tile" data-v="boxy">Boxy</div>
-        <div class="tile" data-v="gallery">Gallery</div><div class="tile" data-v="minimal">Minimal</div>
-        <div class="tile" data-v="macos">macOS</div><div class="tile" data-v="shell">Shell</div>
-        <div class="tile" data-v="discord">Discord</div>
-        <div class="tile" data-v="pill"><span data-t="skin.pill"></span></div>
-        <div class="tile" data-v="glass"><span data-t="skin.glass"></span></div>
-        <div class="tile" data-v="ticker"><span data-t="skin.ticker"></span></div>
-        <div class="tile" data-v="spotlight"><span data-t="skin.spotlight"></span></div>
-      </div>
+      <div class="pics" id="skins" data-key="skin"></div>
       <h2 data-t="h.cover"></h2>
-      <div class="tiles" data-key="cover">
-        <div class="tile" data-v="square" data-t="cover.square"></div>
-        <div class="tile" data-v="circle"><span data-t="cover.circle"></span></div>
-        <div class="tile" data-v="vinyl" data-t="cover.vinyl"></div><div class="tile" data-v="canvas">Canvas</div>
-        <div class="tile" data-v="none" data-t="cover.none"></div>
-      </div>
+      <div class="pics" id="covers" data-key="cover"></div>
       <h2 data-t="h.shape"></h2>
-      <div class="row"><div class="t" data-t="r.size"></div><div class="ctl"><input type="range" min="0.6" max="2" step="0.05" data-key="scale"><span class="val" data-val="scale"></span></div></div>
-      <div class="row"><div class="t" data-t="r.round"></div><div class="ctl"><input type="range" min="0" max="2" step="0.05" data-key="round"><span class="val" data-val="round"></span></div></div>
-      <div class="row"><div class="t" data-t="r.shadow"></div><label class="switch"><input type="checkbox" data-key="shadow"><i></i></label></div>
-      <div class="row"><div class="t" data-t="r.border"></div><label class="switch"><input type="checkbox" data-key="border"><i></i></label></div>
-      <div class="row"><div><div class="t" data-t="r.align"></div><div class="d" data-t="r.alignD"></div></div>
-        <div class="tiles" data-key="align"><div class="tile" data-v="left" data-t="align.left"></div><div class="tile" data-v="center" data-t="align.center"></div><div class="tile" data-v="right" data-t="align.right"></div></div></div>
+      <div class="card">
+        <div class="row"><div class="g" data-t="r.size"></div><div class="ctl"><input type="range" min="0.6" max="2" step="0.05" data-key="scale"><span class="val" data-val="scale"></span></div></div>
+        <div class="row"><div class="g" data-t="r.round"></div><div class="ctl"><input type="range" min="0" max="2" step="0.05" data-key="round"><span class="val" data-val="round"></span></div></div>
+        <label class="row"><span class="g" data-t="r.shadow"></span><span class="switch"><input type="checkbox" data-key="shadow"><i></i></span></label>
+        <label class="row"><span class="g" data-t="r.border"></span><span class="switch"><input type="checkbox" data-key="border"><i></i></span></label>
+      </div>
+      <p class="note" id="sizeNote"></p>
       <h2 data-t="h.coverFx"></h2>
-      <div class="row"><div class="t" data-t="r.glow"></div><label class="switch"><input type="checkbox" data-key="coverGlow"><i></i></label></div>
-      <div class="row"><div class="t" data-t="r.blur"></div><label class="switch"><input type="checkbox" data-key="coverBlur"><i></i></label></div>
-      <div class="row"><div><div class="t" data-t="r.pause"></div><div class="d" data-t="r.pauseD"></div></div><label class="switch"><input type="checkbox" data-key="pauseIcon"><i></i></label></div>
+      <div class="card">
+        <label class="row"><span class="g"><span data-t="r.glow"></span><div class="d" data-t="r.glowD"></div></span><span class="switch"><input type="checkbox" data-key="coverGlow"><i></i></span></label>
+        <label class="row"><span class="g"><span data-t="r.blur"></span><div class="d" data-t="r.blurD"></div></span><span class="switch"><input type="checkbox" data-key="coverBlur"><i></i></span></label>
+        <label class="row"><span class="g"><span data-t="r.pause"></span><div class="d" data-t="r.pauseD"></div></span><span class="switch"><input type="checkbox" data-key="pauseIcon"><i></i></span></label>
+      </div>
     </section>
 
     <section class="pane" data-pane="cores">
-      <h2 data-t="h.theme"></h2>
-      <div class="tiles" data-key="theme"><div class="tile" data-v="dark" data-t="theme.dark"></div><div class="tile" data-v="light" data-t="theme.light"></div></div>
+      <div class="card">
+        <div class="row"><div class="g" data-t="h.theme"></div><div class="seg" data-key="theme"><button data-v="dark" data-t="theme.dark"></button><button data-v="light" data-t="theme.light"></button></div></div>
+        <label class="row"><span class="g"><span data-t="h.magic"></span><div class="d" data-t="r.magicD"></div></span><span class="switch"><input type="checkbox" data-key="magicColors"><i></i></span></label>
+      </div>
       <h2 data-t="h.accent"></h2>
-      <div class="swatches" id="tints">
-        <span class="sw" data-v="#ffffff" style="background:#ffffff" data-tt="sw.white"></span><span class="sw" data-v="#a8a8a8" style="background:#a8a8a8" data-tt="sw.gray"></span>
-        <span class="sw" data-v="#4fb3ff" style="background:#4fb3ff"></span><span class="sw" data-v="#2ec4a6" style="background:#2ec4a6"></span>
-        <span class="sw" data-v="#9bd13f" style="background:#9bd13f"></span><span class="sw" data-v="#ffd43b" style="background:#ffd43b"></span>
-        <span class="sw" data-v="#ffa63b" style="background:#ffa63b"></span><span class="sw" data-v="#ff6b2b" style="background:#ff6b2b"></span>
-        <span class="sw" data-v="#ff3b3b" style="background:#ff3b3b"></span><span class="sw" data-v="#ff4fa3" style="background:#ff4fa3"></span>
-        <span class="sw" data-v="#b04fff" style="background:#b04fff"></span>
-        <input type="color" id="tintPick" data-tt="sw.custom">
-      </div>
+      <div class="card swatches" id="tints"></div>
       <h2 data-t="h.bg"></h2>
-      <div class="swatches" id="bgs">
-        <span class="tile" data-v="" data-t="bg.theme" style="padding:2px 8px"></span>
-        <span class="sw" data-v="#000000" style="background:#000000"></span><span class="sw" data-v="#161616" style="background:#161616"></span>
-        <span class="sw" data-v="#2a2a2a" style="background:#2a2a2a"></span><span class="sw" data-v="#5a5a5a" style="background:#5a5a5a"></span>
-        <span class="sw" data-v="#d9d9d9" style="background:#d9d9d9"></span><span class="sw" data-v="#ffffff" style="background:#ffffff"></span>
-        <input type="color" id="bgPick" data-tt="sw.custom">
+      <div class="card">
+        <div class="swatches" id="bgs"></div>
+        <div class="row" style="border-top:1px solid var(--line)"><div class="g"><span data-t="r.bga"></span><div class="d" data-t="r.bgaD"></div></div><div class="ctl"><input type="range" min="0" max="1" step="0.05" data-key="bga"><span class="val" data-val="bga"></span></div></div>
       </div>
-      <div class="row" style="margin-top:6px"><div><div class="t" data-t="r.bga"></div><div class="d" data-t="r.bgaD"></div></div><div class="ctl"><input type="range" min="0" max="1" step="0.05" data-key="bga"><span class="val" data-val="bga"></span></div></div>
-      <div class="row" style="margin-top:8px"><div><div class="t">Magic Colors</div><div class="d" data-t="r.magicD"></div></div><label class="switch"><input type="checkbox" data-key="magicColors"><i></i></label></div>
     </section>
 
     <section class="pane" data-pane="texto">
-      <h2 data-t="h.wlang"></h2>
-      <div class="tiles" data-key="lang"><div class="tile" data-v="pt">Português</div><div class="tile" data-v="en">English</div><div class="tile" data-v="es">Español</div></div>
-      <div class="small" style="margin-top:6px" data-t="wlang.note"></div>
-      <h2 data-t="h.font"></h2>
-      <select data-key="font">
-        <option>Poppins</option><option>Inter</option><option>DM Sans</option><option>Outfit</option><option>Sora</option><option>Space Grotesk</option>
-        <option>Montserrat</option><option>Nunito</option><option>Rubik</option><option>Quicksand</option><option>Roboto</option><option>Lato</option>
-        <option>Oswald</option><option>Bebas Neue</option><option>Archivo Black</option><option>Righteous</option><option>Comfortaa</option>
-        <option>Orbitron</option><option>JetBrains Mono</option><option>VT323</option><option>Press Start 2P</option>
-      </select>
-      <div class="small" style="margin-top:4px" data-t="font.note"></div>
-      <h2 data-t="h.style"></h2>
-      <div class="row"><div class="t" data-t="r.upper"></div><label class="switch"><input type="checkbox" data-key="uppercase"><i></i></label></div>
-      <div class="row"><div><div class="t" data-t="r.outline"></div><div class="d" data-t="r.outlineD"></div></div><label class="switch"><input type="checkbox" data-key="textOutline"><i></i></label></div>
-      <div class="row"><div><div class="t" data-t="r.label"></div><div class="d" data-t="r.labelD"></div></div><div class="ctl" style="width:170px"><input type="text" data-key="label" data-ph="r.labelPh"></div></div>
+      <div class="card">
+        <div class="row"><div class="g" data-t="h.font"></div><select data-key="font" id="font"></select></div>
+        <div class="row"><div class="g" data-t="h.wlang"></div><div class="seg" data-key="lang"><button data-v="pt">Português</button><button data-v="en">English</button><button data-v="es">Español</button></div></div>
+        <label class="row"><span class="g" data-t="r.upper"></span><span class="switch"><input type="checkbox" data-key="uppercase"><i></i></span></label>
+        <label class="row"><span class="g"><span data-t="r.outline"></span><div class="d" data-t="r.outlineD"></div></span><span class="switch"><input type="checkbox" data-key="textOutline"><i></i></span></label>
+        <label class="row"><span class="g"><span data-t="r.label"></span><div class="d" data-t="r.labelD"></div></span><span class="ctl"><input type="text" data-key="label" data-ph="r.labelPh" maxlength="40"></span></label>
+      </div>
+      <p class="note" data-t="font.note"></p>
       <h2 data-t="h.extra"></h2>
-      <div class="row"><div class="t" data-t="r.album"></div><label class="switch"><input type="checkbox" data-key="showAlbum"><i></i></label></div>
-      <div class="row"><div><div class="t" data-t="r.next"></div><div class="d" data-t="r.nextD"></div></div><label class="switch"><input type="checkbox" data-key="showNext"><i></i></label></div>
-      <div class="row"><div><div class="t" data-t="r.source"></div><div class="d" data-t="r.sourceD"></div></div><label class="switch"><input type="checkbox" data-key="showSource"><i></i></label></div>
-      <h2 data-t="h.idle"></h2>
-      <div class="two"><input type="text" data-key="idleTitle" id="idleTitle"><input type="text" data-key="idleArtist" id="idleArtist"></div>
-      <div class="small" style="margin-top:4px" data-t="idle.note"></div>
+      <div class="card">
+        <label class="row"><span class="g" data-t="r.album"></span><span class="switch"><input type="checkbox" data-key="showAlbum"><i></i></span></label>
+        <label class="row"><span class="g"><span data-t="r.source"></span><div class="d" data-t="r.sourceD"></div></span><span class="switch"><input type="checkbox" data-key="showSource"><i></i></span></label>
+        <label class="row"><span class="g"><span data-t="r.next"></span><div class="d" data-t="r.nextD"></div></span><span class="switch"><input type="checkbox" data-key="showNext"><i></i></span></label>
+      </div>
     </section>
 
     <section class="pane" data-pane="progresso">
       <h2 data-t="h.bar"></h2>
-      <div class="row"><div class="t" data-t="r.progress"></div><label class="switch"><input type="checkbox" data-key="showProgress"><i></i></label></div>
-      <div class="row"><div class="t" data-t="r.times"></div><label class="switch"><input type="checkbox" data-key="showTimes"><i></i></label></div>
-      <div class="row"><div><div class="t" data-t="r.remaining"></div><div class="d" data-t="r.remainingD"></div></div><label class="switch"><input type="checkbox" data-key="remaining"><i></i></label></div>
+      <div class="card">
+        <label class="row"><span class="g" data-t="r.progress"></span><span class="switch"><input type="checkbox" data-key="showProgress"><i></i></span></label>
+        <label class="row" data-needs="showProgress"><span class="g" data-t="r.times"></span><span class="switch"><input type="checkbox" data-key="showTimes"><i></i></span></label>
+        <label class="row" data-needs="showProgress showTimes"><span class="g"><span data-t="r.remaining"></span><div class="d" data-t="r.remainingD"></div></span><span class="switch"><input type="checkbox" data-key="remaining"><i></i></span></label>
+      </div>
       <h2 data-t="h.bars"></h2>
-      <div class="row"><div class="t" data-t="r.bars"></div><label class="switch"><input type="checkbox" data-key="bars"><i></i></label></div>
-      <div class="row"><div><div class="t" data-t="r.reactive"></div><div class="d" data-t="r.reactiveD"></div></div><label class="switch"><input type="checkbox" data-key="barsReactive"><i></i></label></div>
+      <div class="card">
+        <label class="row"><span class="g" data-t="r.bars"></span><span class="switch"><input type="checkbox" data-key="bars"><i></i></span></label>
+        <label class="row" data-needs="bars"><span class="g"><span data-t="r.reactive"></span><div class="d" data-t="r.reactiveD"></div></span><span class="switch"><input type="checkbox" data-key="barsReactive"><i></i></span></label>
+      </div>
     </section>
 
     <section class="pane" data-pane="anim">
       <h2 data-t="h.anim"></h2>
-      <div class="two">
-        <div><div class="small" style="margin-bottom:4px" data-t="anim.in"></div><select data-key="reveal" class="anims"></select></div>
-        <div><div class="small" style="margin-bottom:4px" data-t="anim.out"></div><select data-key="exit" class="anims"></select></div>
+      <div class="card">
+        <div class="row"><div class="g"><span data-t="anim.in"></span><div class="d" data-t="anim.inD"></div></div><select data-key="reveal" class="anims"></select></div>
+        <div class="row"><div class="g"><span data-t="anim.out"></span><div class="d" data-t="anim.outD"></div></div><select data-key="exit" class="anims"></select></div>
       </div>
-      <div class="small" style="margin-top:8px" data-t="anim.note"></div>
     </section>
 
     <section class="pane" data-pane="vis">
       <h2 data-t="h.vis"></h2>
-      <div class="row"><div><div class="t" data-t="r.hidePause"></div><div class="d" data-t="r.hidePauseD"></div></div>
-        <div class="ctl"><select data-key="hideDelay" id="hideDelay" style="width:110px"></select><label class="switch"><input type="checkbox" data-key="hideOnPause"><i></i></label></div></div>
-      <div class="row"><div><div class="t" data-t="r.changeOnly"></div><div class="d" data-t="r.changeOnlyD"></div></div>
-        <div class="ctl"><select data-key="visibleDuration" style="width:110px"><option value="5">5 s</option><option value="8">8 s</option><option value="12">12 s</option><option value="20">20 s</option></select><label class="switch"><input type="checkbox" data-key="songChangeOnly"><i></i></label></div></div>
-      <div class="row"><div><div class="t" data-t="r.showIdle"></div><div class="d" data-t="r.showIdleD"></div></div><label class="switch"><input type="checkbox" data-key="showIdle"><i></i></label></div>
-      <div class="row"><div><div class="t" data-t="r.idleCover"></div><div class="d" id="idleCoverState"></div></div>
-        <div class="ctl"><button id="idleUp" data-t="btn.upload"></button><button id="idleRm" data-t="btn.remove"></button><input type="file" id="idleFile" accept="image/*" hidden></div></div>
+      <div class="card">
+        <label class="row"><span class="g" data-t="r.hidePause"></span><span class="switch"><input type="checkbox" data-key="hideOnPause"><i></i></span></label>
+        <div class="row" data-needs="hideOnPause"><div class="g" data-t="r.hideAfter"></div><select data-key="hideDelay" id="hideDelay"></select></div>
+        <label class="row"><span class="g"><span data-t="r.changeOnly"></span><div class="d" data-t="r.changeOnlyD"></div></span><span class="switch"><input type="checkbox" data-key="songChangeOnly"><i></i></span></label>
+        <div class="row" data-needs="songChangeOnly"><div class="g" data-t="r.showFor"></div><select data-key="visibleDuration"><option value="5">5 s</option><option value="8">8 s</option><option value="12">12 s</option><option value="20">20 s</option></select></div>
+      </div>
+      <h2 data-t="h.idle"></h2>
+      <div class="card">
+        <label class="row"><span class="g"><span data-t="r.showIdle"></span><div class="d" data-t="r.showIdleD"></div></span><span class="switch"><input type="checkbox" data-key="showIdle"><i></i></span></label>
+        <label class="row" data-needs="showIdle"><span class="g" data-t="idle.t"></span><span class="ctl"><input type="text" data-key="idleTitle" id="idleTitle" maxlength="80"></span></label>
+        <label class="row" data-needs="showIdle"><span class="g" data-t="idle.a"></span><span class="ctl"><input type="text" data-key="idleArtist" id="idleArtist" maxlength="80"></span></label>
+        <div class="row" data-needs="showIdle"><div class="g"><span data-t="r.idleCover"></span><div class="d" id="idleCoverState"></div></div><div class="ctl"><button class="btn" id="idleRm" data-t="btn.remove"></button><button class="btn" id="idleUp" data-t="btn.upload"></button><input type="file" id="idleFile" accept="image/*" hidden></div></div>
+      </div>
+      <h2>OBS</h2>
+      <div class="card">
+        <div class="row"><div class="g"><span data-t="r.align"></span><div class="d" data-t="r.alignD"></div></div><div class="seg" data-key="align"><button data-v="left" data-t="align.left"></button><button data-v="center" data-t="align.center"></button><button data-v="right" data-t="align.right"></button></div></div>
+        <div class="row"><div class="g" data-t="r.guide"></div><button class="btn" id="showGuide" data-t="btn.show"></button></div>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="fonte">
+      <h2 data-t="h.source"></h2>
+      <div class="card" id="sources"></div>
+      <p class="note" data-t="source.note"></p>
+    </section>
+
+    <section class="pane" data-pane="perfis">
+      <h2 data-t="h.profiles"></h2>
+      <div class="card" id="plist"></div>
+      <p class="note" data-t="profiles.note"></p>
+      <div class="btnrow"><button class="btn" id="pNew" data-t="btn.new"></button><button class="btn" id="pDup" data-t="btn.dup"></button><button class="btn" id="pRen" data-t="btn.rename"></button><button class="btn" id="pReset" data-t="btn.reset"></button><button class="btn red" id="pDel" data-t="btn.delete"></button></div>
     </section>
 
     <section class="pane" data-pane="avancado">
-      <h2 data-t="h.source"></h2>
-      <select data-key="source" id="source"></select>
-      <div class="small" style="margin-top:4px" data-t="source.note"></div>
-
-      <h2 data-t="h.profiles"></h2>
-      <div class="small" data-t="profiles.note"></div>
-      <div class="btnrow"><button id="pNew" data-t="btn.new"></button><button id="pDup" data-t="btn.dup"></button><button id="pRen" data-t="btn.rename"></button><button id="pDel" data-t="btn.delete"></button><button id="pReset" data-t="btn.reset"></button></div>
-
-      <h2 data-t="h.files"></h2>
-      <div class="row"><div><div class="t" data-t="r.fileOut"></div><div class="d" data-t="r.fileOutD"></div></div><label class="switch"><input type="checkbox" data-key="fileOutput"><i></i></label></div>
-      <div class="row"><div><div class="t" data-t="r.fileFmt"></div><div class="d" data-t="r.fileFmtD"></div></div><div class="ctl" style="width:190px"><input type="text" data-key="fileFormat"></div></div>
-      <div class="paths">
-        <span class="small" data-t="files.text"></span><input type="text" id="pathTxt" readonly><button data-copy="pathTxt" data-t="btn.copy"></button>
-        <span class="small" data-t="files.cover"></span><input type="text" id="pathCover" readonly><button data-copy="pathCover" data-t="btn.copy"></button>
+      <h2 data-t="h.general"></h2>
+      <div class="card">
+        <div class="row"><div class="g" data-t="r.uiLang"></div><select id="uiLang"><option value="pt">Português</option><option value="en">English</option></select></div>
+        <label class="row" id="startupRow"><span class="g" data-t="r.startup"></span><span class="switch"><input type="checkbox" id="startup"><i></i></span></label>
       </div>
-      <div class="btnrow"><button id="openDir" data-t="btn.openDir"></button></div>
-
-      <h2 data-t="h.system"></h2>
-      <div class="row"><div><div class="t" data-t="r.version"></div><div class="d" id="verText">—</div></div><div class="btnrow" style="margin:0"><button id="verCheck" data-t="upd.check"></button><button class="primary" id="verGo" data-t="upd.go" style="display:none"></button></div></div>
-      <div class="row"><div><div class="t" data-t="r.autoUpd"></div><div class="d" data-t="r.autoUpdD"></div></div><label class="switch"><input type="checkbox" id="autoUpd" checked><i></i></label></div>
-      <div class="row"><div class="t" data-t="r.startup"></div><label class="switch"><input type="checkbox" id="startup"><i></i></label></div>
-      <div class="btnrow"><button id="quit" data-t="btn.quit"></button></div>
+      <h2 data-t="h.updates"></h2>
+      <div class="card">
+        <label class="row"><span class="g"><span data-t="r.autoUpd"></span><div class="d" data-t="r.autoUpdD"></div></span><span class="switch"><input type="checkbox" id="autoUpd"><i></i></span></label>
+        <div class="row"><div class="g"><span data-t="r.version"></span><div class="d" id="verText"></div></div><div class="ctl"><button class="btn" id="verCheck" data-t="upd.check"></button><button class="btn main" id="verGo" data-t="upd.go" style="display:none"></button></div></div>
+      </div>
+      <h2 data-t="h.about"></h2>
+      <div class="card" id="about"><img src="/icon" alt=""><div class="g"><b>Nowbar <span id="aboutVer"></span></b><div data-t="about.by"></div><div class="d" data-t="about.free"></div><button class="link" id="github">github.com/nekokokutan/nowbar</button></div><button class="btn" id="changes" data-t="upd.news"></button></div>
+      <details id="adv">
+        <summary><svg class="ic" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4"/></svg><span data-t="h.files"></span></summary>
+        <div class="card">
+          <label class="row"><span class="g"><span data-t="r.fileOut"></span><div class="d" data-t="r.fileOutD"></div></span><span class="switch"><input type="checkbox" data-key="fileOutput"><i></i></span></label>
+          <label class="row" data-needs="fileOutput"><span class="g"><span data-t="r.fileFmt"></span><div class="d" data-t="r.fileFmtD"></div></span><span class="ctl"><input type="text" data-key="fileFormat"></span></label>
+          <div class="row" data-needs="fileOutput"><div class="g"><span data-t="files.text"></span><div class="d" id="pathTxt"></div></div><button class="btn" data-copy="pathTxt" data-t="btn.copy"></button></div>
+          <div class="row" data-needs="fileOutput"><div class="g"><span data-t="files.cover"></span><div class="d" id="pathCover"></div></div><div class="ctl"><button class="btn" id="openDir" data-t="btn.openDir"></button><button class="btn" data-copy="pathCover" data-t="btn.copy"></button></div></div>
+        </div>
+      </details>
+      <div class="btnrow" style="margin-top:20px"><button class="btn red" id="quit" data-t="btn.quit"></button></div>
     </section>
   </div>
-</main>
+</div>
 <div class="rz r"></div><div class="rz b"></div><div class="rz c"></div>
-<div id="updModal"><div class="box"><h3 id="updTitle"></h3><p id="updText"></p><div class="btns"><button class="skip" id="updSkip" data-t="upd.skip"></button><button id="updLater" data-t="upd.later"></button><button class="primary" id="updGo" data-t="upd.go"></button></div></div></div>
-<div id="toast"></div>
+
+<dialog id="ask"><form class="sheet" method="dialog"><h3 id="askT"></h3><p id="askD"></p><input type="text" id="askInput" maxlength="40" data-ph="ask.ph" autocomplete="off"><div id="askErr"></div><div class="foot"><button type="button" class="btn left" id="askAlt"></button><button type="button" class="btn" id="askNo" data-t="btn.cancel"></button><button type="submit" class="btn main" id="askYes"></button></div></form></dialog>
+
+<dialog id="guide"><div class="sheet">
+  <h3 id="guideT"></h3>
+  <ol class="steps">
+    <li><div data-h="guide.1"></div></li>
+    <li><div data-h="guide.2"></div></li>
+    <li><div><span data-h="guide.3"></span><div class="copyline"><input type="text" id="url" readonly><button class="btn" id="again" data-t="guide.again"></button></div></div></li>
+    <li><div id="guide4"></div></li>
+  </ol>
+  <div class="tipbox" id="guideTip"></div>
+  <div class="foot"><button class="btn left" id="guideSkip" data-t="guide.skip"></button><button class="btn main" id="guideOk" data-t="guide.ok"></button></div>
+</div></dialog>
+
+<dialog id="updModal"><div class="sheet"><div id="updHead"><img src="/icon" alt=""><div><h3 id="updTitle"></h3><p id="updCur"></p></div></div><div id="updNews"><b data-t="upd.news"></b><ul id="updList"></ul></div><p id="updText" style="margin-top:16px"></p><div id="updBar" hidden><i></i></div><div class="foot"><button class="btn left" id="updSkip" data-t="upd.skip"></button><button class="btn" id="updLater" data-t="upd.later"></button><button class="btn main" id="updGo" data-t="upd.go"></button></div></div></dialog>
+<div id="toast" role="status"></div>
 
 <script>
   // ------------------------------------------------------------------ texts (interface language)
   const I18N = {
     pt: {
-      'win.min': 'Minimizar', 'win.tray': 'Esconder na bandeja', 'win.close': 'Encerrar',
-      'hdr.profile': 'Perfil (cada um tem o próprio link)', 'hdr.copy': 'Copiar link', 'hdr.lang': 'Idioma da interface',
+      'win.min': 'Minimizar', 'win.tray': 'Fechar só a janela. A música continua no OBS.', 'win.close': 'Encerrar',
+      'hdr.profile': 'Perfil (cada um tem o próprio link)', 'hdr.copy': 'Copiar link para o OBS', 
       'chip.replay': 'Testar animação', 'chip.replayTip': 'Toca a animação de saída e de entrada', 'divider': 'Arraste para mudar o tamanho da prévia',
-      'tab.visual': 'Visual', 'tab.colors': 'Cores', 'tab.text': 'Texto', 'tab.progress': 'Progresso', 'tab.anim': 'Animação', 'tab.vis': 'Visibilidade', 'tab.adv': 'Avançado',
-      'h.layout': 'Modelo', 'skin.pill': 'Pílula', 'skin.glass': 'Vidro', 'skin.ticker': 'Faixa', 'skin.spotlight': 'Destaque',
+      'tab.visual': 'Modelo', 'tab.colors': 'Cores', 'tab.text': 'Texto', 'tab.progress': 'Barra e tempo', 'tab.anim': 'Animação', 'tab.vis': 'No OBS', 'tab.adv': 'Ajustes',
+      'h.layout': 'Modelo', 'skin.pill': 'Pílula', 'skin.glass': 'Vidro', 'skin.ticker': 'Faixa', 'skin.spotlight': 'Pôster',
       'h.cover': 'Capa', 'cover.square': 'Quadrada', 'cover.circle': 'Redonda', 'cover.vinyl': 'Vinil', 'cover.none': 'Sem capa',
       'h.shape': 'Forma', 'r.size': 'Tamanho', 'r.round': 'Arredondamento', 'r.bga': 'Opacidade do fundo', 'r.shadow': 'Sombra', 'r.border': 'Borda fina',
-      'r.align': 'Alinhamento no OBS', 'r.alignD': 'Para que lado o widget encosta dentro da fonte do OBS.', 'align.left': 'Esquerda', 'align.center': 'Centro', 'align.right': 'Direita',
-      'h.coverFx': 'Efeitos da capa', 'r.glow': 'Brilho da capa', 'r.blur': 'Capa desfocada no fundo', 'r.pause': 'Ícone de pausa', 'r.pauseD': 'Mostra ⏸ sobre a capa quando a música está pausada.',
-      'h.theme': 'Tema', 'theme.dark': 'Escuro', 'theme.light': 'Claro', 'h.accent': 'Cor de destaque', 'h.bg': 'Cor de fundo', 'bg.theme': 'Do tema', 'r.bgaD': '100% = fundo sólido; 0% = sem fundo. O modelo Minimal não tem fundo.', 'sw.white': 'Branco', 'sw.gray': 'Cinza', 'sw.custom': 'Cor personalizada',
-      'r.magicD': 'Usa a cor dominante da capa no lugar da cor de destaque.',
-      'h.wlang': 'Idioma do widget', 'wlang.note': 'Muda os textos que aparecem no OBS ("Tocando agora", "A seguir"…). Vale para este perfil.',
-      'h.font': 'Fonte', 'font.note': 'Fontes do Google Fonts: o OBS precisa de internet para baixar na primeira vez.',
-      'h.style': 'Estilo', 'r.upper': 'Título em maiúsculas', 'r.outline': 'Contorno no texto', 'r.outlineD': 'Deixa o texto legível em cima do jogo (bom com Minimal).',
-      'r.label': 'Rótulo', 'r.labelD': 'Texto pequeno acima do título. No modelo Faixa, vai no bloco da esquerda.', 'r.labelPh': 'ex.: TOCANDO AGORA',
-      'h.extra': 'Linhas extras', 'r.album': 'Mostrar álbum', 'r.next': 'Mostrar próxima música', 'r.nextD': '"A seguir: …" (funciona com o Liner).',
-      'r.source': 'Mostrar de onde vem', 'r.sourceD': '"via Liner", "via Spotify", "via navegador"…',
-      'h.idle': 'Quando nada toca', 'idle.note': 'Vazio = texto padrão do idioma do widget.',
-      'h.bar': 'Barra', 'r.progress': 'Barra de progresso', 'r.times': 'Mostrar tempo', 'r.remaining': 'Tempo restante', 'r.remainingD': 'Mostra "-2:31" no lugar da duração.',
-      'h.bars': 'Barras de áudio', 'r.bars': 'Mostrar barras', 'r.reactive': 'Reagir ao som de verdade', 'r.reactiveD': 'As barras seguem o volume do app que está tocando. Desligado = animação fixa.',
-      'h.anim': 'Animações', 'anim.in': 'Entrada', 'anim.out': 'Saída', 'anim.note': 'Use "Testar animação" embaixo da prévia para ver as duas.',
-      'h.vis': 'Visibilidade no OBS', 'r.hidePause': 'Esconder ao pausar', 'r.hidePauseD': 'Some do OBS depois do tempo escolhido com a música pausada.', 'delay.0': 'Imediato',
-      'r.changeOnly': 'Só ao trocar de música', 'r.changeOnlyD': 'Aparece por alguns segundos quando a música muda e some de novo.',
-      'r.showIdle': 'Mostrar quando nada toca', 'r.showIdleD': 'Mantém o widget com o texto da aba Texto.',
-      'r.idleCover': 'Capa quando nada toca', 'idleCover.set': 'Imagem definida.', 'idleCover.none': 'Nenhuma imagem.', 'btn.upload': 'Enviar', 'btn.remove': 'Remover',
-      'h.source': 'Fonte de mídia', 'source.any': 'Qualquer app (o que estiver tocando)', 'source.note': 'Lê o "tocando agora" do Windows (Liner, Spotify, YouTube no navegador…). Vale para todos os perfis.',
-      'h.profiles': 'Perfis', 'profiles.note': 'Cada perfil tem o próprio visual e o próprio link. Use um por cena do OBS (ex.: um Pílula no jogo e um Destaque no "Só conversando").',
-      'btn.new': 'Novo', 'btn.dup': 'Duplicar', 'btn.rename': 'Renomear', 'btn.delete': 'Excluir', 'btn.reset': 'Restaurar padrão',
-      'h.files': 'Arquivos para o OBS', 'r.fileOut': 'Salvar música atual em arquivo', 'r.fileOutD': 'Para usar com as fontes "Texto (GDI+)" (ler de arquivo) e "Imagem" do OBS.',
-      'r.fileFmt': 'Formato do texto', 'r.fileFmtD': 'Use {title}, {artist} e {album}.', 'files.text': 'Texto', 'files.cover': 'Capa', 'btn.copy': 'Copiar', 'btn.openDir': 'Abrir pasta',
-      'h.system': 'Sistema', 'r.autoUpd': 'Atualizar sozinho', 'r.autoUpdD': 'Quando sai uma versão nova, ele baixa, troca e volta em alguns segundos.', 'r.startup': 'Iniciar com o Windows', 'btn.quit': 'Encerrar o widget',
-      'r.version': 'Versão', 'upd.pill': 'Versão nova', 'upd.check': 'Procurar atualização', 'upd.go': 'Atualizar agora', 'upd.later': 'Depois', 'upd.skip': 'Pular esta versão', 'upd.title': 'Tem uma versão nova: {v}', 'upd.text': 'Você está na {cur}. A atualização leva alguns segundos e o widget volta sozinho, no mesmo lugar.', 'upd.uptodate': '<b>{cur}</b> · você está na versão mais nova', 'upd.avail': '<b>{cur}</b> · a {v} já saiu', 'upd.skipped': '<b>{cur}</b> · a {v} saiu (você pulou essa)', 'upd.offline': '<b>{cur}</b> · não deu para procurar agora', 'upd.busy': 'Baixando a {v}… o widget volta sozinho em instantes.', 'upd.checking': 'Procurando…', 'upd.failed': 'Não deu para atualizar. Abri a página de download.',
+      'r.align': 'Alinhamento', 'r.alignD': 'O lado em que o cartão encosta no OBS.', 'align.left': 'Esquerda', 'align.center': 'Centro', 'align.right': 'Direita',
+      'h.coverFx': 'Efeitos da capa', 'r.glow': 'Brilho da capa', 'r.blur': 'Capa desfocada no fundo', 'r.pause': 'Ícone de pausa', 'r.pauseD': 'Aparece sobre a capa quando a música pausa.',
+      'h.theme': 'Aparência', 'theme.dark': 'Escuro', 'theme.light': 'Claro', 'h.accent': 'Cor de destaque', 'h.bg': 'Cor de fundo', 'bg.theme': 'Do tema', 'r.bgaD': '0% deixa só o texto e a capa. O modelo Mínimo não tem fundo.', 'sw.custom': 'Cor personalizada',
+      'r.magicD': 'O destaque muda com a capa de cada música.',
+      'h.wlang': 'Idioma do cartão', 
+      'h.font': 'Tipo de letra', 'font.note': 'Vem do Google Fonts: o PC precisa de internet na primeira vez.',
+      'r.upper': 'Título em maiúsculas', 'r.outline': 'Contorno no texto', 'r.outlineD': 'Ajuda a ler em cima do jogo.',
+      'r.label': 'Texto acima do título', 'r.labelD': 'No modelo Faixa, vai no bloco da esquerda.', 'r.labelPh': 'TOCANDO AGORA',
+      'h.extra': 'Mostrar também', 'r.album': 'Álbum', 'r.next': 'Próxima música', 'r.nextD': 'Só com o Liner, um programa que toca o YouTube Music.',
+      'r.source': 'De onde vem', 'r.sourceD': '“via Spotify”, “via navegador”…',
+      'h.idle': 'Quando nada toca', 
+      'h.bar': 'Progresso', 'r.progress': 'Barra', 'r.times': 'Tempo', 'r.remaining': 'Tempo restante', 'r.remainingD': 'Quanto falta para acabar, no lugar da duração.',
+      'h.bars': 'Barrinhas de som', 'r.bars': 'Mostrar', 'r.reactive': 'Seguir o som de verdade', 'r.reactiveD': 'Desligado, elas se mexem num ritmo fixo.',
+      'h.anim': 'Entrada e saída', 'anim.in': 'Entrada', 'anim.out': 'Saída', 
+      'h.vis': 'Quando aparece', 'r.hidePause': 'Esconder ao pausar', 'delay.0': 'Imediato',
+      'r.changeOnly': 'Só quando a música muda', 'r.changeOnlyD': 'Aparece por alguns segundos e some.',
+      'r.showIdle': 'Manter o cartão na tela', 'r.showIdleD': 'Desligado, ele some do OBS até uma música tocar.',
+      'r.idleCover': 'Imagem no lugar da capa', 'idleCover.set': 'Imagem definida.', 'idleCover.none': 'Nenhuma imagem.', 'btn.upload': 'Escolher…', 'btn.remove': 'Remover',
+      'h.source': 'De onde vem a música', 'source.any': 'Qualquer app', 'source.note': 'A lista mostra os programas que tocaram música há pouco. O seu não aparece? Toque uma música nele.',
+      'h.profiles': 'Perfis', 'profiles.note': 'Cada perfil tem o próprio visual e o próprio link. Use um para cada cena do OBS. O Principal não pode ser renomeado nem excluído.',
+      'btn.new': 'Novo perfil…', 'btn.dup': 'Duplicar…', 'btn.rename': 'Renomear…', 'btn.delete': 'Excluir…', 'btn.reset': 'Voltar ao visual padrão…',
+      'h.files': 'Para usuários avançados', 'r.fileOut': 'Salvar a música em arquivo', 'r.fileOutD': 'Para as fontes “Texto (GDI+)” e “Imagem” do OBS.',
+      'r.fileFmt': 'Formato do texto', 'r.fileFmtD': '{title} é a música, {artist} o artista e {album} o álbum.', 'files.text': 'Texto', 'files.cover': 'Capa', 'btn.copy': 'Copiar', 'btn.openDir': 'Abrir pasta',
+      'r.autoUpd': 'Atualizar sem perguntar', 'r.autoUpdD': 'Instala sozinho, nunca durante uma live ou gravação.', 'r.startup': 'Iniciar com o Windows', 'btn.quit': 'Encerrar o Nowbar…',
+      'r.version': 'Versão', 'upd.check': 'Buscar atualizações', 'upd.go': 'Atualizar agora', 'upd.later': 'Depois', 'upd.skip': 'Pular esta versão', 'upd.title': 'Nowbar {v}', 'upd.text': 'Leva alguns segundos, e o cartão volta sozinho ao OBS.', 'upd.uptodate': '<b>{cur}</b>, a mais nova', 'upd.avail': '<b>{cur}</b>, a {v} já saiu', 'upd.skipped': '<b>{cur}</b>. A {v} já saiu, e você escolheu pular', 'upd.offline': '<b>{cur}</b>, não deu para buscar agora', 'upd.busy': 'Baixando a {v}… o Nowbar volta sozinho.', 'upd.checking': 'Buscando…', 'upd.failed': 'Não deu para atualizar. Abri a página de download.',
       // dynamic
-      'main': 'Principal', 'st.playing': 'Tocando', 'st.paused': 'Pausado', 'st.idle': 'Nada tocando', 'st.down': 'servidor parado',
-      'toast.copied': 'Link copiado. Cole numa fonte "Navegador" do OBS.', 'toast.path': 'Caminho copiado', 'toast.reset': 'Perfil restaurado',
+      'main': 'Principal', 'st.paused': 'Pausado', 'st.down': 'O Nowbar parou',
+      'toast.copied': 'Link copiado', 'toast.path': 'Caminho copiado', 'toast.reset': 'Perfil restaurado',
       'toast.imgUp': 'Imagem enviada', 'toast.imgRm': 'Imagem removida', 'toast.startOn': 'Vai iniciar com o Windows', 'toast.startOff': 'Não inicia mais com o Windows',
-      'ask.new': 'Nome do novo perfil:', 'ask.dup': 'Nome da cópia:', 'ask.dupSuffix': ' (cópia)', 'ask.rename': 'Novo nome (o link deste perfil vai mudar):',
-      'ask.delete': 'Excluir o perfil "{p}"? O link dele para de funcionar.', 'ask.reset': 'Voltar o perfil "{p}" para o visual padrão?',
-      'ask.quit1': 'Encerrar o widget? O OBS vai parar de mostrar a música.', 'ask.quit2': 'Tem certeza? Segunda confirmação.',
-      'err.empty': 'Nome vazio.', 'err.exists': 'Já existe um perfil com esse nome.', 'err.main-rename': 'O perfil Principal não pode ser renomeado.',
+      'ask.new': 'Novo perfil', 'ask.dup': 'Duplicar perfil', 'ask.dupSuffix': ' (cópia)', 'ask.rename': 'Renomear perfil',
+      'ask.delete': 'Excluir o perfil “{p}”?', 'ask.reset': 'Voltar “{p}” ao visual padrão?',
+      'ask.quit1': 'Encerrar o Nowbar?', 'ask.quit2': 'Encerrar mesmo?',
+      'err.empty': 'Dê um nome ao perfil.', 'err.exists': 'Já existe um perfil com esse nome.', 'err.main-rename': 'O perfil Principal não pode ser renomeado.',
       'err.main-delete': 'O perfil Principal não pode ser excluído.', 'err.unknown': 'Ação desconhecida.',
-      'vis.playing': 'No OBS: aparecendo', 'vis.paused-shown': 'No OBS: aparecendo (pausado)', 'vis.paused-wait': 'Pausado — some do OBS em {n} s',
-      'vis.paused-hidden': 'Pausado — escondido no OBS', 'vis.idle-hidden': 'Nada tocando — escondido no OBS', 'vis.idle-shown': 'Nada tocando — mostrando o texto de espera',
-      'vis.change': 'Música nova — aparecendo por {n} s', 'vis.change-hidden': 'Escondido — aparece só quando a música muda', 'vis.demo': 'Exemplo — nada tocando agora',
-      'an.fade': 'Fade', 'an.slide-left': 'Slide esquerda', 'an.slide-right': 'Slide direita', 'an.slide-top': 'Slide cima', 'an.slide-bottom': 'Slide baixo',
-      'an.grow': 'Grow', 'an.shrink': 'Shrink', 'an.swing-left': 'Swing esquerda', 'an.swing-right': 'Swing direita', 'an.tilt-left': 'Tilt esquerda',
-      'an.tilt-right': 'Tilt direita', 'an.blur': 'Blur', 'an.flip': 'Flip', 'an.pop': 'Pop',
+      'vis.playing': 'No OBS: aparecendo', 'vis.paused-shown': 'No OBS: aparecendo, pausado', 'vis.paused-wait': 'Pausado: some do OBS em {n} s',
+      'vis.paused-hidden': 'Pausado: escondido no OBS', 'vis.idle-hidden': 'Nada tocando: escondido no OBS', 'vis.idle-shown': 'Nada tocando: mostrando o texto de espera',
+      'vis.change': 'Música nova: na tela por {n} s', 'vis.change-hidden': 'Escondido até a música mudar', 'vis.demo': 'Exemplo. No OBS, aparece quando uma música tocar',
+      'an.fade': 'Suave', 'an.slide-left': 'Desliza da esquerda', 'an.slide-right': 'Desliza da direita', 'an.slide-top': 'Desliza de cima', 'an.slide-bottom': 'Desliza de baixo',
+      'an.grow': 'Cresce', 'an.shrink': 'Encolhe', 'an.swing-left': 'Balança à esquerda', 'an.swing-right': 'Balança à direita', 'an.tilt-left': 'Gira à esquerda',
+      'an.tilt-right': 'Gira à direita', 'an.blur': 'Desfoque', 'an.flip': 'Vira', 'an.pop': 'Salta',
+      'tab.source': 'Música',
+      'tab.profiles': 'Perfis',
+      'skin.compact': 'Compacto',
+      'skin.boxy': 'Largo',
+      'skin.gallery': 'Galeria',
+      'skin.minimal': 'Mínimo',
+      'skin.macos': 'Janela',
+      'skin.shell': 'Terminal',
+      'skin.discord': 'Discord',
+      'cover.canvas': 'No fundo',
+      'sizeNote': 'Em {p}, use {w} × {h} na fonte do OBS para o cartão não ser cortado.',
+      'h.magic': 'Cores da capa',
+      'idle.t': 'Título',
+      'idle.a': 'Linha de baixo',
+      'r.hideAfter': 'Esperar antes de esconder',
+      'r.showFor': 'Ficar na tela por',
+      'h.general': 'Geral',
+      'r.uiLang': 'Idioma do Nowbar',
+      'h.updates': 'Atualização',
+      'h.about': 'Sobre',
+      'about.by': 'Criado por nekokokutan',
+      'about.free': 'Grátis e de código aberto',
+      'np.none': 'Nada tocando',
+      'np.hint': 'Dê play numa música',
+      'guide.title': 'Link copiado',
+      'guide.titleHelp': 'Colocar no OBS',
+      'guide.1': 'No OBS, em <b>Fontes</b>, clique no <b>+</b> e escolha <b>Navegador</b>.',
+      'guide.2': 'Dê um nome e clique em <b>OK</b>.',
+      'guide.3': 'Cole o link em <b>URL</b>.',
+      'guide.4': 'Em <b>Largura</b> ponha <b>{w}</b>, em <b>Altura</b> <b>{h}</b>, e clique em <b>OK</b>.',
+      'guide.hide': 'O cartão só aparece no OBS quando uma música toca. Dê play para conferir.',
+      'guide.playing': 'Tem música tocando: o cartão já deve aparecer no OBS.',
+      'guide.again': 'Copiar de novo',
+      'guide.ok': 'Pronto',
+      'guide.skip': 'Não mostrar de novo',
+      'r.guide': 'Como colocar no OBS',
+      'btn.show': 'Mostrar',
+      'btn.cancel': 'Cancelar',
+      'btn.create': 'Criar',
+      'btn.save': 'Salvar',
+      'ask.renameD': 'O link deste perfil vai mudar. Depois, copie de novo para o OBS.',
+      'ask.name': 'Nome',
+      'ask.deleteD': 'O link dele para de funcionar no OBS.',
+      'ask.resetD': 'As mudanças deste perfil se perdem.',
+      'ask.quit1D': 'O OBS para de mostrar a música. Para ela continuar no OBS, feche só a janela.',
+      'ask.quit2D': 'A música some do OBS agora.',
+      'btn.quitNow': 'Encerrar',
+      'btn.hide': 'Fechar só a janela',
+      'btn.del': 'Excluir',
+      'btn.resetNow': 'Voltar ao padrão',
+      'upd.cur': 'Versão nova. Você está na {cur}.',
+      'upd.news': 'O que mudou',
+      'upd.live': 'Você está ao vivo ou gravando no OBS. Se atualizar agora, o cartão some por alguns segundos.',
+      'hdr.profileLbl': 'Perfil',
+      'anim.inD': 'Como o cartão aparece no OBS.',
+      'anim.outD': 'Como ele some do OBS.',
+      'r.glowD': 'Uma luz com as cores da capa, por trás do texto.',
+      'r.blurD': 'A capa, bem borrada, vira o fundo do cartão.',
+      'val.std': 'Padrão',
+      'upd.pillV': 'Atualizar para {v}',
+      'ask.ph': 'Ex.: Jogos',
     },
     en: {
-      'win.min': 'Minimize', 'win.tray': 'Hide to tray', 'win.close': 'Quit',
-      'hdr.profile': 'Profile (each one has its own link)', 'hdr.copy': 'Copy link', 'hdr.lang': 'Interface language',
+      'win.min': 'Minimize', 'win.tray': 'Close just the window. The music stays in OBS.', 'win.close': 'Quit',
+      'hdr.profile': 'Profile (each one has its own link)', 'hdr.copy': 'Copy link for OBS', 
       'chip.replay': 'Test animation', 'chip.replayTip': 'Plays the exit and entry animations', 'divider': 'Drag to resize the preview',
-      'tab.visual': 'Look', 'tab.colors': 'Colors', 'tab.text': 'Text', 'tab.progress': 'Progress', 'tab.anim': 'Animation', 'tab.vis': 'Visibility', 'tab.adv': 'Advanced',
-      'h.layout': 'Layout', 'skin.pill': 'Pill', 'skin.glass': 'Glass', 'skin.ticker': 'Ticker', 'skin.spotlight': 'Spotlight',
+      'tab.visual': 'Layout', 'tab.colors': 'Colors', 'tab.text': 'Text', 'tab.progress': 'Bar and time', 'tab.anim': 'Animation', 'tab.vis': 'In OBS', 'tab.adv': 'Settings',
+      'h.layout': 'Layout', 'skin.pill': 'Pill', 'skin.glass': 'Glass', 'skin.ticker': 'Ticker', 'skin.spotlight': 'Poster',
       'h.cover': 'Cover', 'cover.square': 'Square', 'cover.circle': 'Round', 'cover.vinyl': 'Vinyl', 'cover.none': 'No cover',
       'h.shape': 'Shape', 'r.size': 'Size', 'r.round': 'Roundness', 'r.bga': 'Background opacity', 'r.shadow': 'Shadow', 'r.border': 'Thin border',
-      'r.align': 'Alignment in OBS', 'r.alignD': 'Which side the widget sticks to inside the OBS source.', 'align.left': 'Left', 'align.center': 'Center', 'align.right': 'Right',
-      'h.coverFx': 'Cover effects', 'r.glow': 'Cover glow', 'r.blur': 'Blurred cover background', 'r.pause': 'Pause icon', 'r.pauseD': 'Shows ⏸ over the cover while the music is paused.',
-      'h.theme': 'Theme', 'theme.dark': 'Dark', 'theme.light': 'Light', 'h.accent': 'Accent color', 'h.bg': 'Background color', 'bg.theme': 'Theme', 'r.bgaD': '100% = solid background; 0% = no background. The Minimal layout has no background.', 'sw.white': 'White', 'sw.gray': 'Gray', 'sw.custom': 'Custom color',
-      'r.magicD': "Uses the cover's dominant color instead of the accent color.",
-      'h.wlang': 'Widget language', 'wlang.note': 'Changes the texts shown in OBS ("Now playing", "Up next"…). Applies to this profile.',
-      'h.font': 'Font', 'font.note': 'Google Fonts: OBS needs internet to download them the first time.',
-      'h.style': 'Style', 'r.upper': 'Uppercase title', 'r.outline': 'Text outline', 'r.outlineD': 'Keeps the text readable over gameplay (great with Minimal).',
-      'r.label': 'Label', 'r.labelD': 'Small text above the title. In the Ticker layout it goes in the left block.', 'r.labelPh': 'e.g. NOW PLAYING',
-      'h.extra': 'Extra lines', 'r.album': 'Show album', 'r.next': 'Show next song', 'r.nextD': '"Up next: …" (works with Liner).',
-      'r.source': 'Show the source', 'r.sourceD': '"via Liner", "via Spotify", "via browser"…',
-      'h.idle': 'When nothing is playing', 'idle.note': "Empty = the widget language's default text.",
-      'h.bar': 'Bar', 'r.progress': 'Progress bar', 'r.times': 'Show time', 'r.remaining': 'Remaining time', 'r.remainingD': 'Shows "-2:31" instead of the duration.',
-      'h.bars': 'Audio bars', 'r.bars': 'Show bars', 'r.reactive': 'React to the actual sound', 'r.reactiveD': "The bars follow the playing app's volume. Off = fixed animation.",
-      'h.anim': 'Animations', 'anim.in': 'Entry', 'anim.out': 'Exit', 'anim.note': 'Use "Test animation" below the preview to see both.',
-      'h.vis': 'Visibility in OBS', 'r.hidePause': 'Hide when paused', 'r.hidePauseD': 'Leaves OBS after the chosen time while the music is paused.', 'delay.0': 'Immediately',
-      'r.changeOnly': 'Only on song change', 'r.changeOnlyD': 'Shows for a few seconds when the song changes, then hides again.',
-      'r.showIdle': 'Show when nothing is playing', 'r.showIdleD': 'Keeps the widget on with the text from the Text tab.',
-      'r.idleCover': 'Cover when nothing is playing', 'idleCover.set': 'Image set.', 'idleCover.none': 'No image.', 'btn.upload': 'Upload', 'btn.remove': 'Remove',
-      'h.source': 'Media source', 'source.any': 'Any app (whatever is playing)', 'source.note': 'Reads Windows\' "now playing" (Liner, Spotify, YouTube in the browser…). Applies to all profiles.',
-      'h.profiles': 'Profiles', 'profiles.note': 'Each profile has its own look and its own link. Use one per OBS scene (e.g. a Pill during gameplay and a Spotlight on "Just Chatting").',
-      'btn.new': 'New', 'btn.dup': 'Duplicate', 'btn.rename': 'Rename', 'btn.delete': 'Delete', 'btn.reset': 'Reset to default',
-      'h.files': 'Files for OBS', 'r.fileOut': 'Save the current song to a file', 'r.fileOutD': 'For OBS "Text (GDI+)" (read from file) and "Image" sources.',
-      'r.fileFmt': 'Text format', 'r.fileFmtD': 'Use {title}, {artist} and {album}.', 'files.text': 'Text', 'files.cover': 'Cover', 'btn.copy': 'Copy', 'btn.openDir': 'Open folder',
-      'h.system': 'System', 'r.autoUpd': 'Update by itself', 'r.autoUpdD': 'When a new version is out, it downloads it, swaps and comes back in a few seconds.', 'r.startup': 'Start with Windows', 'btn.quit': 'Quit the widget',
-      'r.version': 'Version', 'upd.pill': 'New version', 'upd.check': 'Check for updates', 'upd.go': 'Update now', 'upd.later': 'Later', 'upd.skip': 'Skip this version', 'upd.title': 'A new version is out: {v}', 'upd.text': 'You have {cur}. Updating takes a few seconds and the widget comes back on its own, right where it was.', 'upd.uptodate': '<b>{cur}</b> · you have the latest version', 'upd.avail': '<b>{cur}</b> · {v} is out', 'upd.skipped': '<b>{cur}</b> · {v} is out (you skipped it)', 'upd.offline': "<b>{cur}</b> · couldn't check right now", 'upd.busy': 'Downloading {v}… the widget comes back in a moment.', 'upd.checking': 'Checking…', 'upd.failed': "Couldn't update. I opened the download page.",
-      'main': 'Main', 'st.playing': 'Playing', 'st.paused': 'Paused', 'st.idle': 'Nothing playing', 'st.down': 'server stopped',
-      'toast.copied': 'Link copied. Paste it into an OBS "Browser" source.', 'toast.path': 'Path copied', 'toast.reset': 'Profile reset',
+      'r.align': 'Alignment', 'r.alignD': 'The side the card sticks to in OBS.', 'align.left': 'Left', 'align.center': 'Center', 'align.right': 'Right',
+      'h.coverFx': 'Cover effects', 'r.glow': 'Cover glow', 'r.blur': 'Blurred cover background', 'r.pause': 'Pause icon', 'r.pauseD': 'Shows over the cover while paused.',
+      'h.theme': 'Appearance', 'theme.dark': 'Dark', 'theme.light': 'Light', 'h.accent': 'Accent color', 'h.bg': 'Background color', 'bg.theme': 'Theme', 'r.bgaD': '0% leaves only the text and cover. The Minimal layout has no background.', 'sw.custom': 'Custom color',
+      'r.magicD': 'The accent follows each song\'s cover.',
+      'h.wlang': 'Card language', 
+      'h.font': 'Typeface', 'font.note': 'From Google Fonts: the PC needs internet the first time.',
+      'r.upper': 'Uppercase title', 'r.outline': 'Text outline', 'r.outlineD': 'Easier to read over gameplay.',
+      'r.label': 'Text above the title', 'r.labelD': 'In the Ticker layout it goes in the left block.', 'r.labelPh': 'NOW PLAYING',
+      'h.extra': 'Also show', 'r.album': 'Album', 'r.next': 'Next song', 'r.nextD': 'Only with Liner, an app that plays YouTube Music.',
+      'r.source': 'Where it comes from', 'r.sourceD': '“via Spotify”, “via browser”…',
+      'h.idle': 'When nothing is playing', 
+      'h.bar': 'Progress', 'r.progress': 'Bar', 'r.times': 'Time', 'r.remaining': 'Remaining time', 'r.remainingD': 'How much is left, instead of the duration.',
+      'h.bars': 'Sound bars', 'r.bars': 'Show', 'r.reactive': 'Follow the real sound', 'r.reactiveD': 'When off, they move at a fixed pace.',
+      'h.anim': 'Entry and exit', 'anim.in': 'Entry', 'anim.out': 'Exit', 
+      'h.vis': 'When it shows', 'r.hidePause': 'Hide when paused', 'delay.0': 'Immediately',
+      'r.changeOnly': 'Only when the song changes', 'r.changeOnlyD': 'Shows for a few seconds, then hides.',
+      'r.showIdle': 'Keep the card on screen', 'r.showIdleD': 'When off, it leaves OBS until a song plays.',
+      'r.idleCover': 'Image instead of the cover', 'idleCover.set': 'Image set.', 'idleCover.none': 'No image.', 'btn.upload': 'Choose…', 'btn.remove': 'Remove',
+      'h.source': 'Where the music comes from', 'source.any': 'Any app', 'source.note': 'The list shows apps that played music recently. Yours isn\'t there? Play a song in it.',
+      'h.profiles': 'Profiles', 'profiles.note': 'Each profile has its own look and its own link. Use one per OBS scene. Main can\'t be renamed or deleted.',
+      'btn.new': 'New profile…', 'btn.dup': 'Duplicate…', 'btn.rename': 'Rename…', 'btn.delete': 'Delete…', 'btn.reset': 'Reset to default look…',
+      'h.files': 'For advanced users', 'r.fileOut': 'Save the song to a file', 'r.fileOutD': 'For the “Text (GDI+)” and “Image” sources in OBS.',
+      'r.fileFmt': 'Text format', 'r.fileFmtD': '{title} is the song, {artist} the artist and {album} the album.', 'files.text': 'Text', 'files.cover': 'Cover', 'btn.copy': 'Copy', 'btn.openDir': 'Open folder',
+      'r.autoUpd': 'Update without asking', 'r.autoUpdD': 'Installs on its own, never during a live or a recording.', 'r.startup': 'Start with Windows', 'btn.quit': 'Quit Nowbar…',
+      'r.version': 'Version', 'upd.check': 'Check for updates', 'upd.go': 'Update now', 'upd.later': 'Later', 'upd.skip': 'Skip this version', 'upd.title': 'Nowbar {v}', 'upd.text': 'It takes a few seconds, and the card comes back to OBS on its own.', 'upd.uptodate': '<b>{cur}</b>, the latest', 'upd.avail': '<b>{cur}</b>, {v} is out', 'upd.skipped': '<b>{cur}</b>. {v} is out, and you chose to skip it', 'upd.offline': '<b>{cur}</b>, couldn\'t check right now', 'upd.busy': 'Downloading {v}… Nowbar comes back on its own.', 'upd.checking': 'Checking…', 'upd.failed': "Couldn't update. I opened the download page.",
+      'main': 'Main', 'st.paused': 'Paused', 'st.down': 'Nowbar stopped',
+      'toast.copied': 'Link copied', 'toast.path': 'Path copied', 'toast.reset': 'Profile reset',
       'toast.imgUp': 'Image uploaded', 'toast.imgRm': 'Image removed', 'toast.startOn': 'Will start with Windows', 'toast.startOff': "Won't start with Windows anymore",
-      'ask.new': 'New profile name:', 'ask.dup': 'Name for the copy:', 'ask.dupSuffix': ' (copy)', 'ask.rename': "New name (this profile's link will change):",
-      'ask.delete': 'Delete profile "{p}"? Its link will stop working.', 'ask.reset': 'Reset profile "{p}" to the default look?',
-      'ask.quit1': 'Quit the widget? OBS will stop showing the music.', 'ask.quit2': 'Are you sure? Second confirmation.',
-      'err.empty': 'The name is empty.', 'err.exists': 'A profile with that name already exists.', 'err.main-rename': "The Main profile can't be renamed.",
+      'ask.new': 'New profile', 'ask.dup': 'Duplicate profile', 'ask.dupSuffix': ' (copy)', 'ask.rename': 'Rename profile',
+      'ask.delete': 'Delete the profile “{p}”?', 'ask.reset': 'Reset “{p}” to the default look?',
+      'ask.quit1': 'Quit Nowbar?', 'ask.quit2': 'Quit for real?',
+      'err.empty': 'Give the profile a name.', 'err.exists': 'A profile with that name already exists.', 'err.main-rename': "The Main profile can't be renamed.",
       'err.main-delete': "The Main profile can't be deleted.", 'err.unknown': 'Unknown action.',
-      'vis.playing': 'In OBS: showing', 'vis.paused-shown': 'In OBS: showing (paused)', 'vis.paused-wait': 'Paused — leaves OBS in {n} s',
-      'vis.paused-hidden': 'Paused — hidden in OBS', 'vis.idle-hidden': 'Nothing playing — hidden in OBS', 'vis.idle-shown': 'Nothing playing — showing the idle text',
-      'vis.change': 'New song — showing for {n} s', 'vis.change-hidden': 'Hidden — only shows when the song changes', 'vis.demo': 'Example — nothing playing right now',
-      'an.fade': 'Fade', 'an.slide-left': 'Slide left', 'an.slide-right': 'Slide right', 'an.slide-top': 'Slide up', 'an.slide-bottom': 'Slide down',
+      'vis.playing': 'In OBS: showing', 'vis.paused-shown': 'In OBS: showing, paused', 'vis.paused-wait': 'Paused: leaves OBS in {n} s',
+      'vis.paused-hidden': 'Paused: hidden in OBS', 'vis.idle-hidden': 'Nothing playing: hidden in OBS', 'vis.idle-shown': 'Nothing playing: showing the idle text',
+      'vis.change': 'New song: on screen for {n} s', 'vis.change-hidden': 'Hidden until the song changes', 'vis.demo': 'Example. In OBS, it shows when a song plays',
+      'an.fade': 'Smooth', 'an.slide-left': 'Slide from left', 'an.slide-right': 'Slide from right', 'an.slide-top': 'Slide from top', 'an.slide-bottom': 'Slide from bottom',
       'an.grow': 'Grow', 'an.shrink': 'Shrink', 'an.swing-left': 'Swing left', 'an.swing-right': 'Swing right', 'an.tilt-left': 'Tilt left',
       'an.tilt-right': 'Tilt right', 'an.blur': 'Blur', 'an.flip': 'Flip', 'an.pop': 'Pop',
+      'tab.source': 'Music',
+      'tab.profiles': 'Profiles',
+      'skin.compact': 'Compact',
+      'skin.boxy': 'Wide',
+      'skin.gallery': 'Gallery',
+      'skin.minimal': 'Minimal',
+      'skin.macos': 'Window',
+      'skin.shell': 'Terminal',
+      'skin.discord': 'Discord',
+      'cover.canvas': 'Background',
+      'sizeNote': 'At {p}, set the OBS source to {w} × {h} so the card isn\'t cut off.',
+      'h.magic': 'Colors from the cover',
+      'idle.t': 'Title',
+      'idle.a': 'Second line',
+      'r.hideAfter': 'Wait before hiding',
+      'r.showFor': 'Stay on screen for',
+      'h.general': 'General',
+      'r.uiLang': 'Nowbar language',
+      'h.updates': 'Updates',
+      'h.about': 'About',
+      'about.by': 'Created by nekokokutan',
+      'about.free': 'Free and open source',
+      'np.none': 'Nothing playing',
+      'np.hint': 'Press play on a song',
+      'guide.title': 'Link copied',
+      'guide.titleHelp': 'Add it to OBS',
+      'guide.1': 'In OBS, under <b>Sources</b>, click <b>+</b> and pick <b>Browser</b>.',
+      'guide.2': 'Give it a name and click <b>OK</b>.',
+      'guide.3': 'Paste the link in <b>URL</b>.',
+      'guide.4': 'Set <b>Width</b> to <b>{w}</b> and <b>Height</b> to <b>{h}</b>, then click <b>OK</b>.',
+      'guide.hide': 'The card only shows in OBS while a song plays. Press play to check.',
+      'guide.playing': 'A song is playing: the card should already be in OBS.',
+      'guide.again': 'Copy again',
+      'guide.ok': 'Done',
+      'guide.skip': 'Don\'t show again',
+      'r.guide': 'How to add it to OBS',
+      'btn.show': 'Show',
+      'btn.cancel': 'Cancel',
+      'btn.create': 'Create',
+      'btn.save': 'Save',
+      'ask.renameD': 'This profile\'s link will change. Copy it into OBS again afterwards.',
+      'ask.name': 'Name',
+      'ask.deleteD': 'Its link will stop working in OBS.',
+      'ask.resetD': 'This profile\'s changes will be lost.',
+      'ask.quit1D': 'OBS stops showing the music. To keep it in OBS, close just the window.',
+      'ask.quit2D': 'The music leaves OBS now.',
+      'btn.quitNow': 'Quit',
+      'btn.hide': 'Close just the window',
+      'btn.del': 'Delete',
+      'btn.resetNow': 'Reset',
+      'upd.cur': 'New version. You have {cur}.',
+      'upd.news': 'What\'s new',
+      'upd.live': 'OBS is live or recording. If you update now, the card disappears for a few seconds.',
+      'hdr.profileLbl': 'Profile',
+      'anim.inD': 'How the card appears in OBS.',
+      'anim.outD': 'How it leaves OBS.',
+      'r.glowD': 'A light with the cover\'s colors, behind the text.',
+      'r.blurD': 'The cover, heavily blurred, becomes the card background.',
+      'val.std': 'Default',
+      'upd.pillV': 'Update to {v}',
+      'ask.ph': 'E.g. Gaming',
     },
   };
   // Default "nothing playing" texts of each widget language (same as widget.html)
   const WIDGET_IDLE = { pt: ['Nada tocando', 'Dá o play aí'], en: ['Nothing playing', 'Get the music started'], es: ['Nada sonando', 'Dale play'] };
   const ANIMS = ['fade', 'slide-left', 'slide-right', 'slide-top', 'slide-bottom', 'grow', 'shrink', 'swing-left', 'swing-right', 'tilt-left', 'tilt-right', 'blur', 'flip', 'pop'];
   const DELAYS = [0, 3, 5, 10, 30];
+  const FONTS = ['Poppins', 'Inter', 'DM Sans', 'Outfit', 'Sora', 'Space Grotesk', 'Montserrat', 'Nunito', 'Rubik', 'Quicksand', 'Roboto', 'Lato', 'Oswald', 'Bebas Neue', 'Archivo Black', 'Righteous', 'Comfortaa', 'Orbitron', 'JetBrains Mono', 'VT323', 'Press Start 2P'];
+  const TINTS = ['#ffffff', '#a8a8a8', '#4fb3ff', '#2ec4a6', '#9bd13f', '#ffd43b', '#ffa63b', '#ff6b2b', '#ff3b3b', '#ff4fa3', '#b04fff'];
+  const BGS = ['#000000', '#161616', '#2a2a2a', '#5a5a5a', '#d9d9d9', '#ffffff'];
+
+  // small drawings of each layout: b card, c cover, l title, m second line, k dark strip
+  const r = (c, x, y, w, h, q = 2) => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}"/>`;
+  const SKINS = {
+    compact: r('b', 8, 13, 72, 24, 6) + r('c', 12, 17, 16, 16, 4) + r('l', 33, 19, 28, 4) + r('m', 33, 27, 40, 2.5, 1.2),
+    boxy: r('b', 4, 10, 80, 30, 1.5) + r('c', 8, 14, 22, 22, 1) + r('l', 35, 17, 32, 5, 1) + r('m', 35, 26, 22, 3, 1) + r('m', 35, 33, 42, 2, 1),
+    gallery: r('b', 27, 1, 34, 48, 5) + r('c', 30, 4, 28, 28, 4) + r('l', 30, 36, 20, 4) + r('m', 30, 43, 26, 2.5, 1.2),
+    minimal: r('c', 10, 17, 16, 16, 3) + r('l', 31, 19, 30, 4) + r('m', 31, 27, 44, 2, 1),
+    macos: r('b', 8, 7, 72, 36, 5) + '<circle cx="14" cy="12.500" r="1.800" fill="#ff5f57"/><circle cx="19.500" cy="12.500" r="1.800" fill="#febc2e"/><circle cx="25" cy="12.500" r="1.800" fill="#28c840"/>' + r('c', 13, 20, 17, 17, 3) + r('l', 35, 22, 28, 4) + r('m', 35, 31, 38, 2.5, 1.2),
+    shell: r('k', 6, 7, 76, 36, 3) + '<path d="M11 13l3 2.500-3 2.500" fill="none" stroke="#ff8fc0" stroke-width="1.600"/>' + r('m', 18, 14, 26, 2.5, 0) + r('c', 11, 22, 16, 16, 1) + r('l', 32, 25, 30, 3.5, 0) + r('m', 32, 33, 42, 2.5, 0),
+    discord: r('b', 13, 4, 62, 42, 4) + r('m', 18, 9, 26, 3, 1.5) + r('c', 18, 17, 23, 23, 4) + r('l', 46, 21, 22, 4) + r('m', 46, 29, 17, 3, 1.5) + '<circle class="l" cx="40" cy="39" r="4"/>',
+    pill: r('b', 8, 15, 72, 20, 10) + '<circle class="c" cx="18" cy="25" r="7"/>' + r('l', 30, 20, 28, 4) + r('m', 30, 27, 20, 3, 1.5),
+    glass: '<rect class="c" x="6" y="7" width="76" height="36" rx="9" opacity=".42"/><rect x="6.500" y="7.500" width="75" height="35" rx="8.500" fill="none" stroke="#fff" stroke-opacity=".55"/>' + r('c', 12, 13, 24, 24, 5) + r('l', 41, 18, 30, 5) + r('m', 41, 27, 22, 3, 1.5),
+    ticker: r('b', 2, 17, 84, 16, 2) + r('c', 2, 17, 24, 16, 2) + r('k', 7, 23.500, 14, 3, 1) + r('l', 31, 21, 30, 3.5) + r('m', 31, 27, 22, 2.5, 1.2),
+    spotlight: r('c', 25, 2, 38, 46, 5) + '<path d="M25 28h38v15a5 5 0 0 1-5 5H30a5 5 0 0 1-5-5Z" fill="#000" opacity=".5"/>' + r('l', 29, 35, 22, 4) + r('m', 29, 42, 28, 2.5, 1.2),
+  };
+  const COVERS = {
+    square: r('c', 29, 10, 30, 30, 5), circle: '<circle class="c" cx="44" cy="25" r="16"/>',
+    vinyl: '<circle class="k" cx="44" cy="25" r="17"/><circle cx="44" cy="25" r="12.500" fill="none" stroke="#fff" stroke-opacity=".16"/><circle class="c" cx="44" cy="25" r="8"/><circle class="k" cx="44" cy="25" r="1.800"/>',
+    canvas: '<rect class="c" x="8" y="11" width="72" height="28" rx="6" opacity=".6"/>' + r('l', 15, 19, 34, 4) + r('l', 15, 28, 24, 3, 1.5),
+    none: r('b', 8, 11, 72, 28, 6) + r('l', 15, 19, 34, 4) + r('m', 15, 28, 24, 3, 1.5),
+  };
 
   let LANG = 'pt';
   const T = (k, vars) => {
     let s = (I18N[LANG] || I18N.pt)[k] ?? I18N.pt[k] ?? k;
-    for (const [a, b] of Object.entries(vars || {})) s = s.replace('{' + a + '}', b);
+    for (const [a, b] of Object.entries(vars || {})) s = s.split('{' + a + '}').join(b);
     return s;
   };
 
-  const $ = s => document.querySelector(s);
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const MAIN = 'Principal';
-  let P = MAIN, S = {}, J = null, saveTimer = null, uiTimer = null, lastVis = null;
-  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1800); };
+  let P = MAIN, S = {}, J = null, NOW = null, saveTimer = null, uiTimer = null, uiPending = {}, lastVis = null;
+  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2400); };
   const post = (p, b) => fetch(p, { method: 'POST', body: JSON.stringify(b || {}) }).then(r => r.json()).catch(() => ({}));
   const pct = v => Math.round(v * 100) + '%';
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const shownName = (n = P) => n === MAIN ? T('main') : n;
+
+  // the window has no title bar: this one drags it, except over its own controls
+  $('#bar').classList.add('pywebview-drag-region');
+  $$('#bar button, #bar select').forEach(b => b.addEventListener('mousedown', e => e.stopPropagation()));
+
+  $('#skins').innerHTML = Object.entries(SKINS).map(([v, d]) => `<button data-v="${v}"><span class="art"><svg viewBox="0 0 88 50">${d}</svg></span><span data-t="skin.${v}"></span></button>`).join('');
+  $('#covers').innerHTML = Object.entries(COVERS).map(([v, d]) => `<button data-v="${v}"><span class="art"><svg viewBox="0 0 88 50">${d}</svg></span><span data-t="cover.${v}"></span></button>`).join('');
+  $('#font').innerHTML = FONTS.map(f => `<option>${f}</option>`).join('');
+  const swatch = c => `<button class="sw" data-v="${c}" style="background:${c}" aria-label="${c}"></button>`;
+  $('#tints').innerHTML = TINTS.map(swatch).join('') + '<input type="color" id="tintPick" data-tt="sw.custom">';
+  $('#bgs').innerHTML = '<button class="btn" data-v="" data-t="bg.theme"></button>' + BGS.map(swatch).join('') + '<input type="color" id="bgPick" data-tt="sw.custom">';
 
   function applyLang() {
     document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-BR';
-    document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T(el.dataset.t); });
-    document.querySelectorAll('[data-tt]').forEach(el => { el.title = T(el.dataset.tt); });
-    document.querySelectorAll('[data-ph]').forEach(el => { el.placeholder = T(el.dataset.ph); });
-    document.querySelectorAll('select.anims').forEach(s => s.innerHTML = ANIMS.map(v => `<option value="${v}">${T('an.' + v)}</option>`).join(''));
+    $$('[data-t]').forEach(el => { el.textContent = T(el.dataset.t); });
+    $$('[data-h]').forEach(el => { el.innerHTML = T(el.dataset.h); });
+    $$('[data-tt]').forEach(el => { el.title = T(el.dataset.tt); el.setAttribute('aria-label', el.title); });
+    $$('[data-ph]').forEach(el => { el.placeholder = T(el.dataset.ph); });
+    $$('select.anims').forEach(s => s.innerHTML = ANIMS.map(v => `<option value="${v}">${T('an.' + v)}</option>`).join(''));
     $('#hideDelay').innerHTML = DELAYS.map(v => `<option value="${v}">${v ? v + ' s' : T('delay.0')}</option>`).join('');
     $('#uiLang').value = LANG;
-    if (typeof U !== 'undefined' && U) renderUpd(U);
+    if (U) renderUpd(U);
     if (J) fillDynamic();
     if (lastVis) showVis(lastVis);
+    showNow();
     paint();
   }
 
+  const CHECK = '<svg class="ic ck" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+  const APPS = [['liner', 'Liner'], ['spotify', 'Spotify'], ['msedge', 'Microsoft Edge'], ['chrome', 'Google Chrome'], ['firefox', 'Firefox'], ['308046b0af4a39cb', 'Firefox'], ['opera', 'Opera'], ['brave', 'Brave'], ['vivaldi', 'Vivaldi'], ['deezer', 'Deezer'], ['tidal', 'TIDAL'], ['vlc', 'VLC'], ['foobar', 'foobar2000'], ['musicbee', 'MusicBee'], ['aimp', 'AIMP'], ['apple', 'Apple Music']];
+  const appName = id => { const a = String(id).toLowerCase(), f = APPS.find(([k]) => a.includes(k)); return f ? f[1] : String(id).split('!')[0].replace(/\.exe$/i, ''); };
+  const optRow = (v, name, on) => `<button class="row" data-v="${esc(v)}" aria-pressed="${on}">${CHECK}<span class="g one">${esc(name)}</span></button>`;
+  let drawn = '';
   function fillDynamic() {
-    $('#profile').innerHTML = J.profiles.map(n => `<option value="${esc(n)}">${esc(n === MAIN ? T('main') : n)}</option>`).join('');
-    $('#profile').value = P;
-    const sel = $('#source'), cur = S.source;
-    const apps = [...new Set([...J.apps, ...(cur && cur !== 'any' ? [cur] : [])])];
-    sel.innerHTML = `<option value="any">${T('source.any')}</option>` + apps.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+    const cur = S.source || 'any';
+    const apps = [...new Set([...J.apps, ...(cur !== 'any' ? [cur] : [])])];
+    const key = JSON.stringify([LANG, J.profiles, P, cur, apps]);
+    if (key !== drawn) {  // keep the keyboard focus and any open menu when nothing changed
+      drawn = key;
+      $('#profile').innerHTML = J.profiles.map(n => `<option value="${esc(n)}">${esc(shownName(n))}</option>`).join('');
+      $('#profile').value = P;
+      $('#sources').innerHTML = optRow('any', T('source.any'), cur === 'any') + apps.map(a => optRow(a, appName(a), a === cur)).join('');
+      $('#plist').innerHTML = J.profiles.map(n => optRow(n, shownName(n), n === P)).join('');
+    }
     $('#idleCoverState').textContent = J.hasIdleCover ? T('idleCover.set') : T('idleCover.none');
+    $('#idleRm').style.display = J.hasIdleCover ? '' : 'none';
   }
 
+  const obsSize = () => { const k = Math.max(1, S.scale || 1); return { w: Math.round(80 * k) * 10, h: Math.round(60 * k) * 10 }; };
   function paint() {
-    document.querySelectorAll('.tiles[data-key]').forEach(g => g.querySelectorAll('.tile').forEach(t => t.classList.toggle('on', t.dataset.v == S[g.dataset.key])));
-    document.querySelectorAll('input[type=checkbox][data-key]').forEach(i => i.checked = !!S[i.dataset.key]);
-    document.querySelectorAll('input[type=text][data-key], select[data-key], input[type=range][data-key]').forEach(i => { if (document.activeElement !== i) i.value = S[i.dataset.key] ?? ''; });
-    document.querySelectorAll('[data-val]').forEach(v => v.textContent = pct(S[v.dataset.val] ?? 1));
-    document.querySelectorAll('#tints .sw').forEach(s => s.classList.toggle('on', s.dataset.v.toLowerCase() === (S.tint || '').toLowerCase()));
-    $('#tintPick').value = /^#[0-9a-f]{6}$/i.test(S.tint) ? S.tint : '#ffffff';
-    document.querySelectorAll('#bgs [data-v]').forEach(s => s.classList.toggle('on', s.dataset.v.toLowerCase() === (S.bgColor || '').toLowerCase()));
-    $('#bgPick').value = /^#[0-9a-f]{6}$/i.test(S.bgColor) ? S.bgColor : '#161616';
+    $$('.pics[data-key], .seg[data-key]').forEach(g => g.querySelectorAll('[data-v]').forEach(t => { const on = t.dataset.v == S[g.dataset.key]; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); }));
+    $$('input[type=checkbox][data-key]').forEach(i => i.checked = !!S[i.dataset.key]);
+    $$('input[type=text][data-key], select[data-key], input[type=range][data-key]').forEach(i => { if (document.activeElement !== i || i.type === 'range') i.value = S[i.dataset.key] ?? ''; });
+    $$('input[type=range]').forEach(i => i.style.setProperty('--p', 100 * (i.value - i.min) / (i.max - i.min) + '%'));
+    $$('[data-val]').forEach(v => v.textContent = v.dataset.val !== 'bga' && (S[v.dataset.val] ?? 1) === 1 ? T('val.std') : pct(S[v.dataset.val] ?? 1));
+    setH(previewH);
+    $$('[data-needs]').forEach(e => { const off = e.dataset.needs.split(' ').some(k => !S[k]); e.classList.toggle('dim', off); e.inert = off; });
+    const pickOn = (box, input, val, fallback) => {
+      const v = (val || '').toLowerCase(); let hit = false;
+      $$(box + ' [data-v]').forEach(s => { const on = s.dataset.v.toLowerCase() === v; hit = hit || on; s.classList.toggle('on', on); s.setAttribute('aria-pressed', on); });
+      $(input).classList.toggle('on', !hit);
+      $(input).value = /^#[0-9a-f]{6}$/i.test(val) ? val : fallback;
+    };
+    pickOn('#tints', '#tintPick', S.tint, '#ffffff');
+    pickOn('#bgs', '#bgPick', S.bgColor, '#161616');
+    $('#tints').style.opacity = S.magicColors ? .45 : '';
     const idle = WIDGET_IDLE[S.lang] || WIDGET_IDLE.pt;
     $('#idleTitle').placeholder = idle[0]; $('#idleArtist').placeholder = idle[1];
     $('#pRen').disabled = $('#pDel').disabled = P === MAIN;
+    $('#sizeNote').textContent = S.scale > 1 ? T('sizeNote', { p: pct(S.scale), ...obsSize() }) : '';
+    $('#guide4').innerHTML = T('guide.4', obsSize());
   }
-  function set(k, v) { S[k] = v; paint(); clearTimeout(saveTimer); saveTimer = setTimeout(() => post('/api/settings?p=' + encodeURIComponent(P), S), 150); }
-  const saveUi = b => { clearTimeout(uiTimer); uiTimer = setTimeout(() => post('/api/ui', b), 250); };
+  function flush() { if (!saveTimer) return; clearTimeout(saveTimer); saveTimer = null; return post('/api/settings?p=' + encodeURIComponent(P), S); }
+  function set(k, v) { S[k] = v; paint(); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 150); }
+  const saveUi = b => { Object.assign(uiPending, b); clearTimeout(uiTimer); uiTimer = setTimeout(() => { post('/api/ui', uiPending); uiPending = {}; }, 250); };
+  const replay = () => $('#preview').contentWindow.postMessage({ type: 'np-replay' }, '*');
 
-  document.querySelectorAll('.tiles[data-key]').forEach(g => g.addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) set(g.dataset.key, t.dataset.v); }));
-  document.querySelectorAll('input[type=checkbox][data-key]').forEach(i => i.addEventListener('change', () => set(i.dataset.key, i.checked)));
-  document.querySelectorAll('input[type=text][data-key]').forEach(i => i.addEventListener('input', () => set(i.dataset.key, i.value)));
-  document.querySelectorAll('select[data-key]').forEach(i => i.addEventListener('change', () => set(i.dataset.key, i.value !== '' && !isNaN(i.value) ? Number(i.value) : i.value)));
-  document.querySelectorAll('input[type=range][data-key]').forEach(i => i.addEventListener('input', () => set(i.dataset.key, Number(i.value))));
-  $('#tints').addEventListener('click', e => { if (e.target.classList.contains('sw')) set('tint', e.target.dataset.v); });
+  $$('.pics[data-key], .seg[data-key]').forEach(g => g.addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t) set(g.dataset.key, t.dataset.v); }));
+  $$('input[type=checkbox][data-key]').forEach(i => i.addEventListener('change', () => set(i.dataset.key, i.checked)));
+  $$('input[type=text][data-key]').forEach(i => i.addEventListener('input', () => set(i.dataset.key, i.value)));
+  $$('select[data-key]').forEach(i => i.addEventListener('change', () => {
+    set(i.dataset.key, i.value !== '' && !isNaN(i.value) ? Number(i.value) : i.value);
+    if (i.classList.contains('anims')) setTimeout(replay, 900);  // show the new one right away
+  }));
+  $$('input[type=range][data-key]').forEach(i => i.addEventListener('input', () => set(i.dataset.key, Number(i.value))));
+  $('#tints').addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t) set('tint', t.dataset.v); });
   $('#tintPick').addEventListener('input', e => set('tint', e.target.value));
   $('#bgs').addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t) set('bgColor', t.dataset.v); });
   $('#bgPick').addEventListener('input', e => set('bgColor', e.target.value));
+  $('#sources').addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t) { set('source', t.dataset.v); fillDynamic(); } });
   $('#uiLang').addEventListener('change', e => { LANG = e.target.value; applyLang(); post('/api/ui', { lang: LANG }); });
 
-  // tabs
+  // sidebar
   function showTab(name) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.pane === name));
-    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.dataset.pane === name));
+    if (!$(`.pane[data-pane="${CSS.escape(name)}"]`)) name = 'visual';
+    $$('.tab').forEach(t => { const on = t.dataset.pane === name; t.classList.toggle('on', on); on ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'); });
+    $$('.pane').forEach(p => p.classList.toggle('on', p.dataset.pane === name));
+    $('#form').scrollTop = 0;
   }
-  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { showTab(t.dataset.pane); saveUi({ tab: t.dataset.pane }); }));
+  const goTab = name => { showTab(name); saveUi({ tab: name }); };
+  $$('.tab').forEach(t => t.addEventListener('click', () => goTab(t.dataset.pane)));
+  $('#np').addEventListener('click', () => goTab('fonte'));
 
-  // link + profiles
-  $('#copy').addEventListener('click', async () => {
-    const url = $('#url').value;
-    try { await navigator.clipboard.writeText(url); } catch { $('#url').select(); document.execCommand('copy'); }
-    toast(T('toast.copied'));
-  });
-  $('#profile').addEventListener('change', e => { saveUi({ active: e.target.value }); load(e.target.value); });
-  async function profileAction(action, to) {
-    const r = await post('/api/profiles', { action, name: P, to });
-    if (!r.ok) { if (r.message) toast(T('err.' + r.message)); return; }
-    await load(r.profile);
+  // own dialogs. ask() resolves to the text (or true), 'alt', or null when cancelled
+  let askDone = null, askCheck = null;
+  function ask({ title, text = '', ok, value, danger, alt, check }) {
+    const d = $('#ask'), input = $('#askInput');
+    $('#askT').textContent = title; $('#askD').textContent = text; $('#askD').hidden = !text;
+    $('#askYes').textContent = ok; $('#askYes').classList.toggle('red', !!danger); $('#askYes').classList.toggle('main', !danger);
+    $('#askAlt').textContent = alt || ''; $('#askAlt').style.display = alt ? '' : 'none';
+    input.style.display = value === undefined ? 'none' : ''; input.value = value || ''; input.setAttribute('aria-label', T('ask.name')); $('#askErr').textContent = '';
+    askCheck = check || null;
+    if (!d.open) d.showModal();
+    if (value !== undefined) { input.focus(); input.select(); } else $('#askNo').focus();
+    return new Promise(res => { askDone = v => { askDone = null; d.close(); res(v); }; });
   }
-  const shownName = () => P === MAIN ? T('main') : P;
-  $('#pNew').addEventListener('click', () => { const n = prompt(T('ask.new')); if (n) profileAction('create', n); });
-  $('#pDup').addEventListener('click', () => { const n = prompt(T('ask.dup'), shownName() + T('ask.dupSuffix')); if (n) profileAction('duplicate', n); });
-  $('#pRen').addEventListener('click', () => { const n = prompt(T('ask.rename'), P); if (n && n !== P) profileAction('rename', n); });
-  $('#pDel').addEventListener('click', () => { if (confirm(T('ask.delete', { p: shownName() }))) profileAction('delete'); });
+  $('#ask form').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!askDone) return;
+    const input = $('#askInput'), v = input.style.display === 'none' ? true : input.value.trim();
+    if (askCheck) { const err = await askCheck(v); if (err) { $('#askErr').textContent = err; input.focus(); return; } }
+    if (askDone) askDone(v);
+  });
+  $('#askNo').addEventListener('click', () => askDone && askDone(null));
+  $('#askAlt').addEventListener('click', () => askDone && askDone('alt'));
+  $('#ask').addEventListener('cancel', e => { e.preventDefault(); if (askDone) askDone(null); });
+
+  // link and the four steps of OBS
+  async function copyText(v) {
+    try { await navigator.clipboard.writeText(v); } catch { const i = document.createElement('input'); i.value = v; ($('dialog[open]') || document.body).append(i); i.select(); document.execCommand('copy'); i.remove(); }
+  }
+  function openGuide(copied) {
+    $('#guideT').textContent = T(copied ? 'guide.title' : 'guide.titleHelp');
+    $('#guideSkip').style.display = copied ? '' : 'none';
+    $('#again').textContent = T(copied ? 'guide.again' : 'btn.copy');
+    guideTip();
+    if (!$('#guide').open) $('#guide').showModal();
+    $('#guideOk').focus();
+  }
+  const guideTip = () => { $('#guideTip').textContent = T(NOW && NOW.active && NOW.status === 'playing' ? 'guide.playing' : 'guide.hide'); };
+  $('#copy').addEventListener('click', async () => {
+    await copyText(J.url);
+    if (J.ui.guide === false) toast(T('toast.copied')); else openGuide(true);
+  });
+  $('#again').addEventListener('click', async () => { await copyText(J.url); $('#guideT').textContent = T('guide.title'); });
+  $('#guideOk').addEventListener('click', () => $('#guide').close());
+  $('#guideSkip').addEventListener('click', () => { J.ui.guide = false; saveUi({ guide: false }); $('#guide').close(); });
+  $('#showGuide').addEventListener('click', () => openGuide(false));
+
+  // profiles
+  const pick = async n => { await flush(); saveUi({ active: n }); load(n); };
+  $('#profile').addEventListener('change', e => pick(e.target.value));
+  $('#plist').addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t && t.dataset.v !== P) pick(t.dataset.v); });
+  const profileAction = action => async to => {
+    await flush();
+    const r = await post('/api/profiles', { action, name: P, to: to === true ? undefined : to });
+    if (!r.ok) return T('err.' + (r.message || 'unknown'));
+    await load(r.profile);
+  };
+  const freeName = base => { let n = base, i = 2; while (J.profiles.includes(n)) n = base + ' ' + i++; return n; };
+  $('#pNew').addEventListener('click', () => ask({ title: T('ask.new'), ok: T('btn.create'), value: '', check: profileAction('create') }));
+  $('#pDup').addEventListener('click', () => ask({ title: T('ask.dup'), ok: T('btn.create'), value: freeName(shownName() + T('ask.dupSuffix')), check: profileAction('duplicate') }));
+  $('#pRen').addEventListener('click', () => ask({ title: T('ask.rename'), text: T('ask.renameD'), ok: T('btn.save'), value: P, check: v => v === P ? null : profileAction('rename')(v) }));
+  $('#pDel').addEventListener('click', () => ask({ title: T('ask.delete', { p: shownName() }), text: T('ask.deleteD'), ok: T('btn.del'), danger: true, check: profileAction('delete') }));
   $('#pReset').addEventListener('click', async () => {
-    if (!confirm(T('ask.reset', { p: shownName() }))) return;
+    if (!await ask({ title: T('ask.reset', { p: shownName() }), text: T('ask.resetD'), ok: T('btn.resetNow'), danger: true })) return;
+    clearTimeout(saveTimer); saveTimer = null;
     await post('/api/settings?p=' + encodeURIComponent(P), { reset: true }); await load(P); toast(T('toast.reset'));
   });
 
   // files
-  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
-    const v = $('#' + b.dataset.copy).value;
-    try { await navigator.clipboard.writeText(v); } catch {}
-    toast(T('toast.path'));
-  }));
+  $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { await copyText($('#' + b.dataset.copy).textContent); toast(T('toast.path')); }));
   $('#openDir').addEventListener('click', () => post('/api/open-folder'));
+  $('#github').addEventListener('click', () => post('/api/open-github'));
+  $('#changes').addEventListener('click', () => post('/api/open-github', { page: 'changes' }));
 
-  // idle cover
+  // image for "nothing playing"
   $('#idleUp').addEventListener('click', () => $('#idleFile').click());
   $('#idleFile').addEventListener('change', e => {
     const f = e.target.files[0]; if (!f) return;
     const r = new FileReader();
-    r.onload = async () => { await post('/api/idle-cover', { data: r.result }); toast(T('toast.imgUp')); load(P); };
-    r.readAsDataURL(f);
+    r.onload = async () => { await flush(); await post('/api/idle-cover', { data: r.result }); toast(T('toast.imgUp')); load(P); };
+    r.readAsDataURL(f); e.target.value = '';
   });
-  $('#idleRm').addEventListener('click', async () => { await post('/api/idle-cover'); toast(T('toast.imgRm')); load(P); });
+  $('#idleRm').addEventListener('click', async () => { await flush(); await post('/api/idle-cover'); toast(T('toast.imgRm')); load(P); });
 
   // system
   $('#startup').addEventListener('change', async e => { await post('/api/startup', { enabled: e.target.checked }); toast(T(e.target.checked ? 'toast.startOn' : 'toast.startOff')); });
-  const quit = () => {
-    if (!confirm(T('ask.quit1'))) return;
-    if (!confirm(T('ask.quit2'))) return;
+  async function quit() {
+    const a = await ask({ title: T('ask.quit1'), text: T('ask.quit1D'), ok: T('btn.quitNow'), danger: true, alt: T('btn.hide') });
+    if (a === 'alt') return post('/api/tray');
+    if (!a || !await ask({ title: T('ask.quit2'), text: T('ask.quit2D'), ok: T('btn.quitNow'), danger: true })) return;
+    await flush();
     post('/api/quit');
-  };
+  }
   $('#quit').addEventListener('click', quit);
   $('#wClose').addEventListener('click', quit);
   $('#wMin').addEventListener('click', () => post('/api/minimize'));
   $('#wTray').addEventListener('click', () => post('/api/tray'));
-  const bar = $('#titlebar');
-  bar.classList.add('pywebview-drag-region');
-  document.querySelectorAll('#titlebar .wb').forEach(b => b.addEventListener('mousedown', e => e.stopPropagation()));
 
   // preview: what OBS shows right now, and why
-  const ON_REASONS = { playing: 1, 'paused-shown': 1, 'paused-wait': 1, 'idle-shown': 1, change: 1, demo: 1 };
-  function showVis(v) {
-    lastVis = v;
-    $('#chipText').textContent = T('vis.' + v.reason, { n: v.extra });
-    $('#chip').classList.toggle('off', !(v.reason in ON_REASONS));
-  }
+  function showVis(v) { lastVis = v; $('#chipText').textContent = T('vis.' + v.reason, { n: v.extra }); }
   window.addEventListener('message', e => { if (e.data && e.data.type === 'np-vis') showVis(e.data); });
-  $('#replay').addEventListener('click', () => $('#preview').contentWindow.postMessage({ type: 'np-replay' }, '*'));
+  $('#replay').addEventListener('click', replay);
 
   // preview / settings divider
   const root = document.documentElement, divider = $('#divider');
+  const clampH = h => Math.max(120, Math.min(window.innerHeight - 300, h));
+  let previewH = 220;
+  const setH = h => { previewH = h; root.style.setProperty('--ph', clampH(['gallery', 'spotlight'].includes(S && S.skin) ? Math.max(h, 340) : h) + 'px'); };
+  window.addEventListener('resize', () => setH(previewH));
   divider.addEventListener('mousedown', e => {
-    const startY = e.clientY, startH = $('#previewWrap').getBoundingClientRect().height;
+    const startY = e.clientY, startH = $('#stage').getBoundingClientRect().height;
     document.body.classList.add('dragging'); divider.classList.add('on');
-    let h = startH;
-    const move = ev => { h = Math.max(110, Math.min(window.innerHeight - 220, startH + ev.clientY - startY)); root.style.setProperty('--ph', h + 'px'); };
-    const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); document.body.classList.remove('dragging'); divider.classList.remove('on'); saveUi({ previewH: Math.round(h) }); };
+    const move = ev => setH(clampH(startH + ev.clientY - startY));
+    const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); document.body.classList.remove('dragging'); divider.classList.remove('on'); saveUi({ previewH: Math.round(previewH) }); };
     document.addEventListener('mousemove', move); document.addEventListener('mouseup', up);
   });
+  divider.addEventListener('dblclick', () => { setH(220); saveUi({ previewH: 220 }); });
 
   // window resize handles (the frameless window has no native borders)
-  document.querySelectorAll('.rz').forEach(h => h.addEventListener('mousedown', async e => {
+  $$('.rz').forEach(h => h.addEventListener('mousedown', async e => {
     if (!window.pywebview) return;
-    const [w0, h0] = await pywebview.api.get_size();
     const x0 = e.screenX, y0 = e.screenY, dir = h.classList.contains('r') ? 'w' : h.classList.contains('b') ? 'h' : 'wh';
+    const [w0, h0] = await pywebview.api.get_size();
     document.body.classList.add('dragging');
     let pending = null;
     const move = ev => {
@@ -556,29 +941,39 @@
     $('#url').value = j.url;
     const src = '/widget?preview=1' + (P !== MAIN ? '&p=' + encodeURIComponent(P) : '');
     if ($('#preview').getAttribute('src') !== src) $('#preview').setAttribute('src', src);
-    if (j.startup !== null) $('#startup').checked = !!j.startup; else $('#startup').closest('.row').style.display = 'none';
-    $('#pathTxt').value = j.files.txt; $('#pathCover').value = j.files.cover;
+    if (j.startup !== null) $('#startup').checked = !!j.startup; else $('#startupRow').style.display = 'none';
+    $('#pathTxt').textContent = j.files.txt; $('#pathCover').textContent = j.files.cover;
     if (first) {
       LANG = (j.ui && j.ui.lang) || 'pt';
-      root.style.setProperty('--ph', (j.ui.previewH || 240) + 'px');
+      setH(j.ui.previewH || 220);
       showTab(j.ui.tab || 'visual');
       applyLang();
     }
     fillDynamic();
     paint();
   }
+
+  // the song, at the bottom of the sidebar
+  const NOTE = '<svg class="ic" viewBox="0 0 24 24"><path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></svg>';
+  function showNow(down) {
+    const d = NOW || {}, art = d.active && d.has_art ? `url("/art?v=${d.art_version}")` : '';
+    $('#npT').textContent = down ? T('st.down') : d.active ? d.title : T('np.none');
+    $('#npA').textContent = down ? '' : d.active ? (d.status === 'paused' ? T('st.paused') + (d.artist ? ' · ' + d.artist : '') : d.artist) : T('np.hint');
+    $('#npArt').innerHTML = art ? '' : NOTE; $('#npArt').style.backgroundImage = art;
+    $('#amb').classList.toggle('on', !!art); if (art) $('#amb').style.backgroundImage = art;
+    guideTip();
+  }
   async function status() {
     try {
-      const d = await (await fetch('/api/now', { cache: 'no-store' })).json();
-      $('#status').textContent = d.active ? `${T(d.status === 'playing' ? 'st.playing' : 'st.paused')}: ${d.title} — ${d.artist}` : T('st.idle');
-    } catch { $('#status').textContent = T('st.down'); }
+      NOW = await (await fetch('/api/now', { cache: 'no-store' })).json();
+      showNow();
+      if ($('.pane[data-pane="fonte"]').classList.contains('on') && !saveTimer) {  // players that just started
+        const j = await (await fetch('/api/settings?p=' + encodeURIComponent(P), { cache: 'no-store' })).json();
+        if (j.profile === P) { J.apps = j.apps; fillDynamic(); }
+      }
+    } catch { showNow(true); }
     setTimeout(status, 1500);
   }
-  (async () => {
-    const j = await (await fetch('/api/settings', { cache: 'no-store' })).json();
-    await load((j.ui && j.ui.active) || MAIN, true);
-    status();
-  })();
 
   // ---------------------------------------------------------------- updates (shown here, not as a Windows notification)
   let U = null;
@@ -587,23 +982,32 @@
     const prevErr = U && U.error;
     U = u;
     const v = u.latest || '', cur = u.current;
-    $('#autoUpd').checked = u.auto !== false;
+    $('#autoUpd').checked = !!u.auto;
+    $('#aboutVer').textContent = cur;
     $('#verText').innerHTML = u.busy ? esc(T('upd.busy', { v }))
       : u.available ? T(u.skipped === v ? 'upd.skipped' : 'upd.avail', { cur: esc(cur), v: esc(v) })
       : (u.error && u.error !== 'install') ? T('upd.offline', { cur: esc(cur) }) : T('upd.uptodate', { cur: esc(cur) });
     $('#verGo').style.display = u.available && !u.busy ? '' : 'none';
-    $('#updPill').style.display = u.available && !u.busy ? 'block' : 'none';
+    $('#updPill').style.display = u.available && !u.busy && u.skipped !== v ? 'flex' : 'none'; $('#updPill').textContent = T('upd.pillV', { v });
     $('#updTitle').textContent = T('upd.title', { v });
-    $('#updText').textContent = u.busy ? T('upd.busy', { v }) : T('upd.text', { cur });
+    $('#updCur').textContent = T('upd.cur', { cur });
+    $('#updText').textContent = u.busy ? T('upd.busy', { v }) : u.live ? T('upd.live') : T('upd.text');
+    const c = u.changes || {}, news = (c[LANG] && c[LANG].length ? c[LANG] : c.pt || c.en || []);
+    $('#updNews').style.display = news.length ? '' : 'none';
+    const li = news.map(n => `<li>${esc(n)}</li>`).join('');
+    if ($('#updList').innerHTML !== li) $('#updList').innerHTML = li;
+    $('#updBar').hidden = !u.busy; $('#updBar i').style.width = (u.pct || 0) + '%';
+    if (u.busy) setTimeout(updGet, 400);
     ['#updGo', '#updLater', '#updSkip'].forEach(b => $(b).disabled = !!u.busy);
-    if (u.prompt) $('#updModal').classList.add('on');
+    if (u.prompt) openUpd();
     if (u.error === 'install' && prevErr !== 'install') toast(T('upd.failed'));
   }
   const updGet = () => fetch('/api/update', { cache: 'no-store' }).then(r => r.json()).then(renderUpd).catch(() => {});
   const updDo = a => post('/api/update', { action: a }).then(renderUpd);
-  const openUpd = () => { $('#updModal').classList.add('on'); };
-  const closeUpd = () => { $('#updModal').classList.remove('on'); };
-  $('#autoUpd').addEventListener('change', e => post('/api/ui', { autoUpdate: e.target.checked }));
+  const openUpd = () => { if (!$('dialog[open]')) { $('#updModal').showModal(); $('#updGo').focus({ focusVisible: false }); } };
+  const closeUpd = () => $('#updModal').close();
+  $('#updModal').addEventListener('cancel', e => { e.preventDefault(); if (!(U && U.busy)) { closeUpd(); updDo('later'); } });
+  $('#autoUpd').addEventListener('change', e => post('/api/ui', { autoInstall: e.target.checked }));
   $('#updPill').addEventListener('click', openUpd);
   $('#verGo').addEventListener('click', openUpd);
   $('#updGo').addEventListener('click', () => updDo('install'));
@@ -611,7 +1015,12 @@
   $('#updSkip').addEventListener('click', () => { closeUpd(); updDo('skip'); });
   $('#verCheck').addEventListener('click', () => { $('#verText').textContent = T('upd.checking'); updDo('check').then(() => { if (U && U.available) openUpd(); }); });
   window.addEventListener('focus', updGet);
-  updGet(); setInterval(updGet, 4000);
+
+  (async () => {
+    const j = await (await fetch('/api/settings', { cache: 'no-store' })).json();
+    await load((j.ui && j.ui.active) || MAIN, true);
+    status(); updGet(); setInterval(updGet, 4000);
+  })();
 </script>
 </body>
 </html>

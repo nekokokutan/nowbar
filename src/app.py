@@ -35,21 +35,21 @@ _instance = {"mutex": None}
 TEXTS = {
     "pt": {"moved": "A porta {old} está sendo usada por outro programa, então o widget passou a usar a porta {new}.\n\n"
                     "Copie o link de novo no painel e cole na fonte do OBS.",
-           "open": "Abrir painel", "copy": "Copiar link do widget", "startup": "Iniciar com o Windows",
+           "open": "Abrir o Nowbar", "copy": "Copiar link para o OBS", "startup": "Iniciar com o Windows",
            "quit": "Encerrar", "q1": "Encerrar o Nowbar?\n\nO OBS vai parar de mostrar a música.",
            "q2": "Tem certeza? Esta é a segunda confirmação.",
-           "tray": "Continuo rodando aqui na bandeja. Clique duas vezes no ícone para abrir o painel.",
-           "copied": "Link copiado! Cole numa fonte Navegador do OBS.",
-           "upd": "Procurar atualização",
+           "tray": "Continuo aqui perto do relógio, mostrando a música no OBS. Clique duas vezes no ícone para abrir.",
+           "copied": "Link copiado. Cole numa fonte Navegador do OBS.",
+           "upd": "Buscar atualizações",
            "upd_none": "Você já tem a versão mais nova ({v}).",
-           "upd_fail": "Não deu para procurar atualização agora. Confira a internet."},
+           "upd_fail": "Não deu para buscar atualizações agora. Confira a internet."},
     "en": {"moved": "Port {old} is used by another program, so the widget now uses port {new}.\n\n"
                     "Copy the link again in the panel and paste it into the OBS source.",
-           "open": "Open panel", "copy": "Copy widget link", "startup": "Start with Windows",
+           "open": "Open Nowbar", "copy": "Copy link for OBS", "startup": "Start with Windows",
            "quit": "Quit", "q1": "Quit Nowbar?\n\nOBS will stop showing the music.",
            "q2": "Are you sure? This is the second confirmation.",
            "tray": "Still running here in the tray. Double-click the icon to open the panel.",
-           "copied": "Link copied! Paste it into an OBS Browser source.",
+           "copied": "Link copied. Paste it into an OBS Browser source.",
            "upd": "Check for updates",
            "upd_none": "You already have the latest version ({v}).",
            "upd_fail": "Couldn't check for updates right now. Check your internet."},
@@ -98,7 +98,9 @@ def single_instance():
         info = _ask_running("/api/info")
         if info is not None or not already:
             break
-        time.sleep(0.25)
+        # it may also be closing (reopened right away, or after an update): the lock is ours once it's gone
+        if k32.WaitForSingleObject(handle, 250) in (0, 0x80):  # WAIT_OBJECT_0, WAIT_ABANDONED
+            return True
     if already and (info is None or info.get("exe") == server.INSTANCE_EXE):
         try:
             ctypes.windll.user32.AllowSetForegroundWindow(-1)  # ASFW_ANY: let it come to the front
@@ -281,6 +283,16 @@ def check_updates_now():
         notify(tr("upd_none").format(v=updater.VERSION) if not updater.state["error"] else tr("upd_fail"))
 
 
+def round_corners():
+    """Windows 11 rounds the corners of a window without borders only when asked to."""
+    u32, dwm = ctypes.windll.user32, ctypes.windll.dwmapi
+    u32.FindWindowW.restype = wintypes.HWND
+    u32.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
+    hwnd = u32.FindWindowW(None, WINDOW_TITLE)
+    if hwnd:
+        dwm.DwmSetWindowAttribute(wintypes.HWND(hwnd), 33, ctypes.byref(ctypes.c_int(2)), 4)
+
+
 def on_closing():
     # X button: only closes after the double confirmation; otherwise keeps running.
     if confirm_quit():
@@ -295,7 +307,7 @@ class Api:
         return [window.width, window.height]
 
     def resize(self, w, h):
-        window.resize(max(640, int(w)), max(420, int(h)))
+        window.resize(max(720, int(w)), max(520, int(h)))
 
     def move_by(self, dx, dy):
         window.move(window.x + int(dx), window.y + int(dy))
@@ -332,9 +344,10 @@ def main():
     threading.Thread(target=run_tray, daemon=True).start()
     updater.start(update_found)
     window_visible = "--hidden" not in sys.argv  # after an automatic update of a panel in the tray
-    window = webview.create_window(WINDOW_TITLE, server.URL + "/", width=800, height=760, min_size=(660, 460),
-                                   frameless=True, easy_drag=False, hidden=not window_visible, background_color="#161616", js_api=Api())
+    window = webview.create_window(WINDOW_TITLE, server.URL + "/", width=960, height=760, min_size=(720, 520),
+                                   frameless=True, easy_drag=False, hidden=not window_visible, background_color="#1b1a1c", js_api=Api())
     window.events.closing += on_closing
+    window.events.shown += round_corners
     webview.start()
     # all windows gone (should not happen: closing returns False), keep tray alive
     threading.Event().wait()
