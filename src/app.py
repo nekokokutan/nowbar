@@ -36,10 +36,8 @@ TEXTS = {
            "tray": "Continuo rodando aqui na bandeja. Clique duas vezes no ícone para abrir o painel.",
            "copied": "Link copiado! Cole numa fonte Navegador do OBS.",
            "upd": "Procurar atualização",
-           "upd_ask": "Tem uma versão nova do 7-Widget: {new} (você tem a {cur}).\n\nAtualizar agora? Leva alguns segundos e o widget volta sozinho.",
-           "upd_getting": "Baixando o 7-Widget {v}…",
            "upd_none": "Você já tem a versão mais nova ({v}).",
-           "upd_fail": "Não deu para atualizar agora. Abrindo a página de download."},
+           "upd_fail": "Não deu para procurar atualização agora. Confira a internet."},
     "en": {"moved": "Port {old} is used by another program, so the widget now uses port {new}.\n\n"
                     "Copy the link again in the panel and paste it into the OBS source.",
            "open": "Open panel", "copy": "Copy widget link", "startup": "Start with Windows",
@@ -48,10 +46,8 @@ TEXTS = {
            "tray": "Still running here in the tray. Double-click the icon to open the panel.",
            "copied": "Link copied! Paste it into an OBS Browser source.",
            "upd": "Check for updates",
-           "upd_ask": "A new 7-Widget is out: {new} (you have {cur}).\n\nUpdate now? It takes a few seconds and the widget comes back on its own.",
-           "upd_getting": "Downloading 7-Widget {v}…",
            "upd_none": "You already have the latest version ({v}).",
-           "upd_fail": "Couldn't update right now. Opening the download page."},
+           "upd_fail": "Couldn't check for updates right now. Check your internet."},
 }
 
 
@@ -232,19 +228,26 @@ def run_tray():
         Item(lambda _: tr("open"), lambda: show_window(), default=True),
         Item(lambda _: tr("copy"), lambda: copy_link()),
         Item(lambda _: tr("startup"), lambda: startup_set(not startup_get()), checked=lambda _: startup_get()),
-        Item(lambda _: tr("upd"), lambda: threading.Thread(target=check_updates, args=(True,), daemon=True).start()),
+        Item(lambda _: tr("upd"), lambda: threading.Thread(target=check_updates_now, daemon=True).start()),
         pystray.Menu.SEPARATOR,
         Item(lambda _: tr("quit"), lambda: quit_app()),
     ))
     tray.run()
 
 
-def ask_update(text):
-    return ctypes.windll.user32.MessageBoxW(None, text, WINDOW_TITLE, MB_YESNO | 0x40 | 0x40000) == IDYES  # info icon, topmost
+def update_found():
+    """A newer version is out: bring the panel up; it shows its own popup (Update / Later / Skip)."""
+    info = updater.info(server.store["ui"].get("skipVersion", ""))
+    if info["prompt"]:
+        show_window()
 
 
-def check_updates(manual=False):
-    updater.check(ask_update, notify, lambda: quit_app(confirm=False), tr, manual=manual)
+def check_updates_now():
+    """Tray item: check, then show the panel (popup if there is one, version line otherwise)."""
+    found = updater.refresh()
+    show_window()
+    if not found:
+        notify(tr("upd_none").format(v=updater.VERSION) if not updater.state["error"] else tr("upd_fail"))
 
 
 def on_closing():
@@ -273,7 +276,11 @@ def main():
         return
     if "--update-test" in sys.argv:  # test the self-update without a window or popups
         updater.cleanup()
-        updater.check(lambda t: True, print, lambda: os._exit(0), tr, manual=True)
+        if updater.refresh():
+            print("updating to", updater.state["latest"], flush=True)
+            print("error:", updater.do_install(lambda: os._exit(0)) or "none", flush=True)
+        else:
+            print("no update:", updater.state["latest"], updater.state["error"] or "ok", flush=True)
         os._exit(0)
     if "--headless" in sys.argv:  # server only, no window (for testing)
         server.hooks.update(quit=lambda: os._exit(0))
@@ -284,14 +291,15 @@ def main():
     server.hooks.update(show=show_window, minimize=minimize_window, tray=hide_window,
                         quit=lambda: quit_app(confirm=False),
                         startup_get=startup_get, startup_set=startup_set,
-                        ui_changed=lambda: tray and tray.update_menu())
+                        ui_changed=lambda: tray and tray.update_menu(),
+                        update_install=lambda: updater.do_install(lambda: quit_app(confirm=False)))
     server.start_server()
     if server.port_moved:
         old, new = server.port_moved
         threading.Thread(target=lambda: ctypes.windll.user32.MessageBoxW(
             None, tr("moved").format(old=old, new=new), WINDOW_TITLE, 0x40), daemon=True).start()
     threading.Thread(target=run_tray, daemon=True).start()
-    updater.start(ask_update, notify, lambda: quit_app(confirm=False), tr)
+    updater.start(update_found)
     window = webview.create_window(WINDOW_TITLE, server.URL + "/", width=800, height=760, min_size=(660, 460),
                                    frameless=True, easy_drag=False, background_color="#161616", js_api=Api())
     window.events.closing += on_closing

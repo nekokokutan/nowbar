@@ -84,6 +84,19 @@
   .btnrow { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
   #toast { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); background: #2c2c2c; border: 1px solid var(--line2); padding: 6px 12px; border-radius: 6px; opacity: 0; transition: .2s; pointer-events: none; font-size: 11.5px; z-index: 60; }
   #toast.on { opacity: 1; }
+  #updPill { display: none; flex: none; border-color: #4a4a4a; background: #2f2f2f; font-weight: 600; padding: 5px 10px; }
+  #updPill i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ececec; margin-right: 6px; vertical-align: 1px; animation: updDot 1.6s ease-in-out infinite; }
+  @keyframes updDot { 50% { opacity: .35; } }
+  #updModal { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.55); }
+  #updModal.on { display: flex; }
+  #updModal .box { width: min(400px, calc(100% - 40px)); background: var(--panel); border: 1px solid var(--line2); border-radius: 12px; padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.6); animation: updIn .22s cubic-bezier(.2,.9,.3,1.2); }
+  @keyframes updIn { from { transform: translateY(8px) scale(.97); opacity: 0; } }
+  #updModal h3 { margin: 0 0 6px; font-size: 15px; }
+  #updModal p { margin: 0 0 16px; color: var(--muted); line-height: 1.5; }
+  #updModal .btns { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+  #updModal .skip { margin-right: auto; background: transparent; border-color: transparent; color: var(--muted); padding-left: 0; }
+  #updModal .skip:hover { color: var(--fg); background: transparent; }
+  #verText b { color: var(--fg); }
   body.dragging { user-select: none; } body.dragging iframe { pointer-events: none; }
   .rz { position: fixed; z-index: 50; }
   .rz.r { top: 0; right: 0; width: 5px; bottom: 0; cursor: ew-resize; }
@@ -104,6 +117,7 @@
   <input type="text" id="url" readonly value="">
   <button class="primary" id="copy" data-t="hdr.copy"></button>
   <select id="uiLang" data-tt="hdr.lang"><option value="pt">PT</option><option value="en">EN</option></select>
+  <button id="updPill"><i></i><span data-t="upd.pill"></span></button>
   <span id="status">—</span>
 </header>
 <main>
@@ -254,12 +268,14 @@
       <div class="btnrow"><button id="openDir" data-t="btn.openDir"></button></div>
 
       <h2 data-t="h.system"></h2>
+      <div class="row"><div><div class="t" data-t="r.version"></div><div class="d" id="verText">—</div></div><div class="btnrow" style="margin:0"><button id="verCheck" data-t="upd.check"></button><button class="primary" id="verGo" data-t="upd.go" style="display:none"></button></div></div>
       <div class="row"><div class="t" data-t="r.startup"></div><label class="switch"><input type="checkbox" id="startup"><i></i></label></div>
       <div class="btnrow"><button id="quit" data-t="btn.quit"></button></div>
     </section>
   </div>
 </main>
 <div class="rz r"></div><div class="rz b"></div><div class="rz c"></div>
+<div id="updModal"><div class="box"><h3 id="updTitle"></h3><p id="updText"></p><div class="btns"><button class="skip" id="updSkip" data-t="upd.skip"></button><button id="updLater" data-t="upd.later"></button><button class="primary" id="updGo" data-t="upd.go"></button></div></div></div>
 <div id="toast"></div>
 
 <script>
@@ -297,6 +313,7 @@
       'h.files': 'Arquivos para o OBS', 'r.fileOut': 'Salvar música atual em arquivo', 'r.fileOutD': 'Para usar com as fontes "Texto (GDI+)" (ler de arquivo) e "Imagem" do OBS.',
       'r.fileFmt': 'Formato do texto', 'r.fileFmtD': 'Use {title}, {artist} e {album}.', 'files.text': 'Texto', 'files.cover': 'Capa', 'btn.copy': 'Copiar', 'btn.openDir': 'Abrir pasta',
       'h.system': 'Sistema', 'r.startup': 'Iniciar com o Windows', 'btn.quit': 'Encerrar o widget',
+      'r.version': 'Versão', 'upd.pill': 'Versão nova', 'upd.check': 'Procurar atualização', 'upd.go': 'Atualizar agora', 'upd.later': 'Depois', 'upd.skip': 'Pular esta versão', 'upd.title': 'Tem uma versão nova: {v}', 'upd.text': 'Você está na {cur}. A atualização leva alguns segundos e o widget volta sozinho, no mesmo lugar.', 'upd.uptodate': '<b>{cur}</b> · você está na versão mais nova', 'upd.avail': '<b>{cur}</b> · a {v} já saiu', 'upd.skipped': '<b>{cur}</b> · a {v} saiu (você pulou essa)', 'upd.offline': '<b>{cur}</b> · não deu para procurar agora', 'upd.busy': 'Baixando a {v}… o widget volta sozinho em instantes.', 'upd.checking': 'Procurando…', 'upd.failed': 'Não deu para atualizar. Abri a página de download.',
       // dynamic
       'main': 'Principal', 'st.playing': 'Tocando', 'st.paused': 'Pausado', 'st.idle': 'Nada tocando', 'st.down': 'servidor parado',
       'toast.copied': 'Link copiado. Cole numa fonte "Navegador" do OBS.', 'toast.path': 'Caminho copiado', 'toast.reset': 'Perfil restaurado',
@@ -345,6 +362,7 @@
       'h.files': 'Files for OBS', 'r.fileOut': 'Save the current song to a file', 'r.fileOutD': 'For OBS "Text (GDI+)" (read from file) and "Image" sources.',
       'r.fileFmt': 'Text format', 'r.fileFmtD': 'Use {title}, {artist} and {album}.', 'files.text': 'Text', 'files.cover': 'Cover', 'btn.copy': 'Copy', 'btn.openDir': 'Open folder',
       'h.system': 'System', 'r.startup': 'Start with Windows', 'btn.quit': 'Quit the widget',
+      'r.version': 'Version', 'upd.pill': 'New version', 'upd.check': 'Check for updates', 'upd.go': 'Update now', 'upd.later': 'Later', 'upd.skip': 'Skip this version', 'upd.title': 'A new version is out: {v}', 'upd.text': 'You have {cur}. Updating takes a few seconds and the widget comes back on its own, right where it was.', 'upd.uptodate': '<b>{cur}</b> · you have the latest version', 'upd.avail': '<b>{cur}</b> · {v} is out', 'upd.skipped': '<b>{cur}</b> · {v} is out (you skipped it)', 'upd.offline': "<b>{cur}</b> · couldn't check right now", 'upd.busy': 'Downloading {v}… the widget comes back in a moment.', 'upd.checking': 'Checking…', 'upd.failed': "Couldn't update. I opened the download page.",
       'main': 'Main', 'st.playing': 'Playing', 'st.paused': 'Paused', 'st.idle': 'Nothing playing', 'st.down': 'server stopped',
       'toast.copied': 'Link copied. Paste it into an OBS "Browser" source.', 'toast.path': 'Path copied', 'toast.reset': 'Profile reset',
       'toast.imgUp': 'Image uploaded', 'toast.imgRm': 'Image removed', 'toast.startOn': 'Will start with Windows', 'toast.startOff': "Won't start with Windows anymore",
@@ -389,6 +407,7 @@
     document.querySelectorAll('select.anims').forEach(s => s.innerHTML = ANIMS.map(v => `<option value="${v}">${T('an.' + v)}</option>`).join(''));
     $('#hideDelay').innerHTML = DELAYS.map(v => `<option value="${v}">${v ? v + ' s' : T('delay.0')}</option>`).join('');
     $('#uiLang').value = LANG;
+    if (typeof U !== 'undefined' && U) renderUpd(U);
     if (J) fillDynamic();
     if (lastVis) showVis(lastVis);
     paint();
@@ -557,6 +576,37 @@
     await load((j.ui && j.ui.active) || MAIN, true);
     status();
   })();
+
+  // ---------------------------------------------------------------- updates (shown here, not as a Windows notification)
+  let U = null;
+  function renderUpd(u) {
+    if (!u || !u.current) return;
+    const prevErr = U && U.error;
+    U = u;
+    const v = u.latest || '', cur = u.current;
+    $('#verText').innerHTML = u.busy ? esc(T('upd.busy', { v }))
+      : u.available ? T(u.skipped === v ? 'upd.skipped' : 'upd.avail', { cur: esc(cur), v: esc(v) })
+      : (u.error && u.error !== 'install') ? T('upd.offline', { cur: esc(cur) }) : T('upd.uptodate', { cur: esc(cur) });
+    $('#verGo').style.display = u.available && !u.busy ? '' : 'none';
+    $('#updPill').style.display = u.available && !u.busy ? 'block' : 'none';
+    $('#updTitle').textContent = T('upd.title', { v });
+    $('#updText').textContent = u.busy ? T('upd.busy', { v }) : T('upd.text', { cur });
+    ['#updGo', '#updLater', '#updSkip'].forEach(b => $(b).disabled = !!u.busy);
+    if (u.prompt) $('#updModal').classList.add('on');
+    if (u.error === 'install' && prevErr !== 'install') toast(T('upd.failed'));
+  }
+  const updGet = () => fetch('/api/update', { cache: 'no-store' }).then(r => r.json()).then(renderUpd).catch(() => {});
+  const updDo = a => post('/api/update', { action: a }).then(renderUpd);
+  const openUpd = () => { $('#updModal').classList.add('on'); };
+  const closeUpd = () => { $('#updModal').classList.remove('on'); };
+  $('#updPill').addEventListener('click', openUpd);
+  $('#verGo').addEventListener('click', openUpd);
+  $('#updGo').addEventListener('click', () => updDo('install'));
+  $('#updLater').addEventListener('click', () => { closeUpd(); updDo('later'); });
+  $('#updSkip').addEventListener('click', () => { closeUpd(); updDo('skip'); });
+  $('#verCheck').addEventListener('click', () => { $('#verText').textContent = T('upd.checking'); updDo('check').then(() => { if (U && U.available) openUpd(); }); });
+  window.addEventListener('focus', updGet);
+  updGet(); setInterval(updGet, 4000);
 </script>
 </body>
 </html>

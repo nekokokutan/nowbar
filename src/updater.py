@@ -1,12 +1,13 @@
-"""Updates from GitHub.
+"""Updates from GitHub, shown inside the app (no reliance on Windows notifications).
 
 Reads the "widget" entry of the shared 7ZONE version file:
   https://raw.githubusercontent.com/nekokokutan/ae-plugins/main/version.json
   {"widget": {"version": "1.1.0", "url": ".../7-Widget-1.1.0.exe", "sha256": "..."}}
 
-When a newer version exists, asks once (popup). On "yes" it downloads the new .exe next to
-the running one, checks its SHA-256, swaps the files and restarts. Only the packaged .exe
-updates itself; running from source just reports.
+When a newer version exists the panel opens with its own popup: Update now / Later /
+Skip this version. The Advanced tab always shows the version and a Check button.
+"Update now" downloads the new .exe next to the running one, checks its SHA-256, swaps the
+files and restarts. Only the packaged .exe updates itself; running from source opens the page.
 """
 import hashlib
 import json
@@ -26,7 +27,9 @@ KEY = "widget"
 EVERY = 6 * 3600  # seconds between checks
 FIRST = 20  # seconds after start
 
-_state = {"asked": None, "busy": False}
+# what the panel reads through /api/update
+state = {"current": VERSION, "latest": None, "url": None, "sha256": None, "checked": 0,
+         "busy": False, "phase": "", "error": "", "later": None}
 
 
 def _vt(v):
@@ -63,7 +66,7 @@ def _download(url, dest, sha256, timeout=60):
                 break
             h.update(chunk)
             f.write(chunk)
-    if sha256 and h.hexdigest().lower() != sha256.lower():
+    if h.hexdigest().lower() != (sha256 or "").lower():  # no hash = refuse
         os.remove(dest)
         raise ValueError("SHA-256 does not match")
 
@@ -76,7 +79,6 @@ def install(entry, quit_fn):
     try:
         _download(entry["url"], tmp, entry.get("sha256", ""))
     except PermissionError:
-        # folder not writable (e.g. Program Files): download to Temp and swap from there
         tmp = os.path.join(tempfile.gettempdir(), "7-Widget.update.tmp")
         _download(entry["url"], tmp, entry.get("sha256", ""))
     old = exe + ".old"
@@ -92,8 +94,10 @@ def install(entry, quit_fn):
         os.replace(old, exe)  # put the running one back
         raise
     # start the new copy once this one has exited (it holds the single-instance lock)
+    # PYINSTALLER_RESET_ENVIRONMENT: the new copy must unpack itself, not reuse this one's temp folder
     subprocess.Popen(f'cmd /c ping 127.0.0.1 -n 3 >nul & start "" "{exe}"',
-                     creationflags=subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS, close_fds=True)
+                     creationflags=subprocess.CREATE_NO_WINDOW, close_fds=True,
+                     env=dict(os.environ, PYINSTALLER_RESET_ENVIRONMENT="1"))
     quit_fn()
 
 
@@ -106,50 +110,53 @@ def cleanup():
             pass
 
 
-def check(ask, notify, quit_fn, tr, manual=False):
-    """One check. ask(text)->bool shows a Yes/No popup; notify(text) a tray balloon."""
-    if _state["busy"]:
-        return
-    _state["busy"] = True
+def refresh():
+    """Read the manifest into state. Returns True if a newer version exists."""
     try:
-        try:
-            entry = latest()
-        except Exception:
-            entry = None
-        if not entry:
-            if manual:
-                notify(tr("upd_fail"))
-            return
-        if not newer(entry["version"]):
-            if manual:
-                notify(tr("upd_none").format(v=VERSION))
-            return
-        if not manual and _state["asked"] == entry["version"]:
-            return  # already asked about this one in this run
-        _state["asked"] = entry["version"]
-        if not ask(tr("upd_ask").format(new=entry["version"], cur=VERSION)):
-            return
-        if not getattr(sys, "frozen", False):
-            webbrowser.open(RELEASES)
-            return
-        notify(tr("upd_getting").format(v=entry["version"]))
-        try:
-            install(entry, quit_fn)
-        except Exception:
-            notify(tr("upd_fail"))
-            webbrowser.open(RELEASES)
-    finally:
-        _state["busy"] = False
+        entry = latest()
+        state["error"] = "" if entry else "manifest"
+    except Exception:
+        entry = None
+        state["error"] = "offline"
+    state["checked"] = int(time.time())
+    if entry:
+        state.update(latest=str(entry["version"]), url=entry["url"], sha256=entry.get("sha256", ""))
+    return bool(entry) and newer(entry["version"])
 
 
-def start(ask, notify, quit_fn, tr):
-    """Background checks: shortly after start, then every few hours."""
+def info(skipped=""):
+    """Payload for the panel."""
+    avail = bool(state["latest"]) and newer(state["latest"])
+    prompt = avail and state["latest"] != skipped and state["latest"] != state["later"] and not state["busy"]
+    return {**state, "available": avail, "skipped": skipped, "prompt": prompt}
+
+
+def do_install(quit_fn):
+    """Install the version in state (from the panel's button). Returns an error code or ''."""
+    if state["busy"] or not state["latest"] or not newer(state["latest"]):
+        return "nothing"
+    if not getattr(sys, "frozen", False):
+        webbrowser.open(RELEASES)
+        return ""
+    state.update(busy=True, phase="download", error="")
+    try:
+        install({"url": state["url"], "sha256": state["sha256"]}, quit_fn)
+        return ""
+    except Exception:
+        state.update(busy=False, phase="", error="install")
+        webbrowser.open(RELEASES)
+        return "install"
+
+
+def start(on_new):
+    """Background checks: shortly after start, then every few hours. on_new() when a newer one shows up."""
     cleanup()
 
     def loop():
         time.sleep(FIRST)
         while True:
-            check(ask, notify, quit_fn, tr)
+            if refresh():
+                on_new()
             time.sleep(EVERY)
 
     threading.Thread(target=loop, daemon=True).start()

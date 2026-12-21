@@ -27,6 +27,8 @@ import urllib.parse
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import updater
+
 from winrt.windows.media.control import (
     GlobalSystemMediaTransportControlsSessionManager as SessionManager,
 )
@@ -137,7 +139,7 @@ GLOBAL_DEFAULTS = {
     "fileFormat": "{artist} - {title}",
 }
 UI_DEFAULTS = {"active": MAIN_PROFILE, "previewH": 240, "tab": "visual", "lang": "pt",  # lang = interface
-               "port": DEFAULT_PORT}
+               "port": DEFAULT_PORT, "skipVersion": ""}
 
 # Windows PlaybackStatus enum
 STATUS = {0: "closed", 1: "opened", 2: "changing", 3: "stopped", 4: "playing", 5: "paused"}
@@ -150,7 +152,7 @@ store = {"global": dict(GLOBAL_DEFAULTS), "profiles": {MAIN_PROFILE: dict(PROFIL
 settings_version = 1
 seen_apps = {}  # app id -> last seen (for the source picker)
 hooks = {"show": None, "minimize": None, "tray": None, "quit": None, "startup_get": None, "startup_set": None,
-         "ui_changed": None}
+         "ui_changed": None, "update_install": None}
 
 
 def log(*parts):
@@ -708,7 +710,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/level":
             return self.stream_level()
         if path == "/api/info":
-            return self.send_json({"app": "7-Widget", "exe": INSTANCE_EXE, "pid": os.getpid()})
+            return self.send_json({"app": "7-Widget", "exe": INSTANCE_EXE, "pid": os.getpid(), "version": updater.VERSION})
+        if path == "/api/update":
+            return self.send_json(updater.info(store["ui"].get("skipVersion", "")))
         if path == "/art":
             if "v=-1" in query:
                 return self.send(200, demo_art(), "image/png", cache="max-age=3600")
@@ -784,6 +788,20 @@ class Handler(BaseHTTPRequestHandler):
             if fn:
                 threading.Thread(target=fn, daemon=True).start()
             return self.send_json({"ok": True})
+        if path == "/api/update":
+            action = self.read_body().get("action")
+            if action == "check":
+                updater.refresh()
+            elif action == "later":
+                updater.state["later"] = updater.state["latest"]
+            elif action == "skip":
+                with lock:
+                    store["ui"]["skipVersion"] = updater.state["latest"] or ""
+                _write_store()
+            elif action == "install" and hooks["update_install"]:
+                threading.Thread(target=hooks["update_install"], daemon=True).start()
+                updater.state.update(busy=True, phase="download", error="")
+            return self.send_json(updater.info(store["ui"].get("skipVersion", "")))
         if path == "/api/quit":
             if hooks["quit"]:
                 threading.Thread(target=hooks["quit"], daemon=True).start()
