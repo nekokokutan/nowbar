@@ -1,6 +1,6 @@
-"""7-Widget - desktop app (settings window + tray icon).
+"""Nowbar - desktop app (settings window + tray icon).
 
-Run:   python app.py        Build the .exe:  build.bat  (writes ..\\7-Widget.exe)
+Run:   python app.py        Build the .exe:  build.bat  (writes ..\\dist\\Nowbar-<version>.exe)
 """
 import ctypes
 import json
@@ -17,10 +17,15 @@ from ctypes import wintypes
 import server
 import updater
 
-APP_NAME = "NowPlayingWidget"  # name of the "start with Windows" registry value (kept for older installs)
-WINDOW_TITLE = "7-Widget"
+APP_NAME = "Nowbar"  # name of the "start with Windows" registry value
+OLD_APP_NAME = "NowPlayingWidget"  # the same value up to 1.1.0 (when this was 7-Widget)
+WINDOW_TITLE = "Nowbar"
 MB_YESNO, MB_ICONQUESTION, MB_ICONWARNING, MB_DEFBUTTON2, IDYES = 0x4, 0x20, 0x30, 0x100, 6
-RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+TEST_KEY = os.environ.get("NPW_RUN_KEY")  # tests: use this registry key instead of the real startup list
+RUN_KEY = TEST_KEY or r"Software\Microsoft\Windows\CurrentVersion\Run"
+# where Windows keeps the on/off switch of Task Manager's "Startup apps"
+APPROVED_KEY = TEST_KEY + r"\Approved" if TEST_KEY else \
+    r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"
 
 window = None
 tray = None
@@ -31,7 +36,7 @@ TEXTS = {
     "pt": {"moved": "A porta {old} está sendo usada por outro programa, então o widget passou a usar a porta {new}.\n\n"
                     "Copie o link de novo no painel e cole na fonte do OBS.",
            "open": "Abrir painel", "copy": "Copiar link do widget", "startup": "Iniciar com o Windows",
-           "quit": "Encerrar", "q1": "Encerrar o 7-Widget?\n\nO OBS vai parar de mostrar a música.",
+           "quit": "Encerrar", "q1": "Encerrar o Nowbar?\n\nO OBS vai parar de mostrar a música.",
            "q2": "Tem certeza? Esta é a segunda confirmação.",
            "tray": "Continuo rodando aqui na bandeja. Clique duas vezes no ícone para abrir o painel.",
            "copied": "Link copiado! Cole numa fonte Navegador do OBS.",
@@ -41,7 +46,7 @@ TEXTS = {
     "en": {"moved": "Port {old} is used by another program, so the widget now uses port {new}.\n\n"
                     "Copy the link again in the panel and paste it into the OBS source.",
            "open": "Open panel", "copy": "Copy widget link", "startup": "Start with Windows",
-           "quit": "Quit", "q1": "Quit 7-Widget?\n\nOBS will stop showing the music.",
+           "quit": "Quit", "q1": "Quit Nowbar?\n\nOBS will stop showing the music.",
            "q2": "Are you sure? This is the second confirmation.",
            "tray": "Still running here in the tray. Double-click the icon to open the panel.",
            "copied": "Link copied! Paste it into an OBS Browser source.",
@@ -82,8 +87,9 @@ def single_instance():
     server.load_settings()
     server.use_port(server.preferred_port())  # where a running copy would be answering
     tag = zlib.crc32(os.path.normcase(server.DATA_DIR).encode("utf-8"))  # one copy per settings folder
+    # the lock keeps its old name so Nowbar and 7-Widget (up to 1.1.0) never run together
     handle = k32.CreateMutexW(None, True, f"Local\\7-Widget-{tag}")
-    already = ctypes.get_last_error() == 183  # ERROR_ALREADY_EXISTS: another 7-Widget owns it
+    already = ctypes.get_last_error() == 183  # ERROR_ALREADY_EXISTS: another copy owns it
     _instance["mutex"] = handle  # stays open (and owned) for the whole run
     if not already and _ask_running("/api/now") is None:
         return True  # nothing else is running
@@ -117,39 +123,55 @@ def exe_command():
     return f'"{pyw}" "{os.path.abspath(__file__)}"'
 
 
-def startup_get():
+def _reg_get(key, name):
+    """(value, type) of a value under HKEY_CURRENT_USER, or None."""
     try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
-            return winreg.QueryValueEx(k, APP_NAME)[0] == exe_command()
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as k:
+            return winreg.QueryValueEx(k, name)
     except OSError:
-        return False
+        return None
+
+
+def _reg_delete(key, name):
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key, 0, winreg.KEY_SET_VALUE) as k:
+            winreg.DeleteValue(k, name)
+    except OSError:
+        pass
+
+
+def startup_get():
+    found = _reg_get(RUN_KEY, APP_NAME)
+    return bool(found) and found[0] == exe_command()
 
 
 def startup_set(enabled):
-    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
-        if enabled:
+    if enabled:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
             winreg.SetValueEx(k, APP_NAME, 0, winreg.REG_SZ, exe_command())
-        else:
-            try:
-                winreg.DeleteValue(k, APP_NAME)
-            except FileNotFoundError:
-                pass
+    else:
+        _reg_delete(RUN_KEY, APP_NAME)
+    _reg_delete(RUN_KEY, OLD_APP_NAME)  # never leave two entries
     if tray:
         tray.update_menu()
 
 
 def migrate_startup():
-    """If "start with Windows" points to an older/moved exe, point it to this one."""
+    """Point "start with Windows" to this exe, moving the entry of 7-Widget (up to 1.1.0) to the new name."""
+    if os.environ.get("NPW_DATA_DIR") and not TEST_KEY:
+        return  # test copy: leave the real startup list alone
+    old, new = _reg_get(RUN_KEY, OLD_APP_NAME), _reg_get(RUN_KEY, APP_NAME)
+    if not old and (not new or new[0] == exe_command()):
+        return  # not enabled, or already right
     try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
-            current = winreg.QueryValueEx(k, APP_NAME)[0]
+        approved = _reg_get(APPROVED_KEY, OLD_APP_NAME)
+        if old and not new and approved:  # turned off in Task Manager: stays off
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, APPROVED_KEY, 0, winreg.KEY_SET_VALUE) as k:
+                winreg.SetValueEx(k, APP_NAME, 0, approved[1], approved[0])
+        startup_set(True)
+        _reg_delete(APPROVED_KEY, OLD_APP_NAME)
     except OSError:
-        return  # not enabled
-    if current != exe_command():
-        try:
-            startup_set(True)
-        except OSError:
-            pass
+        pass
 
 
 # ---------------------------------------------------------------- window and tray
@@ -180,6 +202,15 @@ def show_window():
         window_visible = True
 
 
+def panel_on_screen():
+    u32 = ctypes.windll.user32
+    u32.FindWindowW.restype = wintypes.HWND
+    u32.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
+    u32.IsIconic.argtypes = [wintypes.HWND]
+    hwnd = u32.FindWindowW(None, WINDOW_TITLE)
+    return window_visible and not (hwnd and u32.IsIconic(hwnd))
+
+
 def hide_window():
     global window_visible
     if window:
@@ -207,24 +238,16 @@ def copy_link():
     notify(tr("copied"))
 
 
-def make_icon_image():
-    from PIL import Image, ImageDraw
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle((2, 2, 62, 62), 16, fill=(30, 30, 30), outline=(70, 70, 70), width=2)
-    d.ellipse((14, 36, 30, 50), fill="white")
-    d.ellipse((36, 30, 52, 44), fill="white")
-    d.rectangle((27, 14, 31, 43), fill="white")
-    d.rectangle((49, 10, 53, 37), fill="white")
-    d.polygon([(27, 14), (53, 10), (53, 18), (27, 22)], fill="white")
-    return img
+def load_icon():
+    from PIL import Image
+    return Image.open(os.path.join(server.ASSETS, "icon.ico"))
 
 
 def run_tray():
     global tray
     import pystray
     from pystray import MenuItem as Item
-    tray = pystray.Icon(APP_NAME, make_icon_image(), WINDOW_TITLE, menu=pystray.Menu(
+    tray = pystray.Icon(APP_NAME, load_icon(), WINDOW_TITLE, menu=pystray.Menu(
         Item(lambda _: tr("open"), lambda: show_window(), default=True),
         Item(lambda _: tr("copy"), lambda: copy_link()),
         Item(lambda _: tr("startup"), lambda: startup_set(not startup_get()), checked=lambda _: startup_get()),
@@ -236,8 +259,16 @@ def run_tray():
 
 
 def update_found():
-    """A newer version is out: bring the panel up; it shows its own popup (Update / Later / Skip)."""
-    info = updater.info(server.store["ui"].get("skipVersion", ""))
+    """A newer version is out: install it, or bring the panel up with its popup (Update / Later / Skip)."""
+    ui = server.store["ui"]
+    if updater.auto_ready(ui):
+        ui["autoTried"] = updater.state["latest"]
+        server._write_store()
+        # comes back the way it was: a panel in the tray (or minimized) stays out of the way
+        if not updater.do_install(lambda: quit_app(confirm=False), "" if panel_on_screen() else "--hidden", auto=True):
+            return
+        server.log("auto-update failed; asking instead")
+    info = updater.info(ui)
     if info["prompt"]:
         show_window()
 
@@ -271,7 +302,7 @@ class Api:
 
 
 def main():
-    global window
+    global window, window_visible
     if not single_instance():
         return
     if "--update-test" in sys.argv:  # test the self-update without a window or popups
@@ -300,8 +331,9 @@ def main():
             None, tr("moved").format(old=old, new=new), WINDOW_TITLE, 0x40), daemon=True).start()
     threading.Thread(target=run_tray, daemon=True).start()
     updater.start(update_found)
+    window_visible = "--hidden" not in sys.argv  # after an automatic update of a panel in the tray
     window = webview.create_window(WINDOW_TITLE, server.URL + "/", width=800, height=760, min_size=(660, 460),
-                                   frameless=True, easy_drag=False, background_color="#161616", js_api=Api())
+                                   frameless=True, easy_drag=False, hidden=not window_visible, background_color="#161616", js_api=Api())
     window.events.closing += on_closing
     webview.start()
     # all windows gone (should not happen: closing returns False), keep tray alive

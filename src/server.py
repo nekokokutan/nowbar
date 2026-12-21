@@ -139,7 +139,8 @@ GLOBAL_DEFAULTS = {
     "fileFormat": "{artist} - {title}",
 }
 UI_DEFAULTS = {"active": MAIN_PROFILE, "previewH": 240, "tab": "visual", "lang": "pt",  # lang = interface
-               "port": DEFAULT_PORT, "skipVersion": ""}
+               "port": DEFAULT_PORT, "skipVersion": "",
+               "autoUpdate": True, "autoTried": ""}  # autoTried: version already installed by itself (never loops)
 
 # Windows PlaybackStatus enum
 STATUS = {0: "closed", 1: "opened", 2: "changing", 3: "stopped", 4: "playing", 5: "paused"}
@@ -710,9 +711,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/level":
             return self.stream_level()
         if path == "/api/info":
-            return self.send_json({"app": "7-Widget", "exe": INSTANCE_EXE, "pid": os.getpid(), "version": updater.VERSION})
+            return self.send_json({"app": "Nowbar", "exe": INSTANCE_EXE, "pid": os.getpid(), "version": updater.VERSION})
         if path == "/api/update":
-            return self.send_json(updater.info(store["ui"].get("skipVersion", "")))
+            return self.send_json(updater.info(store["ui"]))
         if path == "/art":
             if "v=-1" in query:
                 return self.send(200, demo_art(), "image/png", cache="max-age=3600")
@@ -800,7 +801,7 @@ class Handler(BaseHTTPRequestHandler):
                 _write_store()
             elif action == "install" and hooks["update_install"]:
                 threading.Thread(target=hooks["update_install"], daemon=True).start()  # do_install sets "busy" itself
-            return self.send_json(updater.info(store["ui"].get("skipVersion", "")))
+            return self.send_json(updater.info(store["ui"]))
         if path == "/api/quit":
             if hooks["quit"]:
                 threading.Thread(target=hooks["quit"], daemon=True).start()
