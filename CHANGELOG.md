@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.5.0 (2026-12-21)
+
+- The update button now fills up while the new version downloads. You keep using Nowbar, and it reopens on its own.
+- The update window shows the progress and, if something fails, says why and lets you try again.
+- You can now install Nowbar, with a Start menu shortcut and no administrator needed. Using the .exe without installing still works.
+- Repair, clean install and uninstall, in Settings or in Windows' Installed apps. It lists what goes and what stays first.
+- Rest the mouse on an option, or hold the click, and a short note explains what it does.
+- Safer updates: Nowbar only accepts a new version signed by us.
+- The installer asks for the language first, and Nowbar opens in the one you pick.
+- Switching tabs is smoother: the page opens on the click, and the marker slides to it.
+- Your profiles are safer: a damaged settings file is kept as a copy instead of being replaced by a blank one.
+- Websites open in your browser can no longer talk to Nowbar.
+- Fixes: the top of the window no longer gets cut off, and "Start with Windows" shows the right state when it was turned off in Task Manager.
+
 ## 1.4.0 (2026-12-21)
 
 - New window edges: bigger, smoother corners, a finer border and a soft shadow.

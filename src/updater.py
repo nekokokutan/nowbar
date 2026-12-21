@@ -7,33 +7,44 @@ Reads the "widget" entry of the shared 7ZONE version file:
 
 When a newer version exists the panel opens with a popup in the middle of the window, listing what
 changed: Update now / Later / Skip this version. With "Install without asking" on (Settings) it
-installs by itself. Neither happens while OBS is live or recording: both wait for the end of it.
+installs by itself. Every new version must carry a valid Ed25519 signature ("sig_key" and "sig"), or it is ignored.
+Neither happens while OBS is live or recording: both wait for the end of it.
 Settings always shows the version and a Check button.
 "Update now" downloads the new .exe next to the running one, checks its SHA-256, swaps the
 files and restarts. Only the packaged .exe updates itself; running from source opens the page.
 """
+import base64
 import hashlib
 import json
 import os
+import ssl
 import subprocess
 import sys
-import tempfile
 import threading
 import time
+import urllib.error
 import urllib.request
 import webbrowser
 
-VERSION = "1.4.0"
+import ed25519
+
+VERSION = "1.5.0"
 MANIFEST = os.environ.get("NPW_UPDATE_MANIFEST") or "https://raw.githubusercontent.com/nekokokutan/ae-plugins/main/version.json"
 REPO = "https://github.com/nekokokutan/nowbar"
 RELEASES = REPO + "/releases/latest"
 KEY = "widget"
+SITE = "https://github.com/nekokokutan/"  # updates only come from here
+# public keys that sign the version file (k2 is the spare one); the private ones never leave the author
+SIGN_KEYS = {"k1": "inTpGmg9rQP+2O+AoIX9WtU2bKcjnwO3d91axZ9A6YA=", "k2": "6D69UcqIODrF/dZGx6svUwrwQWH7P3/gP+YPQqWX/qI="}
+log = print  # app.py points this to the log file
 EVERY = 6 * 3600  # seconds between checks
 FIRST = 20  # seconds after start
 
 # what the panel reads through /api/update
 state = {"current": VERSION, "latest": None, "url": None, "sha256": None, "checked": 0,
-         "busy": False, "phase": "", "pct": 0, "error": "", "later": None, "changes": {}}
+         "busy": False, "phase": "", "pct": 0, "error": "", "later": None, "changes": {},
+         "done": False}  # done: this run started right after an update
+_starting = threading.Lock()
 obs = {"live": False, "at": 0.0}  # what the widget inside OBS last said (streaming or recording)
 
 
@@ -70,6 +81,19 @@ def newer(remote, local=VERSION):
     return _vt(remote) > _vt(local)
 
 
+def signed(entry, product=KEY, keys=None):
+    """Was this entry signed by the author, exactly as it is, and does it point to the author's GitHub?"""
+    try:
+        version, url, sha = entry["version"], entry["url"], entry["sha256"]
+        if not all(isinstance(v, str) for v in (version, url, sha)) or not url.startswith(SITE):
+            return False
+        text = "\n".join(("7zone-update-v1", product, version, url, sha.lower()))
+        key = base64.b64decode((SIGN_KEYS if keys is None else keys)[entry["sig_key"]], validate=True)
+        return ed25519.verify(key, text.encode("utf-8"), base64.b64decode(entry["sig"], validate=True))
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def latest(timeout=10):
     """The manifest entry for the widget, or None if it can't be read."""
     req = urllib.request.Request(MANIFEST + "?t=" + str(int(time.time())),
@@ -78,6 +102,9 @@ def latest(timeout=10):
         data = json.loads(r.read().decode("utf-8"))
     entry = data.get(KEY)
     if not isinstance(entry, dict) or not entry.get("version") or not entry.get("url"):
+        return None
+    if newer(entry["version"]) and not signed(entry):
+        log("update ignored: the signature of version", str(entry["version"])[:40], "is missing or not valid")
         return None
     return entry
 
@@ -95,21 +122,44 @@ def _download(url, dest, sha256, timeout=60):
             f.write(chunk)
             done += len(chunk)
             state["pct"] = min(100, done * 100 // total) if total else 0
+    if done < total:  # the connection dropped: not a wrong file
+        raise ConnectionError("download stopped halfway")
     if h.hexdigest().lower() != (sha256 or "").lower():  # no hash = refuse
-        os.remove(dest)
         raise ValueError("SHA-256 does not match")
 
 
-def install(entry, quit_fn, args=""):
+def _discard(path):
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+
+
+def install(entry, quit_fn, args="", wait_live=False):
     """Download, verify, swap the .exe and restart. Raises on failure (nothing changed then)."""
     exe = sys.executable
-    folder = os.path.dirname(exe)
-    tmp = os.path.join(folder, "Nowbar.update.tmp")
+    tmp = os.path.join(os.path.dirname(exe), "Nowbar.update.tmp")
     try:
-        _download(entry["url"], tmp, entry.get("sha256", ""))
-    except PermissionError:
-        tmp = os.path.join(tempfile.gettempdir(), "Nowbar.update.tmp")
-        _download(entry["url"], tmp, entry.get("sha256", ""))
+        _swap(entry, exe, tmp, wait_live)
+    except BaseException:
+        _discard(tmp)  # nothing half done stays behind
+        raise
+    # start the new copy once this one has exited (it holds the single-instance lock)
+    # PYINSTALLER_RESET_ENVIRONMENT: the new copy must unpack itself, not reuse this one's temp folder
+    args = args() if callable(args) else args
+    subprocess.Popen(f'cmd /c ping 127.0.0.1 -n 3 >nul & start "" "{exe}" {args}',
+                     creationflags=subprocess.CREATE_NO_WINDOW, close_fds=True,
+                     env=dict(os.environ, PYINSTALLER_RESET_ENVIRONMENT="1"))
+    quit_fn()
+
+
+def _swap(entry, exe, tmp, wait_live):
+    _download(entry["url"], tmp, entry.get("sha256", ""))
+    state.update(phase="wait")
+    while wait_live and on_air():  # a live started while it was downloading
+        time.sleep(3)
+    state.update(phase="install", pct=100)
+    time.sleep(1)  # the panel shows it
     old = exe + ".old"
     try:
         if os.path.exists(old):
@@ -122,21 +172,13 @@ def install(entry, quit_fn, args=""):
     except OSError:
         os.replace(old, exe)  # put the running one back
         raise
-    # start the new copy once this one has exited (it holds the single-instance lock)
-    # PYINSTALLER_RESET_ENVIRONMENT: the new copy must unpack itself, not reuse this one's temp folder
-    subprocess.Popen(f'cmd /c ping 127.0.0.1 -n 3 >nul & start "" "{exe}" {args}',
-                     creationflags=subprocess.CREATE_NO_WINDOW, close_fds=True,
-                     env=dict(os.environ, PYINSTALLER_RESET_ENVIRONMENT="1"))
-    quit_fn()
 
 
 def cleanup():
-    """Remove the previous .exe left by an update."""
+    """Remove the previous .exe left by an update, and a download cut by closing the app."""
     if getattr(sys, "frozen", False):
-        try:
-            os.remove(sys.executable + ".old")
-        except OSError:
-            pass
+        _discard(sys.executable + ".old")
+        _discard(os.path.join(os.path.dirname(sys.executable), "Nowbar.update.tmp"))
 
 
 def refresh():
@@ -173,19 +215,23 @@ def info(ui):
 
 def do_install(quit_fn, args="", auto=False):
     """Install the version in state (panel's button, or auto). Returns an error code or ''."""
-    if state["busy"] or not state["latest"] or not newer(state["latest"]):
-        return "nothing"
-    if not getattr(sys, "frozen", False):
+    with _starting:  # a double click must not start two downloads
+        if state["busy"] or not state["latest"] or not newer(state["latest"]):
+            return "nothing"
+        frozen = getattr(sys, "frozen", False)
+        if frozen:
+            state.update(busy=True, phase="download", pct=0, error="")
+    if not frozen:
         webbrowser.open(RELEASES)
         return ""
-    state.update(busy=True, phase="download", pct=0, error="")
     try:
-        install({"url": state["url"], "sha256": state["sha256"]}, quit_fn, args)
+        install({"url": state["url"], "sha256": state["sha256"]}, quit_fn, args, wait_live=not on_air())
         return ""
-    except Exception:
-        state.update(busy=False, phase="", error="install")
-        if not auto:
-            webbrowser.open(RELEASES)
+    except Exception as e:
+        # why it failed, for the panel: no connection, wrong file, or no room/permission to write
+        kind = "hash" if isinstance(e, ValueError) else "write" if isinstance(e, OSError) and not isinstance(
+            e, urllib.error.URLError) and not isinstance(e, (ConnectionError, TimeoutError, ssl.SSLError)) else "net"
+        state.update(busy=False, phase="", error="install", why=kind)
         return "install"
 
 

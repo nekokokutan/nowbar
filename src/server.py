@@ -20,6 +20,7 @@ import ctypes
 import io
 import json
 import os
+import shutil
 import socket
 import sys
 import threading
@@ -160,6 +161,7 @@ UI_DEFAULTS = {"active": MAIN_PROFILE, "previewH": 220, "tab": "visual", "lang":
 STATUS = {0: "closed", 1: "opened", 2: "changing", 3: "stopped", 4: "playing", 5: "paused"}
 
 lock = threading.Lock()
+write_lock = threading.Lock()  # one save at a time: they share the temporary file
 state = {"active": False}
 art = {"key": None, "bytes": b"", "mime": "image/jpeg", "version": 0, "color": None, "since": 0.0, "tried": 0.0}
 store = {"global": dict(GLOBAL_DEFAULTS), "profiles": {MAIN_PROFILE: dict(PROFILE_DEFAULTS)},
@@ -167,7 +169,7 @@ store = {"global": dict(GLOBAL_DEFAULTS), "profiles": {MAIN_PROFILE: dict(PROFIL
 settings_version = 1
 seen_apps = {}  # app id -> last seen (for the source picker)
 hooks = {"show": None, "minimize": None, "tray": None, "quit": None, "startup_get": None, "startup_set": None,
-         "ui_changed": None, "update_install": None}
+         "ui_changed": None, "update_install": None, "setup": None, "setup_kind": None}
 
 
 def log(*parts):
@@ -199,15 +201,29 @@ def _clean_profile(d):
 
 
 def load_settings():
-    try:
-        with open(SETTINGS_FILE, encoding="utf-8") as f:
-            saved = json.load(f)
-    except FileNotFoundError:  # first run: follow the language of Windows
-        store["ui"]["lang"] = "pt" if windows_language() == "pt" else "en"
-        store["profiles"][MAIN_PROFILE]["lang"] = windows_language()
+    for attempt in range(5):
+        try:
+            with open(SETTINGS_FILE, encoding="utf-8") as f:
+                return _use_saved(json.load(f))
+        except FileNotFoundError:
+            break
+        except OSError:  # held by another program (antivirus, backup): try again
+            time.sleep(0.2)
+        except Exception as e:  # damaged file: start over, but keep a copy, because the next save replaces it
+            log("settings could not be read, copy kept in settings.json.bad:", repr(e))
+            try:
+                shutil.copyfile(SETTINGS_FILE, SETTINGS_FILE + ".bad")
+            except OSError:
+                pass
+            break
+    else:
         return
-    except Exception:
-        return
+    # first run: follow the language of Windows
+    store["ui"]["lang"] = "pt" if windows_language() == "pt" else "en"
+    store["profiles"][MAIN_PROFILE]["lang"] = windows_language()
+
+
+def _use_saved(saved):
     if "profiles" not in saved:  # v1: one flat dict -> profile "Principal"
         saved = {"global": {"source": saved.get("source", "any")}, "profiles": {MAIN_PROFILE: saved}}
     profiles = {name: _clean_profile(p) for name, p in (saved.get("profiles") or {}).items()}
@@ -215,21 +231,31 @@ def load_settings():
         profiles[MAIN_PROFILE] = dict(PROFILE_DEFAULTS)
     order = [n for n in saved.get("order", []) if n in profiles and n != MAIN_PROFILE]
     order = [MAIN_PROFILE] + list(dict.fromkeys(order + [n for n in profiles if n != MAIN_PROFILE]))
-    store["global"] = {**GLOBAL_DEFAULTS, **{k: v for k, v in (saved.get("global") or {}).items() if k in GLOBAL_DEFAULTS}}
-    store["profiles"], store["order"] = profiles, order
-    store["ui"] = {**UI_DEFAULTS, **{k: v for k, v in (saved.get("ui") or {}).items() if k in UI_DEFAULTS}}
-    if store["ui"]["active"] not in profiles:
-        store["ui"]["active"] = MAIN_PROFILE
+    glob = {**GLOBAL_DEFAULTS, **{k: v for k, v in (saved.get("global") or {}).items() if k in GLOBAL_DEFAULTS}}
+    ui = {**UI_DEFAULTS, **{k: v for k, v in (saved.get("ui") or {}).items() if k in UI_DEFAULTS}}
+    if ui["active"] not in profiles:
+        ui["active"] = MAIN_PROFILE
+    store.update(ui=ui, profiles=profiles, order=order)
+    store["global"] = glob
 
 
 def _write_store():
-    with lock:
-        snapshot = json.loads(json.dumps({"version": 2, **store}))
-    os.makedirs(DATA_DIR, exist_ok=True)
-    tmp = SETTINGS_FILE + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(snapshot, f, ensure_ascii=False, indent=1)
-    os.replace(tmp, SETTINGS_FILE)
+    with write_lock:
+        with lock:
+            text = json.dumps({"version": 2, **store}, ensure_ascii=False, indent=1)
+        os.makedirs(DATA_DIR, exist_ok=True)
+        tmp = SETTINGS_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())  # a power cut must not leave an empty file
+        for attempt in range(5):
+            try:
+                return os.replace(tmp, SETTINGS_FILE)
+            except PermissionError:  # an antivirus may hold the file for a moment
+                if attempt == 4:
+                    raise
+                time.sleep(0.1)
 
 
 def bump():
@@ -270,7 +296,7 @@ def profile_action(action, name, to=None):
             if to in profiles:
                 return False, "exists", name
         if action == "create":
-            profiles[to] = dict(PROFILE_DEFAULTS)
+            profiles[to] = dict(PROFILE_DEFAULTS, lang=profiles.get(name, PROFILE_DEFAULTS)["lang"])
             order.append(to)
             result = to
         elif action == "duplicate":
@@ -280,6 +306,8 @@ def profile_action(action, name, to=None):
         elif action == "rename":
             if name == MAIN_PROFILE:
                 return False, "main-rename", name
+            if name not in profiles:
+                return False, "unknown", name
             profiles[to] = profiles.pop(name)
             order[order.index(name)] = to
             result = to
@@ -647,6 +675,9 @@ def demo_art():
     return _demo_art
 
 
+MAX_BODY = 64 << 20  # the largest thing sent is the custom image
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):  # quiet
         pass
@@ -669,8 +700,24 @@ class Handler(BaseHTTPRequestHandler):
         except FileNotFoundError:
             self.send(404, b"not found", "text/plain")
 
+    def allowed(self):
+        """Only our own pages and programs of this PC. Other sites open in the browser can't use the API."""
+        own = (f"127.0.0.1:{PORT}", f"localhost:{PORT}")
+        origin = self.headers.get("Origin")
+        if self.headers.get("Host", "").lower() in own and (
+                self.command == "GET" or origin is None or origin.lower() in ["http://" + h for h in own]):
+            return True
+        self.send(403, b"forbidden", "text/plain")
+        return False
+
     def read_body(self):
-        n = int(self.headers.get("Content-Length") or 0)
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = 0
+        if not 0 <= n <= MAX_BODY:
+            self.close_connection = True
+            return {}
         raw = self.rfile.read(n) or b"{}"
         try:
             body = json.loads(raw.decode("utf-8"))
@@ -687,6 +734,7 @@ class Handler(BaseHTTPRequestHandler):
                     "global": dict(store["global"]), "profiles": list(store["order"]), "ui": dict(store["ui"]),
                     "version": settings_version, "apps": sorted(seen_apps), "url": profile_url(name),
                     "startup": hooks["startup_get"]() if hooks["startup_get"] else None,
+                    "setup": hooks["setup_kind"]() if hooks["setup_kind"] else "",
                     "hasIdleCover": os.path.exists(IDLE_COVER_FILE),
                     "files": {"txt": TXT_FILE, "cover": COVER_FILE, "dir": DATA_DIR}}
 
@@ -701,13 +749,13 @@ class Handler(BaseHTTPRequestHandler):
                 level["started"] = True
                 threading.Thread(target=_level_thread, daemon=True).start()
         try:
-            last = None
+            last, sent = None, 0.0
             while True:
                 v = round(level["value"], 2) if state.get("status") == "playing" else 0.0
-                if v != last:
+                if v != last or time.time() - sent > 10:  # repeated now and then, to notice a widget that is gone
                     self.wfile.write(f"data: {v}\n\n".encode())
                     self.wfile.flush()
-                    last = v
+                    last, sent = v, time.time()
                 time.sleep(0.05)
         except OSError:
             pass
@@ -716,6 +764,8 @@ class Handler(BaseHTTPRequestHandler):
                 level["clients"] -= 1
 
     def do_GET(self):
+        if not self.allowed():
+            return
         path, _, query = self.path.partition("?")
         if path == "/api/now":
             if "obs=" in query:  # the widget inside OBS says whether it is live or recording
@@ -758,12 +808,15 @@ class Handler(BaseHTTPRequestHandler):
         return self.send(404, b"not found", "text/plain")
 
     def do_POST(self):
+        if not self.allowed():
+            return
         path, _, query = self.path.partition("?")
         if path == "/api/settings":
             body = self.read_body()
             if body.get("reset"):
                 with lock:
-                    store["profiles"][profile_name(query)] = dict(PROFILE_DEFAULTS)
+                    name = profile_name(query)  # the look goes back; the card language stays
+                    store["profiles"][name] = dict(PROFILE_DEFAULTS, lang=store["profiles"][name]["lang"])
                 bump()
                 _write_store()
             else:
@@ -783,6 +836,10 @@ class Handler(BaseHTTPRequestHandler):
             if "lang" in body and hooks["ui_changed"]:
                 threading.Thread(target=hooks["ui_changed"], daemon=True).start()
             return self.send_json({"ok": True})
+        if path == "/api/setup":
+            if hooks["setup"]:
+                hooks["setup"]()
+            return self.send_json({"ok": True})
         if path == "/api/open-folder":
             os.makedirs(DATA_DIR, exist_ok=True)
             try:
@@ -798,7 +855,7 @@ class Handler(BaseHTTPRequestHandler):
             body = self.read_body()
             os.makedirs(DATA_DIR, exist_ok=True)
             if body.get("data"):
-                raw = base64.b64decode(body["data"].split(",", 1)[-1])
+                raw = base64.b64decode(str(body["data"]).split(",", 1)[-1])
                 with open(IDLE_COVER_FILE, "wb") as f:
                     f.write(raw)
             elif os.path.exists(IDLE_COVER_FILE):
@@ -819,6 +876,8 @@ class Handler(BaseHTTPRequestHandler):
             action = self.read_body().get("action")
             if action == "check":
                 updater.refresh()
+            elif action == "seen":
+                updater.state["done"] = False
             elif action == "later":
                 updater.state["later"] = updater.state["latest"]
             elif action == "skip":

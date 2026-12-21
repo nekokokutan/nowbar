@@ -31,7 +31,7 @@
 
 ## ✦ Get it into OBS
 
-1. Download the `Nowbar-….exe` file from [Releases](../../releases/latest) and open it. No install, it just runs. (The "Source code" files there are for developers, skip them.)
+1. Download the `Nowbar-….exe` file from [Releases](../../releases/latest) and open it. Choose **Install** or **Use without installing**. (The "Source code" files there are for developers, skip them.)
 2. Pick a layout and a cover style in the panel. The preview updates as you click.
 3. Click **Copy link for OBS**. The panel shows the next steps.
 4. In OBS: **Sources → + → Browser**, paste the link in **URL** and set it to **800 × 600**. If you raise **Size** in the panel, make the source bigger too.
@@ -51,7 +51,8 @@ That's it. Keep Nowbar open while you stream, it can sit in the tray. Play a son
 - **Liner** (a music app): if it doesn't show up in Windows' list, Nowbar reads Liner's own files to keep up. It only reads them, it never changes them.
 - **Profiles:** each profile has its own look and its own link, so a "Just chatting" scene and a "Gaming" scene can have different cards.
 - **Tray:** the X closes just the window. Nowbar stays in the tray and OBS keeps showing the music. To quit for good, use the tray icon or **Settings**. It can also start with Windows.
-- **Updates:** it checks GitHub every few hours. When a new version is out, a window shows what changed, and you pick **Update now**, **Later** or **Skip this version**. It never interrupts a live or a recording. Want it to install on its own? Turn on **Update without asking** in **Settings**. You can also check from the tray icon. What changed in each version is in the [changelog](CHANGELOG.md).
+- **Updates:** it checks GitHub every few hours. When a new version is out, a window shows what changed, and you pick **Update now**, **Later** or **Skip this version**. It never interrupts a live or a recording. Want it to install on its own? Turn on **Update without asking** in **Settings**. You keep using it while it downloads. You can also check from the tray icon. What changed in each version is in the [changelog](CHANGELOG.md).
+- **Repair or uninstall:** in **Settings**, or in Windows' **Installed apps**. Uninstalling keeps your profiles, unless you choose to delete them too.
 - **Coming from 7-Widget?** That was the old name. Version 1.0.0 doesn't update itself, so download Nowbar once by hand.
 
 </details>
@@ -62,7 +63,7 @@ That's it. Keep Nowbar open while you stream, it can sit in the tray. Play a son
 - **What it reads:** the song Windows says is playing, and how loud the sound is, to move the bars. It doesn't record sound. With Liner open, it also reads Liner's own files and never changes them.
 - **What it connects to:** GitHub for updates, Google Fonts for the letters, and, for some Liner songs, the site that hosts the cover picture.
 - **What stays on your PC:** your profiles and settings, in `%APPDATA%\NowPlayingWidget` (the folder kept an old name). No account, no sign-in. The card's link is on `127.0.0.1`, which only your own PC can open.
-- **Updates:** the version list sits in our [ae-plugins](https://github.com/nekokokutan/ae-plugins) repo, shared by our apps. A new .exe only gets installed if its SHA-256 matches that list.
+- **Updates:** the version list sits in our [ae-plugins](https://github.com/nekokokutan/ae-plugins) repo, shared by our apps. A new .exe only gets installed if its SHA-256 matches that list and the entry carries our signature.
 
 > [!CAUTION]
 > **Windows may say this app could be a virus. It isn't.** The .exe just doesn't have a paid Windows signature yet, so SmartScreen shows a blue "Windows protected your PC" screen.
@@ -82,7 +83,8 @@ python app.py
 - `app.py` is the window and tray. `server.py` reads the media session and serves the panel, the widget and a small JSON API on `127.0.0.1`.
 - `widget.html` is the OBS page. `settings.html` is the panel.
 - `liner_idb.py` and `liner_state.py` read Liner's state, read-only.
-- `updater.py` checks `version.json` (key `widget`) in [nekokokutan/ae-plugins](https://github.com/nekokokutan/ae-plugins) and swaps the .exe after a SHA-256 check.
+- `updater.py` checks `version.json` (key `widget`) in [nekokokutan/ae-plugins](https://github.com/nekokokutan/ae-plugins) and swaps the .exe after checking the signature (`ed25519.py`) and the SHA-256.
+- `installer.py` and `setup.html` are the install, repair and uninstall screens, inside the same .exe.
 - `build.bat` builds the .exe with PyInstaller (one file, windowed) into `dist\`.
 
 Issues and pull requests are welcome.

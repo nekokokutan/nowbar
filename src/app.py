@@ -14,6 +14,7 @@ import winreg
 import zlib
 from ctypes import wintypes
 
+import installer
 import server
 import updater
 
@@ -42,6 +43,7 @@ TEXTS = {
            "tray": "Continuo aqui perto do relógio, mostrando a música no OBS. Clique duas vezes no ícone para abrir.",
            "copied": "Link copiado. Cole numa fonte Navegador do OBS.",
            "upd": "Buscar atualizações",
+           "upd_done": "O Nowbar foi atualizado para a {v}.",
            "upd_none": "Você já tem a versão mais nova ({v}).",
            "upd_fail": "Não deu para buscar atualizações agora. Confira a internet."},
     "en": {"moved": "Port {old} is used by another program, so the widget now uses port {new}.\n\n"
@@ -52,6 +54,7 @@ TEXTS = {
            "tray": "Still running here in the tray. Double-click the icon to open the panel.",
            "copied": "Link copied. Paste it into an OBS Browser source.",
            "upd": "Check for updates",
+           "upd_done": "Nowbar was updated to {v}.",
            "upd_none": "You already have the latest version ({v}).",
            "upd_fail": "Couldn't check for updates right now. Check your internet."},
 }
@@ -143,13 +146,20 @@ def _reg_delete(key, name):
         pass
 
 
+def _turned_off(approved):
+    """Was it switched off in Task Manager's list? Windows marks that with an odd first byte."""
+    return bool(approved) and isinstance(approved[0], bytes) and bool(approved[0]) and bool(approved[0][0] & 1)
+
+
 def startup_get():
     found = _reg_get(RUN_KEY, APP_NAME)
-    return bool(found) and found[0] == exe_command()
+    return bool(found) and found[0] == exe_command() and not _turned_off(_reg_get(APPROVED_KEY, APP_NAME))
 
 
 def startup_set(enabled):
     if enabled:
+        if _turned_off(_reg_get(APPROVED_KEY, APP_NAME)):  # turned on here: Windows must not keep it off
+            _reg_delete(APPROVED_KEY, APP_NAME)
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
             winreg.SetValueEx(k, APP_NAME, 0, winreg.REG_SZ, exe_command())
     else:
@@ -167,11 +177,11 @@ def migrate_startup():
     if not old and (not new or new[0] == exe_command()):
         return  # not enabled, or already right
     try:
-        approved = _reg_get(APPROVED_KEY, OLD_APP_NAME)
-        if old and not new and approved:  # turned off in Task Manager: stays off
+        approved = _reg_get(APPROVED_KEY, APP_NAME if new else OLD_APP_NAME)
+        startup_set(True)
+        if approved:  # turned off in Task Manager: stays off
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, APPROVED_KEY, 0, winreg.KEY_SET_VALUE) as k:
                 winreg.SetValueEx(k, APP_NAME, 0, approved[1], approved[0])
-        startup_set(True)
         _reg_delete(APPROVED_KEY, OLD_APP_NAME)
     except OSError:
         pass
@@ -271,7 +281,7 @@ def update_found():
         ui["autoTried"] = updater.state["latest"]
         server._write_store()
         # comes back the way it was: a panel in the tray (or minimized) stays out of the way
-        if not updater.do_install(lambda: quit_app(confirm=False), "" if panel_on_screen() else "--hidden", auto=True):
+        if not updater.do_install(lambda: quit_app(confirm=False), lambda: "--updated" + ("" if panel_on_screen() else " --hidden"), auto=True):
             return
         server.log("auto-update failed; asking instead")
     info = updater.info(ui)
@@ -291,10 +301,10 @@ class BlurBehind(ctypes.Structure):
     _fields_ = [("flags", wintypes.DWORD), ("enable", wintypes.BOOL), ("region", wintypes.HANDLE), ("onmax", wintypes.BOOL)]
 
 
-def see_through():
+def see_through(window=None):
     """Per-pixel transparency for the window, so the page can draw smooth corners and a soft shadow."""
     from System.Drawing import Color
-    form = window.native
+    form = (window or globals()["window"]).native
     form.BackColor = Color.Black  # black painted by GDI has alpha 0: nothing shows behind the page
     hwnd = wintypes.HWND(form.Handle.ToInt64())
     dwm, gdi = ctypes.windll.dwmapi, ctypes.windll.gdi32
@@ -311,6 +321,11 @@ def on_closing():
     # Alt+F4 or the taskbar: same as the X, Nowbar stays in the tray.
     threading.Thread(target=hide_window, daemon=True).start()
     return False
+
+
+def no_mica():
+    from webview.platforms import winforms
+    winforms.BrowserView.BrowserForm.update_title_bar_theme = lambda self: None  # it would bring Mica back
 
 
 class MonitorInfo(ctypes.Structure):
@@ -352,6 +367,23 @@ class Api:
 
 def main():
     global window, window_visible
+    updater.log = server.log
+    server.load_settings()
+    if "--uninstall" in sys.argv and "--quiet" in sys.argv:  # from Windows, no window; settings stay
+        try:
+            server.use_port(server.preferred_port())
+            installer.uninstall()
+            os._exit(0)
+        except Exception as e:
+            server.log("uninstall:", repr(e))
+            os._exit(1)
+    screen = installer.wanted(sys.argv)
+    if screen:
+        server.use_port(server.preferred_port())  # where a running copy would be answering
+        no_mica()
+        return installer.show(screen, see_through)
+    if "--portable" in sys.argv:
+        server._write_store()  # chosen once: the .exe opens straight from now on
     if not single_instance():
         return
     if "--update-test" in sys.argv:  # test the self-update without a window or popups
@@ -368,26 +400,33 @@ def main():
         threading.Event().wait()
     import webview
     migrate_startup()
+    installer.refresh_entry()
     server.hooks.update(show=show_window, minimize=minimize_window, tray=hide_window,
                         quit=lambda: quit_app(confirm=False),
                         startup_get=startup_get, startup_set=startup_set,
                         ui_changed=lambda: tray and tray.update_menu(),
-                        update_install=lambda: updater.do_install(lambda: quit_app(confirm=False)))
+                        update_install=lambda: updater.do_install(
+                            lambda: quit_app(confirm=False), lambda: "--updated" + ("" if panel_on_screen() else " --hidden")),
+                        setup=lambda: installer.open_app(sys.executable, "--modify"),
+                        setup_kind=lambda: "installed" if installer.running_installed() else "portable")
     server.start_server()
     if server.port_moved:
         old, new = server.port_moved
         threading.Thread(target=lambda: ctypes.windll.user32.MessageBoxW(
             None, tr("moved").format(old=old, new=new), WINDOW_TITLE, 0x40), daemon=True).start()
     threading.Thread(target=run_tray, daemon=True).start()
+    if "--updated" in sys.argv:
+        updater.state["done"] = True  # the panel says it once
+        if "--hidden" in sys.argv:
+            threading.Timer(4, lambda: notify(tr("upd_done").format(v=updater.VERSION))).start()
     updater.start(update_found)
     window_visible = "--hidden" not in sys.argv  # after an automatic update of a panel in the tray
     window = webview.create_window(WINDOW_TITLE, server.URL + "/?w=1", width=960 + 2 * MARGIN, height=760 + 2 * MARGIN,
                                    min_size=(640 + 2 * MARGIN, 520 + 2 * MARGIN), transparent=True,
                                    frameless=True, easy_drag=False, hidden=not window_visible, js_api=Api())
     window.events.closing += on_closing
-    window.events.before_show += see_through
-    from webview.platforms import winforms
-    winforms.BrowserView.BrowserForm.update_title_bar_theme = lambda self: None  # it would bring Mica back
+    window.events.before_show += lambda: see_through()
+    no_mica()
     webview.start()
     # all windows gone (should not happen: closing returns False), keep tray alive
     threading.Event().wait()

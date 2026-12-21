@@ -15,6 +15,7 @@
     --text: rgba(255,255,255,.93); --text-2: rgba(255,255,255,.62); --line: rgba(255,255,255,.085); --edge: rgba(255,255,255,.1); --gap: 0px; --rad: 0px;
     --acc: #d6337f; --acc-hi: #e2468f; --acc-lo: #b92568; --tint: #ff8fc0; --ring: rgba(255,143,192,.7); --red: #ff7a72;
     --spring: cubic-bezier(.2,.9,.25,1); --side: 212px;
+    --tab-time: 220ms; --tab-ease: cubic-bezier(.22,.8,.24,1); --tab-shift: 8px;  /* switching tabs: the marker and the page share these */
     font: 400 13px/17px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   }
   @media (prefers-contrast: more) { :root { --card: rgba(255,255,255,.08); --text: #fff; --text-2: rgba(255,255,255,.85); --line: rgba(255,255,255,.32); --edge: rgba(255,255,255,.5); } }
@@ -24,7 +25,7 @@
   :root.win.max { --gap: 0px; --rad: 0px; }
   html { height: 100%; overflow: hidden; background: transparent; }
   html:not(.win) { background: var(--bg); }
-  body { container: win / size; position: absolute; inset: var(--gap); overflow: hidden; contain: paint; background: var(--bg); color: var(--text); user-select: none; border-radius: var(--rad); corner-shape: superellipse(1.4); }
+  body { container: win / size; position: absolute; inset: var(--gap); overflow: clip; contain: paint; background: var(--bg); color: var(--text); user-select: none; border-radius: var(--rad); corner-shape: superellipse(1.4); }
   #edge { position: fixed; inset: 0; z-index: 99; pointer-events: none; border-radius: var(--rad); corner-shape: superellipse(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
   :root.win::before { content: ""; position: fixed; inset: var(--gap); z-index: -1; border-radius: var(--rad); corner-shape: superellipse(1.4); box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 2px 5px rgba(0,0,0,.22), 0 8px 20px rgba(0,0,0,.34); }
   :root.max #edge, :root.max::before { display: none; }
@@ -45,16 +46,20 @@
   #side { position: absolute; z-index: 3; left: 10px; top: 10px; bottom: 10px; width: var(--side); display: flex; flex-direction: column; border-radius: 18px; corner-shape: superellipse(1.4); background: linear-gradient(rgba(255,255,255,.09), rgba(255,255,255,.045)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.075), 0 6px 20px rgba(0,0,0,.2); padding: 8px; }
   #brand { display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 8px; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
   #brand img { width: 24px; height: 24px; }
-  #nav { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; scrollbar-width: none; min-height: 0; flex: 1; padding: 3px; margin: -3px; }
+  #nav { position: relative; z-index: 0; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; scrollbar-width: none; min-height: 0; flex: 1; padding: 3px; margin: -3px; }
+  #mark { position: absolute; z-index: -1; top: 0; left: 3px; right: 3px; height: 34px; border-radius: 10px; background: var(--fill-2); transition: transform var(--tab-time) var(--tab-ease); }
   .tab { display: flex; align-items: center; gap: 10px; height: 34px; flex: none; padding: 0 10px; border-radius: 10px; }
   .tab .ic { color: var(--text-2); }
-  .tab:hover { background: rgba(255,255,255,.06); }
+  .tab:hover:not(.on) { background: rgba(255,255,255,.06); }
   .tab:active { background: var(--fill-2); }
-  .tab.on { background: var(--fill-2); font-weight: 600; }
+  .tab.on { font-weight: 600; }
   .tab.on .ic { color: var(--tint); }
   .tab.gap { margin-top: 10px; }
   #updPill { display: none; align-items: center; justify-content: center; height: 32px; border-radius: 16px; background: var(--acc); color: #fff; font-weight: 600; margin: 8px 2px 2px; flex: none; }
   #updPill:hover { background: var(--acc-hi); }
+  /* while downloading, the button itself is the progress bar */
+  @property --done { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+  #updPill.busy { background: linear-gradient(90deg, var(--acc) var(--done), rgba(214,51,127,.3) var(--done)); transition: --done .4s linear; font-variant-numeric: tabular-nums; }
   #np { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 6px; border-radius: 10px; background: rgba(0,0,0,.2); width: 100%; flex: none; }
   #np:hover { background: rgba(0,0,0,.32); }
   #npArt { width: 36px; height: 36px; border-radius: 5px; background: var(--fill) center/cover no-repeat; display: grid; place-items: center; color: var(--text-2); flex: none; }
@@ -87,8 +92,8 @@
   #form { overflow-y: auto; padding: 4px 10px 24px 4px; scrollbar-width: none; mask: linear-gradient(transparent, #000 10px, #000 calc(100% - 22px), transparent); }
   #form::-webkit-scrollbar { display: none; }
   #form:focus-visible { outline: none; }
-  .pane { display: none; max-width: 760px; margin: 0 auto; padding-top: 6px; } .pane.on { display: block; animation: pane .22s ease-out; }
-  @keyframes pane { from { opacity: 0; transform: translateY(5px); } }
+  .pane { display: none; max-width: 760px; margin: 0 auto; padding-top: 6px; } .pane.on { display: block; animation: pane var(--tab-time) var(--tab-ease); }
+  @keyframes pane { from { opacity: .35; transform: translateY(calc(var(--tab-shift) * var(--dir, 1))); } }
   h2 { font-size: 13px; line-height: 17px; font-weight: 600; margin: 20px 0 8px 12px; }
   .pane > h2:first-child { margin-top: 0; }
   .note { font-size: 12px; line-height: 16px; color: var(--text-2); margin: 7px 12px 0; }
@@ -218,7 +223,10 @@
   #updNews b { font-weight: 600; }
   #updNews ul { margin: 6px 0 0; padding: 0 0 0 17px; display: grid; gap: 5px; color: var(--text-2); }
   #updNews li::marker { color: var(--tint); }
-  #updBar { height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; margin-top: 18px; flex: none; }
+  #updProg { display: flex; align-items: center; gap: 12px; margin-top: 20px; flex: none; }
+  #updProg[hidden], #updModal .btn[hidden] { display: none; }
+  #updPct { width: 34px; text-align: right; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  #updBar { height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; flex: 1; }
   #updBar i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--acc); transition: width .3s; }
   #updModal .foot .btn { height: 36px; border-radius: 18px; }
   .sheet .foot { display: flex; gap: 8px; margin-top: 20px; justify-content: flex-end; align-items: center; }
@@ -238,6 +246,9 @@
   #toast { position: fixed; z-index: 90; bottom: 20px; left: calc(50% + var(--side) / 2); transform: translate(-50%, 14px); background: rgba(66,63,68,.97); box-shadow: 0 0 0 .5px var(--edge), 0 8px 24px rgba(0,0,0,.4); padding: 9px 16px; border-radius: 18px; opacity: 0; transition: opacity .2s, transform .35s var(--spring); pointer-events: none; max-width: 70vw; }
   #toast.on { opacity: 1; transform: translate(-50%, 0); }
 
+  #tip { position: fixed; inset: auto; margin: 0; border: 0; width: max-content; max-width: 270px; padding: 8px 12px; border-radius: 12px; corner-shape: superellipse(1.3); background: var(--menu); color: var(--text); font-size: 12px; line-height: 16px; text-wrap: pretty; box-shadow: 0 0 0 .5px var(--edge), 0 8px 24px rgba(0,0,0,.45); pointer-events: none; opacity: 1; transition: opacity .15s; }
+  @starting-style { #tip:popover-open { opacity: 0; } }
+
   body.dragging iframe { pointer-events: none; }
   .rz { position: fixed; z-index: 50; }
   .rz.r { top: 60px; right: 0; width: 5px; bottom: 0; cursor: ew-resize; }
@@ -253,6 +264,7 @@
     .tab { justify-content: center; padding: 0; gap: 0; }
     #np { padding: 0; background: none; } #np:hover { background: none; }
     #updPill { width: 32px; margin: 8px auto 2px; }
+    #updPill.busy { background: radial-gradient(circle, #3a3338 12px, transparent 12.5px), conic-gradient(var(--acc-hi) var(--done), rgba(214,51,127,.3) var(--done)); }
   }
   @container win (width >= 860px) { #updPill svg { display: none; } }
   @container win (width < 720px) { #profLbl { display: none; } input[type=range] { width: 130px; } .ctl input[type=text] { width: 160px; } }
@@ -266,6 +278,7 @@
 <aside id="side">
   <div id="brand" class="pywebview-drag-region"><img src="/icon" alt="" draggable="false"><span>Nowbar</span></div>
   <nav id="nav">
+    <span id="mark"></span>
     <button class="tab" data-pane="visual"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3.5"/><rect x="6" y="9" width="6" height="6" rx="1.5"/><path d="M15 10.5h3M15 13.5h3"/></svg><span data-t="tab.visual"></span></button>
     <button class="tab" data-pane="cores"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3.5s6 6.3 6 10.5a6 6 0 0 1-12 0c0-4.200 6-10.500 6-10.500Z"/><path d="M12 17a3 3 0 0 0 3-3"/></svg><span data-t="tab.colors"></span></button>
     <button class="tab" data-pane="texto"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7.500V5h14v2.500M12 5v14M9 19h6"/></svg><span data-t="tab.text"></span></button>
@@ -291,7 +304,7 @@
     <button class="wb x" id="wClose" data-tt="win.close"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
   </div>
   <div id="stage">
-    <iframe id="preview" tabindex="-1" title="Nowbar"></iframe>
+    <iframe id="preview" tabindex="-1" aria-label="Nowbar"></iframe>
     <div id="chip"><span class="pill one" id="chipText"></span><button class="pill" id="replay" data-t="chip.replay" data-tt="chip.replayTip"></button></div>
   </div>
   <div id="divider" data-tt="divider"></div>
@@ -411,6 +424,7 @@
       <div class="card">
         <div class="row"><div class="g" data-t="r.uiLang"></div><select id="uiLang"><option value="pt">Português</option><option value="en">English</option></select></div>
         <label class="row" id="startupRow"><span class="g" data-t="r.startup"></span><span class="switch"><input type="checkbox" id="startup"><i></i></span></label>
+        <div class="row" id="setupRow"><span class="g"><span data-t="setup.t"></span><div class="d" id="setupD"></div></span><button class="btn" id="setup"></button></div>
       </div>
       <h2 data-t="h.updates"></h2>
       <div class="card">
@@ -434,6 +448,8 @@
 </div>
 <div class="rz r"></div><div class="rz b"></div><div class="rz c"></div>
 
+<div id="tip" popover="manual" role="tooltip"></div>
+
 <dialog id="ask"><form class="sheet" method="dialog"><h3 id="askT"></h3><p id="askD"></p><input type="text" id="askInput" maxlength="40" data-ph="ask.ph" autocomplete="off"><div id="askErr"></div><div class="foot"><button type="button" class="btn left" id="askAlt"></button><button type="button" class="btn" id="askNo" data-t="btn.cancel"></button><button type="submit" class="btn main" id="askYes"></button></div></form></dialog>
 
 <dialog id="guide"><div class="sheet">
@@ -448,14 +464,14 @@
   <div class="foot"><button class="btn left" id="guideSkip" data-t="guide.skip"></button><button class="btn main" id="guideOk" data-t="guide.ok"></button></div>
 </div></dialog>
 
-<dialog id="updModal"><div class="sheet"><div id="updHead"><img src="/icon" alt=""><div><h3 id="updTitle"></h3><p id="updCur"></p></div></div><div id="updNews"><b data-t="upd.news"></b><ul id="updList"></ul></div><p id="updText" style="margin-top:16px"></p><div id="updBar" hidden><i></i></div><div class="foot"><button class="btn left" id="updSkip" data-t="upd.skip"></button><button class="btn" id="updLater" data-t="upd.later"></button><button class="btn main" id="updGo" data-t="upd.go"></button></div></div></dialog>
+<dialog id="updModal"><div class="sheet"><div id="updHead"><img src="/icon" alt=""><div><h3 id="updTitle"></h3><p id="updCur"></p></div></div><div id="updProg" hidden><div id="updBar"><i></i></div><span id="updPct"></span></div><div id="updNews"><b data-t="upd.news"></b><ul id="updList"></ul></div><p id="updText" style="margin-top:16px"></p><div class="foot"><button class="btn left" id="updSkip" data-t="upd.skip"></button><button class="btn" id="updHide" data-t="upd.hide" hidden></button><button class="btn" id="updLater" data-t="upd.later"></button><button class="btn main" id="updGo" data-t="upd.go"></button></div></div></dialog>
 <div id="toast" role="status"></div>
 
 <script>
   // ------------------------------------------------------------------ texts (interface language)
   const I18N = {
     pt: {
-      'win.min': 'Minimizar', 'win.close': 'Encerrar',
+      'win.min': 'Minimizar', 'win.close': 'Fechar a janela. O Nowbar continua perto do relógio.',
       'hdr.profile': 'Perfil (cada um tem o próprio link)', 'hdr.copy': 'Copiar link para o OBS', 
       'chip.replay': 'Testar animação', 'chip.replayTip': 'Toca a animação de saída e de entrada', 'divider': 'Arraste para mudar o tamanho da prévia',
       'tab.visual': 'Modelo', 'tab.colors': 'Cores', 'tab.text': 'Texto', 'tab.progress': 'Barra e tempo', 'tab.anim': 'Animação', 'tab.vis': 'No OBS', 'tab.adv': 'Ajustes',
@@ -486,7 +502,7 @@
       'h.files': 'Para usuários avançados', 'r.fileOut': 'Salvar a música em arquivo', 'r.fileOutD': 'Para as fontes “Texto (GDI+)” e “Imagem” do OBS.',
       'r.fileFmt': 'Formato do texto', 'r.fileFmtD': '{title} é a música, {artist} o artista e {album} o álbum.', 'files.text': 'Texto', 'files.cover': 'Capa', 'btn.copy': 'Copiar', 'btn.openDir': 'Abrir pasta',
       'r.autoUpd': 'Atualizar sem perguntar', 'r.autoUpdD': 'Instala sozinho, nunca durante uma live ou gravação.', 'r.startup': 'Iniciar com o Windows', 'btn.quit': 'Encerrar o Nowbar…',
-      'r.version': 'Versão', 'upd.check': 'Buscar atualizações', 'upd.go': 'Atualizar agora', 'upd.later': 'Depois', 'upd.skip': 'Pular esta versão', 'upd.title': 'Nowbar {v}', 'upd.text': 'Leva alguns segundos, e o cartão volta sozinho ao OBS.', 'upd.uptodate': '<b>{cur}</b>, a mais nova', 'upd.avail': '<b>{cur}</b>, a {v} já saiu', 'upd.skipped': '<b>{cur}</b>. A {v} já saiu, e você escolheu pular', 'upd.offline': '<b>{cur}</b>, não deu para buscar agora', 'upd.busy': 'Baixando a {v}… o Nowbar volta sozinho.', 'upd.checking': 'Buscando…', 'upd.failed': 'Não deu para atualizar. Abri a página de download.',
+      'r.version': 'Versão', 'upd.check': 'Buscar atualizações', 'upd.go': 'Atualizar agora', 'upd.later': 'Depois', 'upd.skip': 'Pular esta versão', 'upd.title': 'Nowbar {v}', 'upd.text': 'Leva alguns segundos, e o cartão volta sozinho ao OBS.', 'upd.uptodate': '<b>{cur}</b>, a mais nova', 'upd.avail': '<b>{cur}</b>, a {v} já saiu', 'upd.skipped': '<b>{cur}</b>. A {v} já saiu, e você escolheu pular', 'upd.offline': '<b>{cur}</b>, não deu para buscar agora', 'upd.busy': 'Baixando a {v}… o Nowbar volta sozinho.', 'upd.checking': 'Buscando…', 
       // dynamic
       'main': 'Principal', 'st.paused': 'Pausado', 'st.down': 'O Nowbar parou',
       'toast.copied': 'Link copiado', 'toast.path': 'Caminho copiado', 'toast.reset': 'Perfil restaurado',
@@ -504,6 +520,21 @@
       'an.tilt-right': 'Gira à direita', 'an.blur': 'Desfoque', 'an.flip': 'Vira', 'an.pop': 'Salta',
       'tab.source': 'Música',
       'tab.profiles': 'Perfis',
+      'upd.pillBusy': 'Baixando {p}%',
+      'upd.keep': 'Pode continuar usando. Ele reabre sozinho no final.',
+      'upd.wait': 'Baixada. Instala sozinha quando a live ou a gravação terminar.',
+      'upd.inst': 'Instalando. O Nowbar já volta.',
+      'upd.why.net': 'O download parou. Confira a internet e tente de novo. Nada mudou.',
+      'upd.why.hash': 'O arquivo baixado não confere com o oficial e foi apagado. Nada mudou.',
+      'upd.why.write': 'Não deu para gravar o arquivo novo. Confira o espaço no disco. Nada mudou.',
+      'upd.again': 'Tentar de novo',
+      'upd.hide': 'Esconder',
+      'upd.done': 'Atualizado para a {v}',
+      'setup.t': 'Instalação',
+      'setup.in': 'Instalado neste PC',
+      'setup.out': 'Aberto sem instalar',
+      'setup.manage': 'Reparar ou desinstalar…',
+      'setup.install': 'Instalar neste PC…',
       'win.max': 'Maximizar',
       'win.restore': 'Restaurar',
       'skin.compact': 'Compacto',
@@ -568,9 +599,71 @@
       'val.std': 'Padrão',
       'upd.pillV': 'Atualizar para {v}',
       'ask.ph': 'Ex.: Jogos',
+      'tip.skin.compact': 'Baixo e estreito, cabe em qualquer canto da cena.',
+      'tip.skin.boxy': 'Capa e letras maiores, com os cantos quase retos.',
+      'tip.skin.gallery': 'Capa grande em cima e o texto embaixo. É dos que mais ocupam altura.',
+      'tip.skin.minimal': 'Sem fundo e sem sombra: só a capa e o texto por cima da cena.',
+      'tip.skin.macos': 'Imita uma janela, com três botões coloridos em cima.',
+      'tip.skin.shell': 'Imita uma janela de comandos. Usa a própria letra, não a escolhida em Texto.',
+      'tip.skin.discord': 'Imita o “Ouvindo” do perfil do Discord, com o nome do programa em cima.',
+      'tip.skin.pill': 'Uma cápsula bem baixa. Não mostra os tempos da música.',
+      'tip.skin.glass': 'O fundo é a própria capa, bem borrada.',
+      'tip.skin.ticker': 'Uma faixa larga, boa para o rodapé da cena. Não mostra os tempos da música.',
+      'tip.skin.spotlight': 'A capa ocupa quase tudo, e o texto fica por cima dela.',
+      'tip.cover.vinyl': 'A capa gira como um disco e para quando a música pausa.',
+      'tip.cover.canvas': 'A capa preenche o fundo do cartão, em vez de ficar ao lado do texto.',
+      'tip.scale': 'Muda o tamanho do cartão no OBS. Passando de 100%, aumente também a fonte no OBS.',
+      'tip.round': 'Arredonda os cantos do cartão e da capa. Em 0% eles ficam retos.',
+      'tip.shadow': 'Escurece em volta do cartão, para ele se destacar da cena.',
+      'tip.border': 'Uma linha fina na beirada. Ajuda quando a cena tem a mesma cor do cartão.',
+      'tip.coverGlow': 'Não aparece quando a capa está no fundo.',
+      'tip.coverBlur': 'O fundo passa a mudar a cada música.',
+      'tip.pauseIcon': 'Assim quem assiste entende por que a música parou. Precisa da capa na tela.',
+      'tip.theme': 'Escolher uma cor de fundo mais abaixo vale no lugar desta opção.',
+      'tip.magicColors': 'Ligado, vale no lugar da cor de destaque escolhida abaixo.',
+      'tip.h.accent': 'Pinta a barra, as barrinhas de som e os detalhes do modelo.',
+      'tip.h.bg': 'A letra fica clara ou escura sozinha, para continuar fácil de ler.',
+      'tip.bgs.': 'Volta ao fundo claro ou escuro escolhido em Aparência.',
+      'tip.bga': 'Quanto menor, mais a cena aparece por trás do texto.',
+      'tip.font': 'Vale para o cartão inteiro, menos no modelo Terminal.',
+      'tip.lang': 'Muda frases do cartão, como “Tocando agora”. O nome da música não é traduzido.',
+      'tip.uppercase': 'Vale para o nome da música e o texto acima dele. O artista continua como está.',
+      'tip.textOutline': 'Põe uma sombra escura colada nas letras. Faz mais diferença com o fundo transparente.',
+      'tip.label': 'Vazio, não aparece nada. Só a Faixa mostra “Tocando agora” mesmo assim.',
+      'tip.showAlbum': 'Só aparece quando o programa informa o álbum e ele tem nome diferente da música.',
+      'tip.showSource': 'Se a música toca num site, aparece só “navegador”, sem o nome do site.',
+      'tip.showNext': 'Os outros programas não contam ao Windows qual é a próxima.',
+      'tip.showProgress': 'Mostra em que parte da música você está. Desligada, os tempos somem junto e, na maioria dos modelos, as barrinhas de som também.',
+      'tip.showTimes': 'Quanto já tocou e a duração. Os modelos Pílula e Faixa não mostram.',
+      'tip.remaining': 'Por exemplo, “-1:20” no fim da barra.',
+      'tip.bars': 'Mexem enquanto a música toca e param quando ela pausa.',
+      'tip.barsReactive': 'Seguem o volume do programa que está tocando ou, se o Nowbar não o reconhecer, de todo o PC. Nada é gravado.',
+      'tip.reveal': 'Só acontece quando o cartão volta à tela. Se ele já está nela, trocar de música não repete.',
+      'tip.exit': 'Acontece quando o cartão se esconde, como ao pausar.',
+      'tip.hideOnPause': 'Desligado, o cartão continua no OBS com a música pausada.',
+      'tip.hideDelay': 'Se a música voltar antes disso, o cartão nem chega a sumir.',
+      'tip.songChangeOnly': 'Bom para não ocupar a cena o tempo todo. Ligado, pausar a música não muda nada no cartão.',
+      'tip.visibleDuration': 'Conta a partir do momento em que a música muda.',
+      'tip.showIdle': 'Mostra o título e a linha que você escrever logo abaixo.',
+      'tip.r.idleCover': 'A mesma imagem vale para todos os perfis.',
+      'tip.align': 'Faz diferença quando a fonte no OBS é mais larga que o cartão.',
+      'tip.sources.any': 'Usa a música que o Windows considera a atual, de qualquer programa.',
+      'tip.sources.*': 'Só mostra a música deste programa e ignora os outros. Vale para todos os perfis.',
+      'tip.pDup': 'Cria outro perfil com o mesmo visual, para você mudar só o que quiser.',
+      'tip.pRen': 'O link do perfil muda junto com o nome.',
+      'tip.pReset': 'Desfaz só o visual deste perfil. O nome e o link continuam os mesmos.',
+      'tip.r.uiLang': 'Não muda o cartão: o idioma dele fica em Texto.',
+      'tip.r.startup': 'Assim o cartão já funciona no OBS sem você precisar abrir o Nowbar.',
+      'tip.setup.t': 'Reparar troca só os arquivos do programa. Seus perfis continuam.',
+      'tip.r.autoUpd': 'Desligado, o Nowbar avisa que saiu versão nova e espera o seu clique.',
+      'tip.fileOutput': 'Grava o nome da música e a capa numa pasta deste PC, e troca a cada música.',
+      'tip.copy': 'Cada perfil tem o próprio link. No OBS, ele vai numa fonte do tipo Navegador.',
+      'tip.chipText': 'O que este perfil está fazendo no OBS agora.',
+      'tip.np': 'A música que o Windows informa agora. Clique para escolher o programa.',
+      'tip.updSkip': 'Esta versão não avisa mais. A próxima avisa normalmente.',
     },
     en: {
-      'win.min': 'Minimize', 'win.close': 'Quit',
+      'win.min': 'Minimize', 'win.close': 'Close the window. Nowbar stays near the clock.',
       'hdr.profile': 'Profile (each one has its own link)', 'hdr.copy': 'Copy link for OBS', 
       'chip.replay': 'Test animation', 'chip.replayTip': 'Plays the exit and entry animations', 'divider': 'Drag to resize the preview',
       'tab.visual': 'Layout', 'tab.colors': 'Colors', 'tab.text': 'Text', 'tab.progress': 'Bar and time', 'tab.anim': 'Animation', 'tab.vis': 'In OBS', 'tab.adv': 'Settings',
@@ -601,7 +694,7 @@
       'h.files': 'For advanced users', 'r.fileOut': 'Save the song to a file', 'r.fileOutD': 'For the “Text (GDI+)” and “Image” sources in OBS.',
       'r.fileFmt': 'Text format', 'r.fileFmtD': '{title} is the song, {artist} the artist and {album} the album.', 'files.text': 'Text', 'files.cover': 'Cover', 'btn.copy': 'Copy', 'btn.openDir': 'Open folder',
       'r.autoUpd': 'Update without asking', 'r.autoUpdD': 'Installs on its own, never during a live or a recording.', 'r.startup': 'Start with Windows', 'btn.quit': 'Quit Nowbar…',
-      'r.version': 'Version', 'upd.check': 'Check for updates', 'upd.go': 'Update now', 'upd.later': 'Later', 'upd.skip': 'Skip this version', 'upd.title': 'Nowbar {v}', 'upd.text': 'It takes a few seconds, and the card comes back to OBS on its own.', 'upd.uptodate': '<b>{cur}</b>, the latest', 'upd.avail': '<b>{cur}</b>, {v} is out', 'upd.skipped': '<b>{cur}</b>. {v} is out, and you chose to skip it', 'upd.offline': '<b>{cur}</b>, couldn\'t check right now', 'upd.busy': 'Downloading {v}… Nowbar comes back on its own.', 'upd.checking': 'Checking…', 'upd.failed': "Couldn't update. I opened the download page.",
+      'r.version': 'Version', 'upd.check': 'Check for updates', 'upd.go': 'Update now', 'upd.later': 'Later', 'upd.skip': 'Skip this version', 'upd.title': 'Nowbar {v}', 'upd.text': 'It takes a few seconds, and the card comes back to OBS on its own.', 'upd.uptodate': '<b>{cur}</b>, the latest', 'upd.avail': '<b>{cur}</b>, {v} is out', 'upd.skipped': '<b>{cur}</b>. {v} is out, and you chose to skip it', 'upd.offline': '<b>{cur}</b>, couldn\'t check right now', 'upd.busy': 'Downloading {v}… Nowbar comes back on its own.', 'upd.checking': 'Checking…', 
       'main': 'Main', 'st.paused': 'Paused', 'st.down': 'Nowbar stopped',
       'toast.copied': 'Link copied', 'toast.path': 'Path copied', 'toast.reset': 'Profile reset',
       'toast.imgUp': 'Image uploaded', 'toast.imgRm': 'Image removed', 'toast.startOn': 'Will start with Windows', 'toast.startOff': "Won't start with Windows anymore",
@@ -618,6 +711,21 @@
       'an.tilt-right': 'Tilt right', 'an.blur': 'Blur', 'an.flip': 'Flip', 'an.pop': 'Pop',
       'tab.source': 'Music',
       'tab.profiles': 'Profiles',
+      'upd.pillBusy': 'Downloading {p}%',
+      'upd.keep': 'You can keep using it. It reopens on its own at the end.',
+      'upd.wait': 'Downloaded. It installs on its own when the live or recording ends.',
+      'upd.inst': 'Installing. Nowbar will be right back.',
+      'upd.why.net': 'The download stopped. Check your internet and try again. Nothing changed.',
+      'upd.why.hash': 'The downloaded file does not match the official one and was deleted. Nothing changed.',
+      'upd.why.write': 'The new file could not be written. Check the disk space. Nothing changed.',
+      'upd.again': 'Try again',
+      'upd.hide': 'Hide',
+      'upd.done': 'Updated to {v}',
+      'setup.t': 'Installation',
+      'setup.in': 'Installed on this PC',
+      'setup.out': 'Running without installing',
+      'setup.manage': 'Repair or uninstall…',
+      'setup.install': 'Install on this PC…',
       'win.max': 'Maximize',
       'win.restore': 'Restore',
       'skin.compact': 'Compact',
@@ -682,6 +790,68 @@
       'val.std': 'Default',
       'upd.pillV': 'Update to {v}',
       'ask.ph': 'E.g. Gaming',
+      'tip.skin.compact': 'Low and narrow, fits any corner of the scene.',
+      'tip.skin.boxy': 'Bigger cover and text, with almost square corners.',
+      'tip.skin.gallery': 'Big cover on top and the text below. One of the tallest.',
+      'tip.skin.minimal': 'No background and no shadow: just the cover and text over the scene.',
+      'tip.skin.macos': 'Looks like a window, with three colored buttons on top.',
+      'tip.skin.shell': 'Looks like a command window. It uses its own typeface, not the one chosen in Text.',
+      'tip.skin.discord': 'Looks like the “Listening to” box of a Discord profile, with the app name on top.',
+      'tip.skin.pill': 'A very low capsule. It does not show the song times.',
+      'tip.skin.glass': 'The background is the cover itself, heavily blurred.',
+      'tip.skin.ticker': 'A wide strip, good for the bottom of the scene. It does not show the song times.',
+      'tip.skin.spotlight': 'The cover takes almost all of it, with the text on top.',
+      'tip.cover.vinyl': 'The cover spins like a record and stops when the song pauses.',
+      'tip.cover.canvas': 'The cover fills the card background instead of sitting next to the text.',
+      'tip.scale': 'Changes the card size in OBS. Above 100%, make the source bigger in OBS too.',
+      'tip.round': 'Rounds the corners of the card and the cover. At 0% they are square.',
+      'tip.shadow': 'Darkens around the card so it stands out from the scene.',
+      'tip.border': 'A thin line on the edge. Helps when the scene has the same color as the card.',
+      'tip.coverGlow': 'Does not show when the cover is the background.',
+      'tip.coverBlur': 'The background then changes with each song.',
+      'tip.pauseIcon': 'So viewers know why the music stopped. It needs the cover on screen.',
+      'tip.theme': 'Picking a background color below replaces this option.',
+      'tip.magicColors': 'When on, it replaces the accent color chosen below.',
+      'tip.h.accent': 'Colors the bar, the sound bars and the details of the layout.',
+      'tip.h.bg': 'The text turns light or dark on its own, so it stays easy to read.',
+      'tip.bgs.': 'Goes back to the light or dark background chosen in Appearance.',
+      'tip.bga': 'The lower it is, the more of the scene shows behind the text.',
+      'tip.font': 'Applies to the whole card, except in the Terminal layout.',
+      'tip.lang': 'Changes phrases on the card, like “Now playing”. The song name is not translated.',
+      'tip.uppercase': 'Applies to the song name and the text above it. The artist stays as it is.',
+      'tip.textOutline': 'Puts a tight dark shadow on the letters. It matters most with a transparent background.',
+      'tip.label': 'When empty, nothing shows. Only Ticker still shows “Now playing”.',
+      'tip.showAlbum': 'Only shows when the app reports the album and its name differs from the song.',
+      'tip.showSource': 'If the music plays on a website, it only says “browser”, without the site name.',
+      'tip.showNext': 'Other apps do not tell Windows which song is next.',
+      'tip.showProgress': 'Shows how far into the song you are. When off, the times leave too and, in most layouts, so do the sound bars.',
+      'tip.showTimes': 'Time played and duration. The Pill and Ticker layouts do not show it.',
+      'tip.remaining': 'For example, “-1:20” at the end of the bar.',
+      'tip.bars': 'They move while the song plays and stop when it pauses.',
+      'tip.barsReactive': 'They follow the volume of the app that is playing or, if Nowbar does not recognize it, of the whole PC. Nothing is recorded.',
+      'tip.reveal': 'Only happens when the card returns to the screen. If it is already there, a new song does not repeat it.',
+      'tip.exit': 'Happens when the card hides, such as when you pause.',
+      'tip.hideOnPause': 'When off, the card stays in OBS while the song is paused.',
+      'tip.hideDelay': 'If the song resumes before that, the card never leaves.',
+      'tip.songChangeOnly': 'Good for not taking up the scene all the time. When on, pausing the song does not affect the card.',
+      'tip.visibleDuration': 'Counts from the moment the song changes.',
+      'tip.showIdle': 'Shows the title and the line you write just below.',
+      'tip.r.idleCover': 'The same image is used by every profile.',
+      'tip.align': 'It matters when the source in OBS is wider than the card.',
+      'tip.sources.any': 'Uses the song Windows considers the current one, from any app.',
+      'tip.sources.*': 'Only shows music from this app and ignores the others. Applies to every profile.',
+      'tip.pDup': 'Creates another profile with the same look, so you change only what you want.',
+      'tip.pRen': 'The profile link changes along with the name.',
+      'tip.pReset': 'Undoes only the look of this profile. Its name and link stay the same.',
+      'tip.r.uiLang': 'Does not change the card: its language is in Text.',
+      'tip.r.startup': 'This way the card already works in OBS without you opening Nowbar.',
+      'tip.setup.t': 'Repair replaces only the program files. Your profiles stay.',
+      'tip.r.autoUpd': 'When off, Nowbar tells you a new version is out and waits for your click.',
+      'tip.fileOutput': 'Saves the song name and cover to a folder on this PC, and updates them with each song.',
+      'tip.copy': 'Each profile has its own link. In OBS, it goes in a Browser source.',
+      'tip.chipText': 'What this profile is doing in OBS right now.',
+      'tip.np': 'The song Windows reports now. Click to choose the app.',
+      'tip.updSkip': 'This version stops notifying you. The next one will notify as usual.',
     },
   };
   // Default "nothing playing" texts of each widget language (same as widget.html)
@@ -722,6 +892,7 @@
   };
 
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const root = document.documentElement;
   const MAIN = 'Principal';
   let P = MAIN, S = {}, J = null, NOW = null, saveTimer = null, uiTimer = null, uiPending = {}, lastVis = null;
   const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2400); };
@@ -745,14 +916,14 @@
     document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-BR';
     $$('[data-t]').forEach(el => { el.textContent = T(el.dataset.t); });
     $$('[data-h]').forEach(el => { el.innerHTML = T(el.dataset.h); });
-    $$('[data-tt]').forEach(el => { el.title = T(el.dataset.tt); el.setAttribute('aria-label', el.title); });
+    $$('[data-tt]').forEach(el => { el.setAttribute('aria-label', T(el.dataset.tt)); });
     $$('[data-ph]').forEach(el => { el.placeholder = T(el.dataset.ph); });
     $$('select.anims').forEach(s => s.innerHTML = ANIMS.map(v => `<option value="${v}">${T('an.' + v)}</option>`).join(''));
     $('#hideDelay').innerHTML = DELAYS.map(v => `<option value="${v}">${v ? v + ' s' : T('delay.0')}</option>`).join('');
     $('#uiLang').value = LANG;
     if (U) renderUpd(U);
     if (J) fillDynamic();
-    $$('.tab').forEach(b => { b.title = b.textContent.trim(); b.setAttribute('aria-label', b.title); });
+    $$('.tab').forEach(b => { b.setAttribute('aria-label', b.textContent.trim()); });
     applyTips();
     if (lastVis) showVis(lastVis);
     showNow();
@@ -777,6 +948,8 @@
     }
     $('#idleCoverState').textContent = J.hasIdleCover ? T('idleCover.set') : T('idleCover.none');
     $('#idleRm').style.display = J.hasIdleCover ? '' : 'none';
+    const inst = J.setup === 'installed';
+    $('#setupRow').style.display = J.setup ? '' : 'none'; $('#setupD').textContent = T(inst ? 'setup.in' : 'setup.out'); $('#setup').textContent = T(inst ? 'setup.manage' : 'setup.install');
   }
 
   const obsSize = () => { const k = Math.max(1, S.scale || 1); return { w: Math.round(80 * k) * 10, h: Math.round(60 * k) * 10 }; };
@@ -823,13 +996,69 @@
   $('#sources').addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t) { set('source', t.dataset.v); fillDynamic(); } });
   $('#uiLang').addEventListener('change', e => { LANG = e.target.value; applyLang(); post('/api/ui', { lang: LANG }); });
 
+  // explanations: rest the mouse (or hold the click) on something. Holding never triggers it
+  const tip = $('#tip');
+  let tipEl = null, tipTimer = null, tipHeld = false, tipXY = null;
+  const tipText = k => I18N[LANG]['tip.' + k];
+  function tipOf(el) {
+    for (; el && el !== document.body; el = el.parentElement) {
+      const d = el.dataset, g = d.v !== undefined && el.parentElement ? el.parentElement.dataset.key || el.parentElement.id : '';
+      const key = el.matches('.row') && !g ? (el.querySelector('[data-key]') || { dataset: {} }).dataset.key || (el.querySelector('.g [data-t], .g[data-t]') || { dataset: {} }).dataset.t : '';
+      const text = (g && (tipText(g + '.' + d.v) || tipText(g + '.*'))) || (el.id && tipText(el.id)) || (d.t && tipText(d.t)) || (d.key && tipText(d.key)) || (key && tipText(key))
+        || (el.matches('[data-tt], #wMax') || (el.matches('.tab, #updPill') && !el.querySelector('span').offsetParent) ? el.ariaLabel : '');
+      if (text) return { el, text };
+    }
+    return null;
+  }
+  const hideTip = () => { clearTimeout(tipTimer); tipEl = null; if (tip.matches(':popover-open')) tip.hidePopover(); };
+  function showTip(t) {
+    if (!t.el.isConnected || $('select:open')) return;
+    tip.textContent = t.text; tip.showPopover();
+    const b = document.body.getBoundingClientRect(), a = t.el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    const x = tipXY ? tipXY.x : a.left + a.width / 2, low = a.bottom + 6 + h > b.bottom - 8;
+    if (t.el.matches('.tab, #updPill')) { tip.style.left = a.right + 8 + 'px'; tip.style.top = a.top + (a.height - h) / 2 + 'px'; return; }
+    tip.style.left = Math.max(b.left + 8, Math.min(b.right - w - 8, x - w / 2)) + 'px';
+    tip.style.top = (low ? Math.max(b.top + 8, a.top - h - 6) : a.bottom + 6) + 'px';
+  }
+  document.addEventListener('pointerover', e => {
+    if (e.buttons || e.pointerType === 'touch') return;
+    const t = tipOf(e.target);
+    if (t && t.el === tipEl) return;
+    hideTip(); if (!t) return;
+    tipEl = t.el; tipTimer = setTimeout(() => showTip(t), 500);
+  });
+  document.addEventListener('pointermove', e => {
+    if (e.buttons && tipXY && Math.hypot(e.clientX - tipXY.x, e.clientY - tipXY.y) > 6 && !tipHeld) hideTip();
+    if (!e.buttons) tipXY = { x: e.clientX, y: e.clientY };
+  });
+  document.addEventListener('pointerdown', e => {
+    hideTip(); tipHeld = false; tipXY = { x: e.clientX, y: e.clientY };
+    const t = e.button === 0 && !e.target.closest('input[type=range], input[type=text], select, #divider') && tipOf(e.target);
+    if (t) { tipEl = t.el; tipTimer = setTimeout(() => { tipHeld = true; showTip(t); }, 500); }
+  }, true);
+  document.addEventListener('pointerup', () => { if (tipHeld) setTimeout(() => { tipHeld = false; hideTip(); }, 60); else hideTip(); }, true);
+  document.addEventListener('click', e => { if (tipHeld && e.detail) { e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('focusin', e => {
+    if (!e.target.matches(':focus-visible') || e.target.matches('input[type=text]')) return;
+    const t = tipOf(e.target); hideTip(); tipXY = null;
+    if (t) { tipEl = t.el; tipTimer = setTimeout(() => showTip(t), 500); }
+  });
+  for (const n of ['scroll', 'wheel', 'keydown', 'pointercancel', 'change']) document.addEventListener(n, hideTip, true);
+  document.documentElement.addEventListener('pointerleave', hideTip); window.addEventListener('blur', hideTip);
+
   // sidebar
+  const placeMark = () => { const t = $('.tab.on'), m = $('#mark'); if (t) { m.style.transform = `translateY(${t.offsetTop}px)`; m.style.height = t.offsetHeight + 'px'; } };
   function showTab(name) {
     if (!$(`.pane[data-pane="${CSS.escape(name)}"]`)) name = 'visual';
-    $$('.tab').forEach(t => { const on = t.dataset.pane === name; t.classList.toggle('on', on); on ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'); });
+    const tabs = $$('.tab'), at = n => tabs.findIndex(t => t.dataset.pane === n), was = $('.tab.on');
+    if (was && was.dataset.pane === name) return;
+    root.style.setProperty('--dir', was && at(name) < at(was.dataset.pane) ? -1 : 1);  // the page comes from the side the marker goes to
+    tabs.forEach(t => { const on = t.dataset.pane === name; t.classList.toggle('on', on); on ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'); });
     $$('.pane').forEach(p => p.classList.toggle('on', p.dataset.pane === name));
     $('#form').scrollTop = 0;
+    placeMark();
   }
+  new ResizeObserver(() => { const m = $('#mark'); m.style.transition = 'none'; placeMark(); m.offsetTop; m.style.transition = ''; }).observe($('#nav'));
   const goTab = name => { showTab(name); saveUi({ tab: name }); };
   $$('.tab').forEach(t => t.addEventListener('click', () => goTab(t.dataset.pane)));
   $('#np').addEventListener('click', () => goTab('fonte'));
@@ -904,6 +1133,7 @@
   // files
   $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { await copyText($('#' + b.dataset.copy).textContent); toast(T('toast.path')); }));
   $('#openDir').addEventListener('click', () => post('/api/open-folder'));
+  $('#setup').addEventListener('click', () => post('/api/setup'));
   $('#github').addEventListener('click', () => post('/api/open-github'));
   $('#changes').addEventListener('click', () => post('/api/open-github', { page: 'changes' }));
 
@@ -919,7 +1149,6 @@
 
   // system
   $('#startup').addEventListener('change', async e => { await post('/api/startup', { enabled: e.target.checked }); toast(T(e.target.checked ? 'toast.startOn' : 'toast.startOff')); });
-  const root = document.documentElement;
   async function quit() {
     const a = await ask({ title: T('ask.quit1'), text: T('ask.quit1D'), ok: T('btn.quitNow'), danger: true, alt: T('btn.hide') });
     if (a === 'alt') return post('/api/tray');
@@ -946,7 +1175,7 @@
     for (const el of [$('#bar'), $('#brand')]) el.classList.toggle('pywebview-drag-region', !max);
     applyTips();
   }
-  const applyTips = () => { const t = T(root.classList.contains('max') ? 'win.restore' : 'win.max'); $('#wMax').title = t; $('#wMax').setAttribute('aria-label', t); };
+  const applyTips = () => { const t = T(root.classList.contains('max') ? 'win.restore' : 'win.max'); $('#wMax').setAttribute('aria-label', t); };
   $('#wMax').addEventListener('click', toggleMax);
   for (const el of [$('#bar'), $('#brand')]) el.addEventListener('dblclick', e => { if (!e.target.closest('button, select')) toggleMax(); });
 
@@ -1026,7 +1255,7 @@
   }
 
   // ---------------------------------------------------------------- updates (shown here, not as a Windows notification)
-  let U = null;
+  let U = null, updTimer = null;
   function renderUpd(u) {
     if (!u || !u.current) return;
     const prevErr = U && U.error;
@@ -1038,29 +1267,33 @@
       : u.available ? T(u.skipped === v ? 'upd.skipped' : 'upd.avail', { cur: esc(cur), v: esc(v) })
       : (u.error && u.error !== 'install') ? T('upd.offline', { cur: esc(cur) }) : T('upd.uptodate', { cur: esc(cur) });
     $('#verGo').style.display = u.available && !u.busy ? '' : 'none';
-    $('#updPill').style.display = u.available && !u.busy && u.skipped !== v ? 'flex' : 'none'; $('#updPill span').textContent = $('#updPill').title = T('upd.pillV', { v });
+    $('#updPill').style.display = u.busy || (u.available && u.skipped !== v) ? 'flex' : 'none'; $('#updPill').classList.toggle('busy', !!u.busy); $('#updPill').style.setProperty('--done', (u.pct || 0) + '%'); $('#updPill span').textContent = $('#updPill').ariaLabel = u.busy ? T('upd.pillBusy', { p: u.pct || 0 }) : T('upd.pillV', { v });
     $('#updTitle').textContent = T('upd.title', { v });
-    $('#updCur').textContent = T('upd.cur', { cur });
-    $('#updText').textContent = u.busy ? T('upd.busy', { v }) : u.live ? T('upd.live') : T('upd.text');
+    $('#updCur').textContent = u.busy ? T('upd.keep') : T('upd.cur', { cur });
+    $('#updText').textContent = u.busy ? T(u.phase === 'wait' ? 'upd.wait' : u.phase === 'install' ? 'upd.inst' : 'upd.text') : u.error === 'install' ? T({ net: 'upd.why.net', hash: 'upd.why.hash', write: 'upd.why.write' }[u.why || 'net']) : u.live ? T('upd.live') : T('upd.text');
     const c = u.changes || {}, news = (c[LANG] && c[LANG].length ? c[LANG] : c.pt || c.en || []);
     $('#updNews').style.display = news.length ? '' : 'none';
     const li = news.map(n => `<li>${esc(n)}</li>`).join('');
     if ($('#updList').innerHTML !== li) $('#updList').innerHTML = li;
-    $('#updBar').hidden = !u.busy; $('#updBar i').style.width = (u.pct || 0) + '%';
-    if (u.busy) setTimeout(updGet, 400);
-    ['#updGo', '#updLater', '#updSkip'].forEach(b => $(b).disabled = !!u.busy);
+    $('#updProg').hidden = !u.busy; $('#updBar i').style.width = $('#updPct').textContent = (u.pct || 0) + '%';
+    if (u.busy) updSoon();
+    ['#updGo', '#updLater', '#updSkip'].forEach(b => $(b).hidden = !!u.busy); $('#updHide').hidden = !u.busy;
+    $('#updGo').textContent = T(u.error === 'install' ? 'upd.again' : 'upd.go');
+    if (u.done) { u.done = false; toast(T('upd.done', { v: cur })); updDo('seen'); }
     if (u.prompt) openUpd();
-    if (u.error === 'install' && prevErr !== 'install') toast(T('upd.failed'));
+    if (u.error === 'install' && prevErr !== 'install') openUpd();
   }
   const updGet = () => fetch('/api/update', { cache: 'no-store' }).then(r => r.json()).then(renderUpd).catch(() => {});
+  const updSoon = () => { clearTimeout(updTimer); updTimer = setTimeout(updGet, 400); };  // one at a time
   const updDo = a => post('/api/update', { action: a }).then(renderUpd);
   const openUpd = () => { if (!$('dialog[open]')) { $('#updModal').showModal(); $('#updGo').focus({ focusVisible: false }); } };
   const closeUpd = () => $('#updModal').close();
-  $('#updModal').addEventListener('cancel', e => { e.preventDefault(); if (!(U && U.busy)) { closeUpd(); updDo('later'); } });
+  $('#updModal').addEventListener('cancel', e => { e.preventDefault(); closeUpd(); if (!(U && U.busy)) updDo('later'); });
+  $('#updHide').addEventListener('click', closeUpd);
   $('#autoUpd').addEventListener('change', e => post('/api/ui', { autoInstall: e.target.checked }));
   $('#updPill').addEventListener('click', openUpd);
   $('#verGo').addEventListener('click', openUpd);
-  $('#updGo').addEventListener('click', () => updDo('install'));
+  $('#updGo').addEventListener('click', () => updDo('install').then(updSoon));
   $('#updLater').addEventListener('click', () => { closeUpd(); updDo('later'); });
   $('#updSkip').addEventListener('click', () => { closeUpd(); updDo('skip'); });
   $('#verCheck').addEventListener('click', () => { $('#verText').textContent = T('upd.checking'); updDo('check').then(() => { if (U && U.available) openUpd(); }); });
