@@ -1,0 +1,15 @@
+# Runtime
+pywebview==6.2.1
+pystray==0.19.5
+pillow==11.3.0
+pycaw==20260927
+comtypes==1.4.17
+psutil==7.0.0
+winrt-runtime==3.2.1
+winrt-Windows.Foundation==3.2.1
+winrt-Windows.Foundation.Collections==3.2.1
+winrt-Windows.Media.Control==3.2.1
+winrt-Windows.Storage.Streams==3.2.1
+
+# Only to build the .exe (build.bat)
+pyinstaller==6.14.2
