@@ -799,8 +799,7 @@ class Handler(BaseHTTPRequestHandler):
                     store["ui"]["skipVersion"] = updater.state["latest"] or ""
                 _write_store()
             elif action == "install" and hooks["update_install"]:
-                threading.Thread(target=hooks["update_install"], daemon=True).start()
-                updater.state.update(busy=True, phase="download", error="")
+                threading.Thread(target=hooks["update_install"], daemon=True).start()  # do_install sets "busy" itself
             return self.send_json(updater.info(store["ui"].get("skipVersion", "")))
         if path == "/api/quit":
             if hooks["quit"]:
