@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Nowbar</title>
 <link rel="icon" href="/icon">
+<script>if (location.search === '?w=1') document.documentElement.classList.add('win');</script>
 <style>
   /* Apple-like dark panel: a stage with the card on top, glass sidebar, grouped settings.
      One accent, the pink of the icon, only on what can be clicked or is on. */
@@ -11,15 +12,22 @@
     color-scheme: dark;
     --bg: #1b1a1c; --menu: #38363a; --sheet: #2b292d;
     --card: rgba(255,255,255,.055); --fill: rgba(255,255,255,.1); --fill-2: rgba(255,255,255,.16); --fill-3: rgba(255,255,255,.22); --field: rgba(0,0,0,.28);
-    --text: rgba(255,255,255,.93); --text-2: rgba(255,255,255,.62); --line: rgba(255,255,255,.085); --edge: rgba(255,255,255,.15);
+    --text: rgba(255,255,255,.93); --text-2: rgba(255,255,255,.62); --line: rgba(255,255,255,.085); --edge: rgba(255,255,255,.1); --gap: 0px; --rad: 0px;
     --acc: #d6337f; --acc-hi: #e2468f; --acc-lo: #b92568; --tint: #ff8fc0; --ring: rgba(255,143,192,.7); --red: #ff7a72;
     --spring: cubic-bezier(.2,.9,.25,1); --side: 212px;
     font: 400 13px/17px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   }
   @media (prefers-contrast: more) { :root { --card: rgba(255,255,255,.08); --text: #fff; --text-2: rgba(255,255,255,.85); --line: rgba(255,255,255,.32); --edge: rgba(255,255,255,.5); } }
   * { box-sizing: border-box; margin: 0; }
-  html, body { height: 100%; overflow: hidden; }
-  body { background: var(--bg); color: var(--text); user-select: none; position: relative; }
+  /* the page draws the window itself: big continuous corners, hairline edge and soft shadow, on a see-through window */
+  :root.win { --gap: 24px; --rad: 28px; }
+  :root.win.max { --gap: 0px; --rad: 0px; }
+  html { height: 100%; overflow: hidden; background: transparent; }
+  html:not(.win) { background: var(--bg); }
+  body { container: win / size; position: absolute; inset: var(--gap); overflow: hidden; contain: paint; background: var(--bg); color: var(--text); user-select: none; border-radius: var(--rad); corner-shape: superellipse(1.4); }
+  #edge { position: fixed; inset: 0; z-index: 99; pointer-events: none; border-radius: var(--rad); corner-shape: superellipse(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+  :root.win::before { content: ""; position: fixed; inset: var(--gap); z-index: -1; border-radius: var(--rad); corner-shape: superellipse(1.4); box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 2px 5px rgba(0,0,0,.22), 0 8px 20px rgba(0,0,0,.34); }
+  :root.max #edge, :root.max::before { display: none; }
   button, input, select { font: inherit; color: inherit; }
   button { border: 0; background: none; padding: 0; text-align: inherit; }
   svg { display: block; flex: none; }
@@ -34,7 +42,7 @@
   #amb.on { opacity: .24; }
 
   /* sidebar */
-  #side { position: absolute; z-index: 3; left: 10px; top: 10px; bottom: 10px; width: var(--side); display: flex; flex-direction: column; border-radius: 18px; corner-shape: superellipse(1.4); background: linear-gradient(rgba(255,255,255,.09), rgba(255,255,255,.045)); box-shadow: inset 0 0 0 .5px var(--edge), inset 0 1px 0 rgba(255,255,255,.12), 0 10px 30px rgba(0,0,0,.28); padding: 8px; }
+  #side { position: absolute; z-index: 3; left: 10px; top: 10px; bottom: 10px; width: var(--side); display: flex; flex-direction: column; border-radius: 18px; corner-shape: superellipse(1.4); background: linear-gradient(rgba(255,255,255,.09), rgba(255,255,255,.045)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.075), 0 6px 20px rgba(0,0,0,.2); padding: 8px; }
   #brand { display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 8px; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
   #brand img { width: 24px; height: 24px; }
   #nav { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; scrollbar-width: none; min-height: 0; flex: 1; padding: 3px; margin: -3px; }
@@ -47,9 +55,9 @@
   .tab.gap { margin-top: 10px; }
   #updPill { display: none; align-items: center; justify-content: center; height: 32px; border-radius: 16px; background: var(--acc); color: #fff; font-weight: 600; margin: 8px 2px 2px; flex: none; }
   #updPill:hover { background: var(--acc-hi); }
-  #np { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 7px; border-radius: 12px; background: rgba(0,0,0,.2); width: 100%; flex: none; }
+  #np { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 6px; border-radius: 10px; background: rgba(0,0,0,.2); width: 100%; flex: none; }
   #np:hover { background: rgba(0,0,0,.32); }
-  #npArt { width: 36px; height: 36px; border-radius: 7px; background: var(--fill) center/cover no-repeat; display: grid; place-items: center; color: var(--text-2); flex: none; }
+  #npArt { width: 36px; height: 36px; border-radius: 5px; background: var(--fill) center/cover no-repeat; display: grid; place-items: center; color: var(--text-2); flex: none; }
   #np div { min-width: 0; flex: 1; }
   #np b { display: block; font-weight: 600; font-size: 12px; line-height: 16px; }
   #np small { display: block; font-size: 11px; line-height: 15px; color: var(--text-2); }
@@ -191,17 +199,17 @@
   #about .g { flex: 1; min-width: 0; }
 
   /* sheets */
-  dialog { border: 0; padding: 0; margin: auto; color: var(--text); background: var(--sheet); border-radius: 22px; corner-shape: superellipse(1.4); box-shadow: 0 0 0 .5px var(--edge), 0 24px 60px rgba(0,0,0,.55); width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); opacity: 0; transform: scale(.96); transition: opacity .18s, transform .32s var(--spring), overlay .18s allow-discrete, display .18s allow-discrete; overflow: auto; scrollbar-width: none; }
+  dialog { border: 0; padding: 0; margin: auto; color: var(--text); background: var(--sheet); border-radius: 22px; corner-shape: superellipse(1.4); box-shadow: 0 0 0 .5px var(--edge), 0 24px 60px rgba(0,0,0,.55); width: min(440px, calc(100vw - 32px - 2 * var(--gap))); max-height: calc(100vh - 32px - 2 * var(--gap)); opacity: 0; transform: scale(.96); transition: opacity .18s, transform .32s var(--spring), overlay .18s allow-discrete, display .18s allow-discrete; overflow: auto; scrollbar-width: none; }
   dialog[open] { opacity: 1; transform: none; }
-  dialog::backdrop { background: rgba(0,0,0,.5); opacity: 0; transition: opacity .18s, overlay .18s allow-discrete, display .18s allow-discrete; }
+  dialog::backdrop { inset: var(--gap); width: auto; height: auto; border-radius: var(--rad); corner-shape: superellipse(1.4); background: rgba(0,0,0,.5); opacity: 0; transition: opacity .18s, overlay .18s allow-discrete, display .18s allow-discrete; }
   dialog[open]::backdrop { opacity: 1; }
   @starting-style { dialog[open] { opacity: 0; transform: scale(.96); } dialog[open]::backdrop { opacity: 0; } }
   dialog h3 { font-size: 17px; line-height: 22px; font-weight: 600; }
   dialog p { color: var(--text-2); margin-top: 6px; line-height: 18px; }
   .sheet { padding: 22px; }
-  #updModal { width: min(520px, calc(100vw - 32px)); }
+  #updModal { width: min(520px, calc(100vw - 32px - 2 * var(--gap))); }
   #updModal::backdrop { background: rgba(20,18,20,.42); backdrop-filter: blur(22px) saturate(130%); }
-  #updModal .sheet { padding: 28px; display: flex; flex-direction: column; max-height: calc(100vh - 32px); }
+  #updModal .sheet { padding: 28px; display: flex; flex-direction: column; max-height: calc(100vh - 32px - 2 * var(--gap)); }
   #updHead { display: flex; align-items: center; gap: 16px; }
   #updHead img { width: 64px; height: 64px; }
   #updHead h3 { font-size: 22px; line-height: 28px; }
@@ -234,18 +242,29 @@
   .rz { position: fixed; z-index: 50; }
   .rz.r { top: 60px; right: 0; width: 5px; bottom: 0; cursor: ew-resize; }
   .rz.b { left: 0; right: 0; bottom: 0; height: 5px; cursor: ns-resize; }
-  .rz.c { right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+  .rz.c { right: 0; bottom: 0; width: 20px; height: 20px; cursor: nwse-resize; }
+  :root.max .rz { display: none; }
+  #wMax .two, :root.max #wMax .one1 { display: none; } :root.max #wMax .two { display: inline; }
 
-  @media (max-width: 800px) { :root { --side: 176px; } input[type=range] { width: 130px; } .ctl input[type=text] { width: 160px; } }
-  @media (max-height: 580px) { .tab { height: 30px; } .tab.gap { margin-top: 4px; } }
+  /* narrow window: the sidebar keeps only the icons (names show as tips) */
+  @container win (width < 860px) {
+    #side, #main, #toast { --side: 52px; }
+    #brand { padding: 0 6px; } #brand span, .tab span, #np div, #updPill span { display: none; }
+    .tab { justify-content: center; padding: 0; gap: 0; }
+    #np { padding: 0; background: none; } #np:hover { background: none; }
+    #updPill { width: 32px; margin: 8px auto 2px; }
+  }
+  @container win (width >= 860px) { #updPill svg { display: none; } }
+  @container win (width < 720px) { #profLbl { display: none; } input[type=range] { width: 130px; } .ctl input[type=text] { width: 160px; } }
+  @container win (height < 580px) { .tab { height: 30px; } .tab.gap { margin-top: 4px; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01s !important; } }
 </style>
 </head>
 <body>
-<div id="amb"></div>
+<div id="amb"></div><div id="edge"></div>
 
 <aside id="side">
-  <div id="brand" class="pywebview-drag-region"><img src="/icon" alt="" draggable="false">Nowbar</div>
+  <div id="brand" class="pywebview-drag-region"><img src="/icon" alt="" draggable="false"><span>Nowbar</span></div>
   <nav id="nav">
     <button class="tab" data-pane="visual"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3.5"/><rect x="6" y="9" width="6" height="6" rx="1.5"/><path d="M15 10.5h3M15 13.5h3"/></svg><span data-t="tab.visual"></span></button>
     <button class="tab" data-pane="cores"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3.5s6 6.3 6 10.5a6 6 0 0 1-12 0c0-4.200 6-10.500 6-10.500Z"/><path d="M12 17a3 3 0 0 0 3-3"/></svg><span data-t="tab.colors"></span></button>
@@ -257,7 +276,7 @@
     <button class="tab" data-pane="perfis"><svg class="ic" viewBox="0 0 24 24"><rect x="3.500" y="8" width="13" height="12" rx="3"/><path d="M8 4.500h9.500a3 3 0 0 1 3 3V16"/></svg><span data-t="tab.profiles"></span></button>
     <button class="tab gap" data-pane="avancado"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span data-t="tab.adv"></span></button>
   </nav>
-  <button id="updPill"></button>
+  <button id="updPill"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4.500v11M7.500 11.500 12 16l4.500-4.500M5.500 19.500h13"/></svg><span></span></button>
   <button id="np"><span id="npArt"></span><div><b class="one" id="npT"></b><small class="one" id="npA"></small></div></button>
 </aside>
 
@@ -268,7 +287,7 @@
     <button class="btn main" id="copy" data-t="hdr.copy"></button>
     <div class="sp"></div>
     <button class="wb" id="wMin" data-tt="win.min"><svg viewBox="0 0 12 12"><path d="M1.500 6h9"/></svg></button>
-    <button class="wb" id="wTray" data-tt="win.tray"><svg viewBox="0 0 12 12"><path d="M2.500 4.500L6 8l3.500-3.500"/></svg></button>
+    <button class="wb" id="wMax" data-tt="win.max"><svg viewBox="0 0 12 12"><rect class="one1" x="2" y="2" width="8" height="8" rx="1.8"/><g class="two"><rect x="1.5" y="3.5" width="7" height="7" rx="1.6"/><path d="M4 1.500h5a1.500 1.500 0 0 1 1.500 1.500v5"/></g></svg></button>
     <button class="wb x" id="wClose" data-tt="win.close"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
   </div>
   <div id="stage">
@@ -436,7 +455,7 @@
   // ------------------------------------------------------------------ texts (interface language)
   const I18N = {
     pt: {
-      'win.min': 'Minimizar', 'win.tray': 'Fechar só a janela. A música continua no OBS.', 'win.close': 'Encerrar',
+      'win.min': 'Minimizar', 'win.close': 'Encerrar',
       'hdr.profile': 'Perfil (cada um tem o próprio link)', 'hdr.copy': 'Copiar link para o OBS', 
       'chip.replay': 'Testar animação', 'chip.replayTip': 'Toca a animação de saída e de entrada', 'divider': 'Arraste para mudar o tamanho da prévia',
       'tab.visual': 'Modelo', 'tab.colors': 'Cores', 'tab.text': 'Texto', 'tab.progress': 'Barra e tempo', 'tab.anim': 'Animação', 'tab.vis': 'No OBS', 'tab.adv': 'Ajustes',
@@ -485,6 +504,8 @@
       'an.tilt-right': 'Gira à direita', 'an.blur': 'Desfoque', 'an.flip': 'Vira', 'an.pop': 'Salta',
       'tab.source': 'Música',
       'tab.profiles': 'Perfis',
+      'win.max': 'Maximizar',
+      'win.restore': 'Restaurar',
       'skin.compact': 'Compacto',
       'skin.boxy': 'Largo',
       'skin.gallery': 'Galeria',
@@ -527,6 +548,9 @@
       'ask.name': 'Nome',
       'ask.deleteD': 'O link dele para de funcionar no OBS.',
       'ask.resetD': 'As mudanças deste perfil se perdem.',
+      'ask.tray': 'O Nowbar continua ligado',
+      'ask.trayD': 'Ele fica perto do relógio e a música continua no OBS. Para sair de vez, use o ícone da bandeja ou Ajustes.',
+      'btn.gotIt': 'Entendi',
       'ask.quit1D': 'O OBS para de mostrar a música. Para ela continuar no OBS, feche só a janela.',
       'ask.quit2D': 'A música some do OBS agora.',
       'btn.quitNow': 'Encerrar',
@@ -546,7 +570,7 @@
       'ask.ph': 'Ex.: Jogos',
     },
     en: {
-      'win.min': 'Minimize', 'win.tray': 'Close just the window. The music stays in OBS.', 'win.close': 'Quit',
+      'win.min': 'Minimize', 'win.close': 'Quit',
       'hdr.profile': 'Profile (each one has its own link)', 'hdr.copy': 'Copy link for OBS', 
       'chip.replay': 'Test animation', 'chip.replayTip': 'Plays the exit and entry animations', 'divider': 'Drag to resize the preview',
       'tab.visual': 'Layout', 'tab.colors': 'Colors', 'tab.text': 'Text', 'tab.progress': 'Bar and time', 'tab.anim': 'Animation', 'tab.vis': 'In OBS', 'tab.adv': 'Settings',
@@ -594,6 +618,8 @@
       'an.tilt-right': 'Tilt right', 'an.blur': 'Blur', 'an.flip': 'Flip', 'an.pop': 'Pop',
       'tab.source': 'Music',
       'tab.profiles': 'Profiles',
+      'win.max': 'Maximize',
+      'win.restore': 'Restore',
       'skin.compact': 'Compact',
       'skin.boxy': 'Wide',
       'skin.gallery': 'Gallery',
@@ -636,6 +662,9 @@
       'ask.name': 'Name',
       'ask.deleteD': 'Its link will stop working in OBS.',
       'ask.resetD': 'This profile\'s changes will be lost.',
+      'ask.tray': 'Nowbar keeps running',
+      'ask.trayD': 'It stays near the clock and the music keeps showing in OBS. To quit for good, use the tray icon or Settings.',
+      'btn.gotIt': 'Got it',
       'ask.quit1D': 'OBS stops showing the music. To keep it in OBS, close just the window.',
       'ask.quit2D': 'The music leaves OBS now.',
       'btn.quitNow': 'Quit',
@@ -723,6 +752,8 @@
     $('#uiLang').value = LANG;
     if (U) renderUpd(U);
     if (J) fillDynamic();
+    $$('.tab').forEach(b => { b.title = b.textContent.trim(); b.setAttribute('aria-label', b.title); });
+    applyTips();
     if (lastVis) showVis(lastVis);
     showNow();
     paint();
@@ -888,6 +919,7 @@
 
   // system
   $('#startup').addEventListener('change', async e => { await post('/api/startup', { enabled: e.target.checked }); toast(T(e.target.checked ? 'toast.startOn' : 'toast.startOff')); });
+  const root = document.documentElement;
   async function quit() {
     const a = await ask({ title: T('ask.quit1'), text: T('ask.quit1D'), ok: T('btn.quitNow'), danger: true, alt: T('btn.hide') });
     if (a === 'alt') return post('/api/tray');
@@ -896,9 +928,27 @@
     post('/api/quit');
   }
   $('#quit').addEventListener('click', quit);
-  $('#wClose').addEventListener('click', quit);
+  // closing keeps Nowbar in the tray (OBS still needs it); explained once
+  $('#wClose').addEventListener('click', async () => {
+    if (!J.ui.trayTold) {
+      if (!await ask({ title: T('ask.tray'), text: T('ask.trayD'), ok: T('btn.gotIt') })) return;
+      J.ui.trayTold = true;
+      await post('/api/ui', { trayTold: true });
+    }
+    post('/api/tray');
+  });
   $('#wMin').addEventListener('click', () => post('/api/minimize'));
-  $('#wTray').addEventListener('click', () => post('/api/tray'));
+  // maximize: the button, or a double click on the free part of the top
+  if (!root.classList.contains('win')) $('#wMax').style.display = 'none';
+  async function toggleMax() {
+    if (!window.pywebview || !root.classList.contains('win')) return;
+    const max = root.classList.toggle('max', await pywebview.api.toggle_max());
+    for (const el of [$('#bar'), $('#brand')]) el.classList.toggle('pywebview-drag-region', !max);
+    applyTips();
+  }
+  const applyTips = () => { const t = T(root.classList.contains('max') ? 'win.restore' : 'win.max'); $('#wMax').title = t; $('#wMax').setAttribute('aria-label', t); };
+  $('#wMax').addEventListener('click', toggleMax);
+  for (const el of [$('#bar'), $('#brand')]) el.addEventListener('dblclick', e => { if (!e.target.closest('button, select')) toggleMax(); });
 
   // preview: what OBS shows right now, and why
   function showVis(v) { lastVis = v; $('#chipText').textContent = T('vis.' + v.reason, { n: v.extra }); }
@@ -906,10 +956,10 @@
   $('#replay').addEventListener('click', replay);
 
   // preview / settings divider
-  const root = document.documentElement, divider = $('#divider');
-  const clampH = h => Math.max(120, Math.min(window.innerHeight - 300, h));
+  const divider = $('#divider');
+  const clampH = h => Math.max(120, Math.min(document.body.clientHeight - 300, h));
   let previewH = 220;
-  const setH = h => { previewH = h; root.style.setProperty('--ph', clampH(['gallery', 'spotlight'].includes(S && S.skin) ? Math.max(h, 340) : h) + 'px'); };
+  const setH = h => { previewH = h; root.style.setProperty('--ph', clampH(h) + 'px'); };
   window.addEventListener('resize', () => setH(previewH));
   divider.addEventListener('mousedown', e => {
     const startY = e.clientY, startH = $('#stage').getBoundingClientRect().height;
@@ -944,7 +994,7 @@
     if (j.startup !== null) $('#startup').checked = !!j.startup; else $('#startupRow').style.display = 'none';
     $('#pathTxt').textContent = j.files.txt; $('#pathCover').textContent = j.files.cover;
     if (first) {
-      LANG = (j.ui && j.ui.lang) || 'pt';
+      LANG = (j.ui && j.ui.lang) || 'pt'; if (LANG !== 'pt') LANG = 'en';
       setH(j.ui.previewH || 220);
       showTab(j.ui.tab || 'visual');
       applyLang();
@@ -988,7 +1038,7 @@
       : u.available ? T(u.skipped === v ? 'upd.skipped' : 'upd.avail', { cur: esc(cur), v: esc(v) })
       : (u.error && u.error !== 'install') ? T('upd.offline', { cur: esc(cur) }) : T('upd.uptodate', { cur: esc(cur) });
     $('#verGo').style.display = u.available && !u.busy ? '' : 'none';
-    $('#updPill').style.display = u.available && !u.busy && u.skipped !== v ? 'flex' : 'none'; $('#updPill').textContent = T('upd.pillV', { v });
+    $('#updPill').style.display = u.available && !u.busy && u.skipped !== v ? 'flex' : 'none'; $('#updPill span').textContent = $('#updPill').title = T('upd.pillV', { v });
     $('#updTitle').textContent = T('upd.title', { v });
     $('#updCur').textContent = T('upd.cur', { cur });
     $('#updText').textContent = u.busy ? T('upd.busy', { v }) : u.live ? T('upd.live') : T('upd.text');

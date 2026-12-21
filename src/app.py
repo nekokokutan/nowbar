@@ -29,6 +29,7 @@ APPROVED_KEY = TEST_KEY + r"\Approved" if TEST_KEY else \
 
 window = None
 tray = None
+MARGIN = 24  # room for the shadow around the panel, same as --gap in settings.html
 window_visible = True
 _instance = {"mutex": None}
 
@@ -218,7 +219,10 @@ def hide_window():
     if window:
         window.hide()
         window_visible = False
-        notify(tr("tray"))
+        if not server.store["ui"]["trayTold"]:  # explained once; the panel's X explains it by itself
+            server.store["ui"]["trayTold"] = True
+            server._write_store()
+            notify(tr("tray"))
 
 
 def minimize_window():
@@ -283,31 +287,64 @@ def check_updates_now():
         notify(tr("upd_none").format(v=updater.VERSION) if not updater.state["error"] else tr("upd_fail"))
 
 
-def round_corners():
-    """Windows 11 rounds the corners of a window without borders only when asked to."""
-    u32, dwm = ctypes.windll.user32, ctypes.windll.dwmapi
-    u32.FindWindowW.restype = wintypes.HWND
-    u32.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
-    hwnd = u32.FindWindowW(None, WINDOW_TITLE)
-    if hwnd:
-        dwm.DwmSetWindowAttribute(wintypes.HWND(hwnd), 33, ctypes.byref(ctypes.c_int(2)), 4)
+class BlurBehind(ctypes.Structure):
+    _fields_ = [("flags", wintypes.DWORD), ("enable", wintypes.BOOL), ("region", wintypes.HANDLE), ("onmax", wintypes.BOOL)]
+
+
+def see_through():
+    """Per-pixel transparency for the window, so the page can draw smooth corners and a soft shadow."""
+    from System.Drawing import Color
+    form = window.native
+    form.BackColor = Color.Black  # black painted by GDI has alpha 0: nothing shows behind the page
+    hwnd = wintypes.HWND(form.Handle.ToInt64())
+    dwm, gdi = ctypes.windll.dwmapi, ctypes.windll.gdi32
+    gdi.CreateRectRgn.restype = wintypes.HANDLE
+    region = gdi.CreateRectRgn(0, 0, -1, -1)
+    dwm.DwmEnableBlurBehindWindow(hwnd, ctypes.byref(BlurBehind(3, True, region, False)))
+    gdi.DeleteObject(wintypes.HANDLE(region))
+    dwm.DwmSetWindowAttribute(hwnd, 33, ctypes.byref(ctypes.c_int(1)), 4)  # no rounding by Windows
+    dwm.DwmSetWindowAttribute(hwnd, 38, ctypes.byref(ctypes.c_int(1)), 4)  # no Mica behind
+
 
 
 def on_closing():
-    # X button: only closes after the double confirmation; otherwise keeps running.
-    if confirm_quit():
-        quit_app(confirm=False)
+    # Alt+F4 or the taskbar: same as the X, Nowbar stays in the tray.
+    threading.Thread(target=hide_window, daemon=True).start()
     return False
+
+
+class MonitorInfo(ctypes.Structure):
+    _fields_ = [("size", wintypes.DWORD), ("monitor", wintypes.RECT), ("work", wintypes.RECT), ("flags", wintypes.DWORD)]
 
 
 class Api:
     """Called from settings.html (frameless window has no native resize borders)."""
+    _before = None  # place and size before filling the screen
 
     def get_size(self):
         return [window.width, window.height]
 
     def resize(self, w, h):
-        window.resize(max(720, int(w)), max(520, int(h)))
+        window.resize(max(640 + 2 * MARGIN, int(w)), max(520 + 2 * MARGIN, int(h)))
+
+    def toggle_max(self):
+        """Fill the screen (without covering the taskbar) or go back. Returns True when filled."""
+        u32 = ctypes.windll.user32
+        hwnd = wintypes.HWND(window.native.Handle.ToInt64())
+        if self._before:
+            x, y, w, h = self._before
+            self._before = None
+        else:
+            r, info = wintypes.RECT(), MonitorInfo()
+            info.size = ctypes.sizeof(info)
+            u32.GetWindowRect(hwnd, ctypes.byref(r))
+            u32.MonitorFromWindow.restype = wintypes.HANDLE
+            u32.GetMonitorInfoW(wintypes.HANDLE(u32.MonitorFromWindow(hwnd, 2)), ctypes.byref(info))
+            self._before = (r.left, r.top, r.right - r.left, r.bottom - r.top)
+            x, y = info.work.left, info.work.top
+            w, h = info.work.right - x, info.work.bottom - y
+        u32.SetWindowPos(hwnd, None, x, y, w, h, 0x14)  # NOZORDER | NOACTIVATE
+        return self._before is not None
 
     def move_by(self, dx, dy):
         window.move(window.x + int(dx), window.y + int(dy))
@@ -344,10 +381,13 @@ def main():
     threading.Thread(target=run_tray, daemon=True).start()
     updater.start(update_found)
     window_visible = "--hidden" not in sys.argv  # after an automatic update of a panel in the tray
-    window = webview.create_window(WINDOW_TITLE, server.URL + "/", width=960, height=760, min_size=(720, 520),
-                                   frameless=True, easy_drag=False, hidden=not window_visible, background_color="#1b1a1c", js_api=Api())
+    window = webview.create_window(WINDOW_TITLE, server.URL + "/?w=1", width=960 + 2 * MARGIN, height=760 + 2 * MARGIN,
+                                   min_size=(640 + 2 * MARGIN, 520 + 2 * MARGIN), transparent=True,
+                                   frameless=True, easy_drag=False, hidden=not window_visible, js_api=Api())
     window.events.closing += on_closing
-    window.events.shown += round_corners
+    window.events.before_show += see_through
+    from webview.platforms import winforms
+    winforms.BrowserView.BrowserForm.update_title_bar_theme = lambda self: None  # it would bring Mica back
     webview.start()
     # all windows gone (should not happen: closing returns False), keep tray alive
     threading.Event().wait()

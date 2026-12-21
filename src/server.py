@@ -16,6 +16,7 @@ YouTube in a browser, etc.) and serves:
 import asyncio
 import base64
 import colorsys
+import ctypes
 import io
 import json
 import os
@@ -133,6 +134,16 @@ PROFILE_DEFAULTS = {
     "songChangeOnly": False,
     "visibleDuration": 8,
 }
+
+
+def windows_language():
+    """Language of Windows: pt, es or en."""
+    try:
+        return {0x16: "pt", 0x0A: "es"}.get(ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF, "en")
+    except Exception:
+        return "en"
+
+
 # Shared by all profiles.
 GLOBAL_DEFAULTS = {
     "source": "any",        # any | <app id>
@@ -141,6 +152,7 @@ GLOBAL_DEFAULTS = {
 }
 UI_DEFAULTS = {"active": MAIN_PROFILE, "previewH": 220, "tab": "visual", "lang": "pt",  # lang = interface
                "port": DEFAULT_PORT, "skipVersion": "",
+               "trayTold": False,  # "keeps running in the tray" was explained
                "guide": True,  # show the OBS steps after copying the link
                "autoInstall": False, "autoTried": ""}  # autoTried: version already installed by itself (never loops)
 
@@ -190,6 +202,10 @@ def load_settings():
     try:
         with open(SETTINGS_FILE, encoding="utf-8") as f:
             saved = json.load(f)
+    except FileNotFoundError:  # first run: follow the language of Windows
+        store["ui"]["lang"] = "pt" if windows_language() == "pt" else "en"
+        store["profiles"][MAIN_PROFILE]["lang"] = windows_language()
+        return
     except Exception:
         return
     if "profiles" not in saved:  # v1: one flat dict -> profile "Principal"

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 (2026-12-21)
+
+- New window edges: bigger, smoother corners, a finer border and a soft shadow.
+- The window buttons are now minimize, maximize and close. Double-click the top to maximize too.
+- Close keeps Nowbar in the tray, so the music stays in OBS. To quit for good, use the tray icon or Settings.
+- In a narrow window, the sidebar turns into icons, and the window can get smaller than before.
+- On first run, Nowbar opens in Portuguese or English, following Windows. You can change it in Settings.
+- The preview keeps the same height on every look, so the list no longer jumps when you pick one.
+
 ## 1.3.0 (2026-12-21)
 
 - New panel: sidebar, the preview always in sight, and a short explanation next to the options that need one.

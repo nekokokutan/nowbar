@@ -23,7 +23,7 @@ import time
 import urllib.request
 import webbrowser
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 MANIFEST = os.environ.get("NPW_UPDATE_MANIFEST") or "https://raw.githubusercontent.com/nekokokutan/ae-plugins/main/version.json"
 REPO = "https://github.com/nekokokutan/nowbar"
 RELEASES = REPO + "/releases/latest"
