@@ -56,6 +56,19 @@ That's it. Keep Nowbar open while you stream, it can sit in the tray. Play a son
 
 </details>
 
+## ✦ Is it safe?
+
+- **Who makes it:** [Neko_Kokutan](https://github.com/nekokokutan), part of [7ZONE](https://7zone.com.br). It's open source, so anyone can read [the code](src).
+- **What it reads:** the song Windows says is playing, and how loud the sound is, to move the bars. It doesn't record sound. With Liner open, it also reads Liner's own files and never changes them.
+- **What it connects to:** GitHub for updates, Google Fonts for the letters, and, for some Liner songs, the site that hosts the cover picture.
+- **What stays on your PC:** your profiles and settings, in `%APPDATA%\NowPlayingWidget` (the folder kept an old name). No account, no sign-in. The card's link is on `127.0.0.1`, which only your own PC can open.
+- **Updates:** the version list sits in our [ae-plugins](https://github.com/nekokokutan/ae-plugins) repo, shared by our apps. A new .exe only gets installed if its SHA-256 matches that list.
+
+> [!CAUTION]
+> **Windows may say this app could be a virus. It isn't.** The .exe just doesn't have a paid Windows signature yet, so SmartScreen shows a blue "Windows protected your PC" screen.
+>
+> To open it, click **More info → Run anyway**. Want to check your file first? Its SHA-256 is next to the download on the [release page](../../releases/latest). In PowerShell, run `Get-FileHash` on the file and compare. And all the code is right here.
+
 ## ✦ For developers
 
 Python 3.11+ on Windows.
@@ -73,19 +86,6 @@ python app.py
 - `build.bat` builds the .exe with PyInstaller (one file, windowed) into `dist\`.
 
 Issues and pull requests are welcome.
-
-## ✦ Is it safe?
-
-- **Who makes it:** [Neko_Kokutan](https://github.com/nekokokutan), part of [7ZONE](https://7zone.com.br). It's open source, so anyone can read [the code](src).
-- **What it reads:** the song Windows says is playing, and how loud the sound is, to move the bars. It doesn't record sound. With Liner open, it also reads Liner's own files and never changes them.
-- **What it connects to:** GitHub for updates, Google Fonts for the letters, and, for some Liner songs, the site that hosts the cover picture.
-- **What stays on your PC:** your profiles and settings, in `%APPDATA%\NowPlayingWidget` (the folder kept an old name). No account, no sign-in. The card's link is on `127.0.0.1`, which only your own PC can open.
-- **Updates:** the version list sits in our [ae-plugins](https://github.com/nekokokutan/ae-plugins) repo, shared by our apps. A new .exe only gets installed if its SHA-256 matches that list.
-
-> [!CAUTION]
-> **Windows may say this app could be a virus. It isn't.** The .exe just doesn't have a paid Windows signature yet, so SmartScreen shows a blue "Windows protected your PC" screen.
->
-> To open it, click **More info → Run anyway**. Want to check your file first? Its SHA-256 is next to the download on the [release page](../../releases/latest). In PowerShell, run `Get-FileHash` on the file and compare. And all the code is right here.
 
 ## ✦ Our other apps
 
