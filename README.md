@@ -5,22 +5,25 @@
 <h3 align="center">A now-playing card for OBS that looks like you made it.</h3>
 
 <p align="center">
-  Play music in Spotify, YouTube, Liner or any player. Nowbar shows the song, the cover and the time<br>
-  on your stream, with the look you pick. One small .exe, no account, free and open source.
+  Play music in Spotify, YouTube or any player Windows can see. Nowbar shows the song, the cover and the time<br>
+  on your stream, with the look you pick. One Windows .exe, no account, free and open source.
 </p>
 
 <p align="center">
   <a href="../../releases/latest"><img src="media/download.png" alt="Download Nowbar" width="320"></a>
 </p>
 
-<p align="center"><a href="../../releases/latest">All downloads</a> · <a href="#-get-it-into-obs">Get it into OBS</a> · <a href="#-for-developers">For developers</a> · <a href="LICENSE">MIT license</a></p>
+<p align="center"><sub>Windows showed a warning? <a href="#-is-it-safe">It's not a virus, here's why</a>.</sub></p>
+
+<p align="center"><a href="../../releases/latest">All downloads</a> · <a href="#-get-it-into-obs">Get it into OBS</a> · <a href="#-is-it-safe">Is it safe?</a> · <a href="#-for-developers">For developers</a> · <a href="LICENSE">MIT license</a></p>
 
 <br>
 
-<p align="center"><img src="media/highlights.png" alt="Works with any player, 11 layouts and 21 fonts, magic colors from the cover, bars that move with the song, smooth in and out, one link per OBS scene, three languages, portable, free and open source." width="100%"></p>
-
 <p align="center"><img src="media/skins.gif" alt="11 looks, one click" width="100%"></p>
 <p align="center"><img src="media/colors.gif" alt="Colors from the cover" width="100%"></p>
+
+<p align="center"><img src="media/highlights.png" alt="Works with any player, 11 layouts and 21 fonts, magic colors from the cover, bars that move with the song, smooth in and out, one link per OBS scene, three languages, portable, free and open source." width="100%"></p>
+
 <p align="center"><img src="media/anim.gif" alt="Slides in, slides out" width="100%"></p>
 <p align="center"><img src="media/panel.gif" alt="Set up in seconds" width="100%"></p>
 
@@ -28,25 +31,30 @@
 
 ## ✦ Get it into OBS
 
-1. Download `Nowbar-1.2.0.exe` from [Releases](../../releases/latest) and open it. No install, it just runs.
+1. Download the `Nowbar-….exe` file from [Releases](../../releases/latest) and open it. No install, it just runs. (The "Source code" files there are for developers, skip them.)
 2. Pick a layout and a cover style in the panel. The preview updates as you click.
 3. Click **Copy link**.
 4. In OBS: **Sources → + → Browser**, paste the link in **URL** and set it to **800 × 600**. If you raise **Size** in the panel, make the source bigger too.
 
-Play a song and it shows up. Pause it and it hides, if you want it to (the **Visibility** tab).
+That's it. Keep Nowbar open while you stream, it can sit in the tray. Play a song and the card shows up. Pause it and it hides, if you want it to (the **Visibility** tab).
 
 **Need:** Windows 10 or 11 (64-bit) and OBS. The fonts load from Google Fonts, so the PC needs internet for those.
-
-**Windows warning?** The .exe isn't signed yet, so SmartScreen may say "Windows protected your PC". Click **More info → Run anyway**.
 
 ## ✦ Good to know
 
 - **Where the music comes from:** whatever Windows lists as "now playing", the same thing you see on the volume popup. Pick one app or let it follow any of them.
-- **Liner:** if Liner doesn't show up in Windows' list, Nowbar reads Liner's own files to keep up. It only reads them, it never changes them.
+
+<details>
+<summary><b>More: Liner, profiles, tray and updates</b></summary>
+<br>
+
+- **Liner** (a music app): if it doesn't show up in Windows' list, Nowbar reads Liner's own files to keep up. It only reads them, it never changes them.
 - **Profiles:** each profile has its own look and its own link, so a "Just chatting" scene and a "Gaming" scene can have different cards.
 - **Tray:** the ↓ button sends it to the tray, where it keeps OBS showing the music. The X asks before quitting. It can also start with Windows.
-- **Updates:** it checks GitHub every few hours, installs the new version by itself and comes back in a few seconds. Prefer to be asked first? Turn off **Update by itself** in the **Advanced** tab. You can also check from the tray icon. (It was called 7-Widget up to 1.1.0. 1.0.0 doesn't update itself, so grab this one once.)
-- **Stays on your PC:** the widget is served from `127.0.0.1`, which only your own PC can open. No account, no sign-in.
+- **Updates:** it checks GitHub every few hours, installs the new version by itself and comes back in a few seconds. Prefer to be asked first? Turn off **Update by itself** in the **Advanced** tab. You can also check from the tray icon.
+- **Coming from 7-Widget?** That was the old name. Version 1.0.0 doesn't update itself, so download Nowbar once by hand.
+
+</details>
 
 ## ✦ For developers
 
@@ -65,6 +73,19 @@ python app.py
 - `build.bat` builds the .exe with PyInstaller (one file, windowed) into `dist\`.
 
 Issues and pull requests are welcome.
+
+## ✦ Is it safe?
+
+- **Who makes it:** [Neko_Kokutan](https://github.com/nekokokutan), part of [7ZONE](https://7zone.com.br). It's open source, so anyone can read [the code](src).
+- **What it reads:** the song Windows says is playing, and how loud the sound is, to move the bars. It doesn't record sound. With Liner open, it also reads Liner's own files and never changes them.
+- **What it connects to:** GitHub for updates, Google Fonts for the letters, and, for some Liner songs, the site that hosts the cover picture.
+- **What stays on your PC:** your profiles and settings, in `%APPDATA%\NowPlayingWidget` (the folder kept an old name). No account, no sign-in. The card's link is on `127.0.0.1`, which only your own PC can open.
+- **Updates:** the version list sits in our [ae-plugins](https://github.com/nekokokutan/ae-plugins) repo, shared by our apps. A new .exe only gets installed if its SHA-256 matches that list.
+
+> [!CAUTION]
+> **Windows may say this app could be a virus. It isn't.** The .exe just doesn't have a paid Windows signature yet, so SmartScreen shows a blue "Windows protected your PC" screen.
+>
+> To open it, click **More info → Run anyway**. Want to check your file first? Its SHA-256 is next to the download on the [release page](../../releases/latest). In PowerShell, run `Get-FileHash` on the file and compare. And all the code is right here.
 
 ## ✦ Our other apps
 
