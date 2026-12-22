@@ -13,7 +13,7 @@
   <a href="../../releases/latest"><img src="media/download.png" alt="Download Nowbar" width="320"></a>
 </p>
 
-<p align="center"><b>✦ New in 1.8:</b> 8 new looks, and lyrics that light up word by word (with Liner).</p>
+<p align="center"><b>✦ New in 1.8:</b> 8 new looks, and lyrics that light up word by word (with Liner). 1.9.2 is a security update, so <b>use the latest version</b>.</p>
 
 <p align="center"><sub>Windows showed a warning? <a href="#-is-it-safe">It's not a virus, here's why</a>.</sub></p>
 
