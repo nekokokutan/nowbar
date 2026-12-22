@@ -16,7 +16,7 @@
 
 ### 7ZONE account (optional)
 
-Every app here works without it. If you never sign in, nothing in this part is sent. It's in Flare since version 2.17, in Nowbar since version 1.7 and in Whisk and Tikko since version 1.1. It is separate from Flow, Nexus and your plug-in license.
+Every app here works without it. If you never sign in, nothing in this part is sent. It's in Flare since version 2.17, in Nowbar since version 1.7, in Whisk and Tikko since version 1.1 and in Nexus since version 2.7. It is separate from Flow, from the Discord sign-in inside Nexus and from your plug-in license.
 
 - **What it's for:** a copy of your settings, so they come back on a new PC. You sign in with a code sent to your email, with no password. One sign-in works for every app on that PC.
 - **What we can't read:** your settings, your times from Tikko, your name and the picture you picked. They're encrypted on your PC before they're sent, and the key never reaches us.
@@ -26,11 +26,12 @@ Every app here works without it. If you never sign in, nothing in this part is s
   - **Nowbar:** your profiles and options, and your own cover image if it's up to 120 KB.
   - **Whisk:** the language, automatic cleaning and its limit, closing programs together and that list (name and folder of each program), and automatic updates.
   - **Tikko:** your options, your list of programs (name, folder and color) and the time in each program per day, active and idle. The times of all your PCs are added up. Times from before you signed in go too.
+  - **Nexus:** the panel's layout, your favorites, presets, palettes and options. Never logins, webhooks, notes, game saves or the browser history.
 - **Recovery code:** it opens your copy on a new PC. We show it once and never have it. If you lose it, a PC that is still signed in can make a new one. With no code and no signed-in PC, nobody can open the copy, not even us, and you start over. What's on your PC stays there.
 - **Emails we send:** the sign-in code, a warning about each new sign-in (with the PC, the IP address and the approximate place) and two warnings before an unused account is deleted. They go out through Zoho Mail. The place comes from Cloudflare, which sits in front of our server.
 - **How long:** each PC asks for a new code every 90 days. An account with no use for 90 days is deleted. If it has times from Tikko, it's deleted after 12 months with no use. The IP address of each sign-in stays for 180 days, even if you delete the account. A scrambled mark of each ended sign-in, with no email or name, stays for 1 year.
 - **Where:** our server is in Brazil, at Oracle Cloud. Once a day, an encrypted safety copy also goes to Backblaze, a storage service that can't open it. On your PC, the sign-in is in `%LOCALAPPDATA%\7ZONE\conta`, encrypted by Windows for your user. It stays when you uninstall an app, because the others use it. Sign out to remove it.
-- **Delete it:** click your email at the bottom left of the app, then **Delete account**. Your email, PCs, name and all copies go away from the server right then. Our safety copies keep them for up to 14 more days.
+- **Delete it:** click your email at the bottom left of the app (in Nexus, **Settings › Account › My account**), then **Delete account**. Your email, PCs, name and all copies go away from the server right then. Our safety copies keep them for up to 14 more days.
 
 ### Rittomi and Rittomi Studio
 
@@ -74,7 +75,7 @@ Every app here works without it. If you never sign in, nothing in this part is s
 
 - **On your PC:** settings, notes, browser history, time per project (with the project's folder) and your logins. Folder: `%APPDATA%\7ZONE\toolkit`. The browser's cookies are encrypted.
 - **Error reports:** when something breaks, Nexus sends us the error, the last buttons and plug-in actions, app and After Effects versions, language, whether a license is active, your PC's specs and a random code. It removes file paths and emails first. Since version 2.6.1 it also filters out the names of comps, layers and projects, though one may still slip through. Our server adds the country and a scrambled version of your IP address. A report is deleted 180 days after that error last happened. In **Settings › Bugs and crashes** you can see exactly what is sent and, since version 2.6.1, turn it off.
-- **Discord account (optional):** if you log in, we save your Discord ID, name and avatar, and a copy of your Nexus settings with your PC's name. We don't ask for your email. Passwords, cookies, webhooks, notes and history are left out. Game scores and saves also need this login. All of this has no automatic end date, and logging out doesn't delete it: ask us.
+- **Discord account (optional):** if you log in, we save your Discord ID, name and avatar. We don't ask for your email. It's used by Games, alerts and the phone panel. Up to version 2.6 it also kept a copy of your Nexus settings with your PC's name. Since version 2.7 only people who already had that copy keep it up to date, and it stops when they sign in to the 7ZONE account. Passwords, cookies, webhooks, notes and history are left out. Game scores and saves also need this login. All of this has no automatic end date, and logging out doesn't delete it: ask us.
 - **Discord status:** if Discord is open, your profile shows your project and comp. It starts on, and you can hide the names or turn it off in the Discord tab.
 - **Only if you use them:** the browser, downloads, render alerts to your own webhook, and these two:
   - **Phone panel (starts off):** with it on and your account connected, our server gets your PC's address on your home network and a random code for that PC. It creates a random web name ending in `n.7zone.com.br` that points there. That name is public but doesn't show who you are. Turning the panel off doesn't delete it: ask us. Phone notifications go straight from your PC to your browser's service (Google, Apple, Mozilla or Microsoft), with the text encrypted.
@@ -107,7 +108,7 @@ The [7ZONE policy](https://7zone.com.br/privacidade) also covers our sites. If t
 
 ### Conta 7ZONE (opcional)
 
-Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte é enviado. Ela está no Flare desde a versão 2.17, na Nowbar desde a versão 1.7 e no Whisk e no Tikko desde a versão 1.1. É separada do Flow, do Nexus e da licença dos plug-ins.
+Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte é enviado. Ela está no Flare desde a versão 2.17, na Nowbar desde a versão 1.7, no Whisk e no Tikko desde a versão 1.1 e no Nexus desde a versão 2.7. É separada do Flow, do login do Discord que existe dentro do Nexus e da licença dos plug-ins.
 
 - **Para que serve:** guardar uma cópia dos seus ajustes, para eles voltarem num PC novo. Você entra com um código enviado ao seu e-mail, sem senha. Entrou uma vez, vale para todos os apps daquele PC.
 - **O que não conseguimos ler:** seus ajustes, seus tempos do Tikko, seu nome e a figura que você escolheu. Eles são criptografados no seu PC antes de sair, e a chave nunca chega até nós.
@@ -117,11 +118,12 @@ Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte �
   - **Nowbar:** seus perfis e opções, e a sua própria imagem de capa, se tiver até 120 KB.
   - **Whisk:** o idioma, a limpeza automática e o limite dela, fechar programas junto e essa lista (nome e pasta de cada programa), e a atualização automática.
   - **Tikko:** suas opções, sua lista de programas (nome, pasta e cor) e o tempo em cada programa por dia, ativo e parado. Os tempos de todos os seus PCs são somados. Os tempos de antes de você entrar também vão.
+  - **Nexus:** o layout do painel, seus favoritos, presets, paletas e opções. Nunca os logins, os webhooks, as notas, o progresso dos jogos nem o histórico do navegador.
 - **Código de recuperação:** ele abre a sua cópia num PC novo. Mostramos uma vez só e nunca ficamos com ele. Se perder, um PC que ainda esteja conectado cria outro. Sem o código e sem nenhum PC conectado, ninguém consegue abrir a cópia, nem nós, e você começa do zero. O que está no seu PC continua lá.
 - **E-mails que enviamos:** o código de entrada, um aviso de cada acesso novo (com o PC, o endereço IP e o local aproximado) e dois avisos antes de apagar uma conta parada. Eles saem pelo Zoho Mail. O local vem da Cloudflare, que fica na frente do nosso servidor.
 - **Por quanto tempo:** cada PC pede um código novo a cada 90 dias. Conta sem uso por 90 dias é apagada. Se ela tiver tempos do Tikko, é apagada depois de 12 meses sem uso. O endereço IP de cada entrada fica por 180 dias, mesmo se você apagar a conta. Uma marca embaralhada de cada acesso encerrado, sem e-mail nem nome, fica por 1 ano.
 - **Onde fica:** nosso servidor está no Brasil, na Oracle Cloud. Uma vez por dia, uma cópia de segurança criptografada também vai para o Backblaze, um serviço de armazenamento que não consegue abri-la. No seu PC, o login fica em `%LOCALAPPDATA%\7ZONE\conta`, criptografado pelo Windows para o seu usuário. Ele continua lá quando você desinstala um app, porque os outros usam. Para tirar, saia da conta.
-- **Apagar:** clique no seu e-mail, embaixo à esquerda no app, e depois em **Apagar conta**. Seu e-mail, PCs, nome e todas as cópias saem do servidor na hora. Nossas cópias de segurança guardam por até mais 14 dias.
+- **Apagar:** clique no seu e-mail, embaixo à esquerda no app (no Nexus, **Configurações › Conta › Minha conta**), e depois em **Apagar conta**. Seu e-mail, PCs, nome e todas as cópias saem do servidor na hora. Nossas cópias de segurança guardam por até mais 14 dias.
 
 ### Rittomi e Rittomi Studio
 
@@ -165,7 +167,7 @@ Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte �
 
 - **No seu PC:** ajustes, notas, histórico do navegador, tempo por projeto (com a pasta do projeto) e seus logins. Pasta: `%APPDATA%\7ZONE\toolkit`. Os cookies do navegador são criptografados.
 - **Relatos de erro:** quando algo quebra, o Nexus nos envia o erro, os últimos botões e ações nos plug-ins, as versões do app e do After Effects, o idioma, se há licença ativa, a configuração do PC e um código aleatório. Antes, ele tira caminhos de arquivos e e-mails. Desde a versão 2.6.1, também filtra os nomes de composições, camadas e projetos, mas algum ainda pode escapar. Nosso servidor acrescenta o país e uma versão embaralhada do seu endereço IP. O relato é apagado 180 dias depois da última vez que aquele erro aconteceu. Em **Configurações › Bugs e travamentos** dá para ver exatamente o que é enviado e, desde a versão 2.6.1, desligar.
-- **Conta do Discord (opcional):** se você entrar, guardamos seu ID, nome e foto do Discord e uma cópia dos ajustes do Nexus, com o nome do PC. Não pedimos seu e-mail. Senhas, cookies, webhooks, notas e histórico ficam de fora. A pontuação e o progresso dos jogos também dependem desse login. Nada disso tem prazo automático, e sair da conta não apaga: peça para nós.
+- **Conta do Discord (opcional):** se você entrar, guardamos seu ID, nome e foto do Discord. Não pedimos seu e-mail. Ele serve para os Jogos, os avisos e o painel no celular. Até a versão 2.6, guardava também uma cópia dos ajustes do Nexus, com o nome do PC. Desde a versão 2.7, só quem já tinha essa cópia continua atualizando, e ela para quando a pessoa entra na conta 7ZONE. Senhas, cookies, webhooks, notas e histórico ficam de fora. A pontuação e o progresso dos jogos também dependem desse login. Nada disso tem prazo automático, e sair da conta não apaga: peça para nós.
 - **Status do Discord:** com o Discord aberto, seu perfil mostra o projeto e a composição. Vem ligado, e dá para esconder os nomes ou desligar na aba Discord.
 - **Só se você usar:** o navegador, os downloads, os avisos de render no seu próprio webhook e estes dois:
   - **Painel no celular (vem desligado):** com ele ligado e a conta conectada, nosso servidor recebe o endereço do PC na rede da sua casa e um código aleatório desse PC. Ele cria um nome aleatório na internet, terminado em `n.7zone.com.br`, que aponta para lá. Esse nome é público, mas não mostra quem você é. Desligar o painel não apaga o nome: peça para nós. As notificações vão direto do PC para o serviço do seu navegador (Google, Apple, Mozilla ou Microsoft), com o texto criptografado.
