@@ -13,7 +13,7 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --log-level WARN 
   --collect-all winrt --collect-all winrt_runtime --collect-all pystray --collect-all webview ^
   --collect-all pycaw --collect-submodules comtypes ^
   --hidden-import winrt.windows.foundation.collections --hidden-import winrt.windows.foundation ^
-  --hidden-import liner_state --hidden-import liner_idb --hidden-import liner_lyrics --hidden-import updater --hidden-import ed25519 --hidden-import installer --hidden-import conta --hidden-import ajustes --hidden-import janela --hidden-import conta_nowbar ^
+  --hidden-import liner_state --hidden-import liner_idb --hidden-import liner_lyrics --hidden-import marks --hidden-import lives --hidden-import alert --hidden-import updater --hidden-import ed25519 --hidden-import installer --hidden-import conta --hidden-import ajustes --hidden-import janela --hidden-import conta_nowbar ^
   app.py
 if errorlevel 1 goto fail
 python harden.py ..\dist\%NAME%.exe

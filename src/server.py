@@ -11,6 +11,7 @@ YouTube in a browser, etc.) and serves:
   /api/level          live audio level (Server-Sent Events) for reactive bars
   /api/info           which copy of the program is running (used to avoid two copies)
   /api/lyrics         lyrics of the current song, when the player has them
+  /api/lives          summaries of the last lives and recordings
   /art?v=N            cover art of the current track
   /idle-cover         custom "nothing playing" image
 """
@@ -31,6 +32,9 @@ import webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import alert
+import lives
+import marks
 import updater
 
 from winrt.windows.media.control import (
@@ -43,6 +47,7 @@ import liner_lyrics
 import liner_state
 
 LINER_APP = "com.hkamori.liner"
+LINER_PAGE = "https://github.com/tryliner/desktop"  # the official one: where Liner updates itself from
 
 DEFAULT_PORT = 41765  # rarely used; below Windows' dynamic range (49152+)
 OLD_PORTS = range(8765, 8805)  # ports of older versions: move to the new default
@@ -89,6 +94,7 @@ SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
 IDLE_COVER_FILE = os.path.join(DATA_DIR, "idle-cover.bin")
 TXT_FILE = os.path.join(DATA_DIR, "now_playing.txt")
 COVER_FILE = os.path.join(DATA_DIR, "cover.png")
+LIVES_FILE = os.path.join(DATA_DIR, "lives.json")
 
 MAIN_PROFILE = "Principal"
 
@@ -159,6 +165,8 @@ GLOBAL_DEFAULTS = {
     "source": "any",        # any | <app id>
     "fileOutput": False,
     "fileFormat": "{artist} - {title}",
+    "marks": [],            # songs to warn about or hide, see marks.py
+    "hiddenApps": [],       # apps whose songs never show their name
 }
 UI_DEFAULTS = {"active": MAIN_PROFILE, "previewH": 220, "tab": "visual", "lang": "pt",  # lang = interface
                "port": DEFAULT_PORT, "skipVersion": "",
@@ -250,6 +258,8 @@ def _use_saved(saved):
     order = [n for n in saved.get("order", []) if n in profiles and n != MAIN_PROFILE]
     order = [MAIN_PROFILE] + list(dict.fromkeys(order + [n for n in profiles if n != MAIN_PROFILE]))
     glob = {**GLOBAL_DEFAULTS, **{k: v for k, v in (saved.get("global") or {}).items() if k in GLOBAL_DEFAULTS}}
+    for k, clean in marks.CLEAN.items():
+        glob[k] = clean(glob[k])
     ui = {**UI_DEFAULTS, **{k: v for k, v in (saved.get("ui") or {}).items() if k in UI_DEFAULTS}}
     # turned off on purpose up to 1.2.0; from 1.3.0 to 1.5.0 it came off by default, so their False says nothing
     if (saved.get("ui") or {}).get("autoUpdate") is False:
@@ -301,7 +311,7 @@ def update_settings(name, new):
             if k in PROFILE_DEFAULTS:
                 prof[k] = v
             elif k in GLOBAL_DEFAULTS:
-                store["global"][k] = v
+                store["global"][k] = marks.CLEAN[k](v) if k in marks.CLEAN else v
     bump()
     _write_store()
 
@@ -543,6 +553,40 @@ async def poll_once(mgr):
     return True
 
 
+# ---------------------------------------------------------------- marked songs and the summary of the live
+live_log = lives.Log(LIVES_FILE)
+obs_now = {"kind": "", "at": 0.0, "mute": False}  # what OBS says for sure: "live", "rec" or ""; mute: it doesn't share it
+
+
+def for_card(s):
+    """The song as anyone but the panel may see it."""
+    return marks.for_card(gset("marks"), gset("hiddenApps"), s)
+
+
+def show_warning(title, artist):
+    head = {"en": "Marked song playing"}.get(store["ui"].get("lang"), "Música marcada tocando")
+    return alert.show(head, title + (" \u2014 " + artist if artist else ""), os.path.join(ASSETS, "icon.ico"), log)
+
+
+warner = marks.Warner(show_warning)
+
+
+def follow_song():
+    with lock:
+        s = dict(state)
+    warner.follow(gset("marks"), s)
+    try:
+        live_log.follow(s, obs_now["kind"], obs_now["at"], marks.hidden(gset("marks"), gset("hiddenApps"), s))
+    except OSError as e:
+        log("live summary error:", repr(e))
+
+
+def on_guard():
+    """Something here needs to know the song even with no card on screen."""
+    live = obs_now["kind"] and time.time() - obs_now["at"] < lives.QUIET
+    return bool(live) or live_log.cur is not None or any(m["warn"] for m in gset("marks"))
+
+
 # ---------------------------------------------------------------- lyrics
 lyr = {"key": None, "lines": [], "version": 0, "seen": None}
 
@@ -587,7 +631,7 @@ def write_outputs():
     with lock:
         s = dict(state)
         data, version = art["bytes"], art["version"]
-    if s.get("active"):
+    if s.get("active") and not for_card(s).get("hidden"):
         text = (gset("fileFormat") or "{artist} - {title}")
         for k in ("title", "artist", "album"):
             text = text.replace("{" + k + "}", s.get(k) or "")
@@ -618,6 +662,7 @@ def write_outputs():
 # Nowbar sleeps while nobody looks: a widget on screen (OBS, TikTok Live Studio, a browser) or the open panel asks
 # for the song twice a second, a hidden one doesn't ask at all.
 AWAKE_FOR = 3.0  # seconds without anyone asking before it sleeps
+PEEK = 5.0  # asleep but on guard (a marked song, a live being summed up): one quick look this often
 _watch = {"at": 0.0}
 awake = threading.Event()  # someone is looking
 fresh = threading.Event()  # the song was read after waking up
@@ -664,15 +709,20 @@ async def poll_loop():
         except Exception as e:
             log("poll error:", repr(e))
             mgr = None
-            fresh.set()
+            if awake.is_set():
+                fresh.set()
             await asyncio.sleep(2)
         write_outputs()
-        fresh.set()
-        await asyncio.to_thread(follow_lyrics)
-        await asyncio.sleep(0.5)
+        follow_song()
+        if awake.is_set():
+            fresh.set()
+            await asyncio.to_thread(follow_lyrics)
+            await asyncio.sleep(0.5)
         _sleep_if_alone()
         if not awake.is_set():
-            await asyncio.to_thread(awake.wait)
+            await asyncio.to_thread(awake.wait, PEEK)
+            while not awake.is_set() and not on_guard():
+                await asyncio.to_thread(awake.wait, PEEK)
             empty_since = None
 
 
@@ -828,7 +878,7 @@ class Handler(BaseHTTPRequestHandler):
                     "version": settings_version, "apps": sorted(seen_apps), "url": profile_url(name),
                     "startup": hooks["startup_get"]() if hooks["startup_get"] else None,
                     "setup": hooks["setup_kind"]() if hooks["setup_kind"] else "",
-                    "hasIdleCover": os.path.exists(IDLE_COVER_FILE),
+                    "canWarn": alert.supported(), "hasIdleCover": os.path.exists(IDLE_COVER_FILE),
                     "files": {"txt": TXT_FILE, "cover": COVER_FILE, "dir": DATA_DIR}}
 
     def stream_level(self):
@@ -858,32 +908,48 @@ class Handler(BaseHTTPRequestHandler):
             with lock:
                 level["clients"] -= 1
 
+    def obs_says(self, query):
+        q = urllib.parse.parse_qs(query)
+        updater.obs_says(q.get("obs") == ["1"])
+        if "air" in q:  # OBS shares its status: "live", "rec" or "off"
+            kind = q["air"][0] if q["air"][0] in ("live", "rec") else ""
+            obs_now.update(kind=kind, at=time.time(), mute=False)
+        else:
+            obs_now["mute"] = True
+
     def do_GET(self):
         if not self.allowed():
             return
         path, _, query = self.path.partition("?")
         if path == "/api/now":
             if "obs=" in query:  # the widget inside OBS says whether it is live or recording
-                updater.obs_says("obs=1" in query)
+                self.obs_says(query)
             wake()
             with lock:
                 body = dict(state)
-                body["sv"] = settings_version
                 body["lyr"] = lyr["version"] if lyr["lines"] and body.get("app") == LINER_APP else 0
+            card = for_card(body)
+            if "panel=1" in query:  # only the panel, on the user's own screen, gets the real name of a hidden song
+                body["hidden"] = bool(card.get("hidden"))
+            else:
+                body = {**card, "lyr": 0} if card.get("hidden") else card
+            body.update(sv=settings_version, v=updater.VERSION)
             if "demo=1" in query and not body.get("active"):
-                body = {**DEMO, "sv": settings_version}
+                body = {**DEMO, "sv": settings_version, "v": updater.VERSION}
             return self.send_json(body)
         if path == "/api/alive":  # a hidden widget: only whether OBS is live, without waking anything
-            updater.obs_says("obs=1" in query)
+            self.obs_says(query)
             return self.send_json({"ok": True})
         if path == "/api/settings":
             return self.send_json(self.settings_payload(profile_name(query)))
         if path == "/api/lyrics":
             with lock:
-                body = {"v": lyr["version"], "lines": lyr["lines"]}
+                body = {"v": lyr["version"], "lines": [] if for_card(state).get("hidden") else lyr["lines"]}
             return self.send_json(body)
         if path == "/api/level":
             return self.stream_level()
+        if path == "/api/lives":
+            return self.send_json({"lives": live_log.listing(), "running": live_log.cur is not None, "mute": obs_now["mute"]})
         if path == "/api/info":
             return self.send_json({"app": "Nowbar", "exe": INSTANCE_EXE, "pid": os.getpid(), "version": updater.VERSION,
                                    "awake": awake.is_set()})
@@ -963,6 +1029,8 @@ class Handler(BaseHTTPRequestHandler):
             app = next((a["url"] for a in other_apps() if a["id"] == body.get("app")), None)
             if app and body.get("lang") == "en":
                 app += "?lang=en"
+            if body.get("page") == "liner":
+                app = LINER_PAGE
             webbrowser.open(app or updater.REPO + ("/blob/main/CHANGELOG.md" if body.get("page") == "changes" else ""))
             return self.send_json({"ok": True})
         if path == "/api/idle-cover":
@@ -976,6 +1044,16 @@ class Handler(BaseHTTPRequestHandler):
                 os.remove(IDLE_COVER_FILE)
             bump()  # widgets reload their settings (and the image)
             return self.send_json({"ok": True})
+        if path == "/api/warn-test":
+            body = self.read_body()
+            return self.send_json({"ok": show_warning(str(body.get("title") or "")[:300], str(body.get("artist") or "")[:300])})
+        if path == "/api/lives":
+            body = self.read_body()
+            if body.get("seen"):
+                live_log.seen()
+            elif body.get("forget"):
+                live_log.forget(body["forget"])
+            return self.send_json({"lives": live_log.listing()})
         if path == "/api/startup":
             on = bool(self.read_body().get("enabled"))
             if hooks["startup_set"]:
@@ -1012,6 +1090,7 @@ def start_server():
     """Start media polling + HTTP server in background threads. Returns the server."""
     global port_moved
     load_settings()
+    live_log.load()
     want = preferred_port()
     candidates = [want] if FIXED_PORT else [want] + [p for p in range(DEFAULT_PORT, DEFAULT_PORT + 40) if p != want]
     server, last_error = None, None

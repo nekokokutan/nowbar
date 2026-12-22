@@ -389,18 +389,20 @@
   // Widget language (chosen per profile in the panel). Custom texts typed by the user win.
   const STR = {
     pt: { nowPlaying: 'Tocando agora', listening: 'Ouvindo {app}', notListening: 'Sem música', upNext: 'A seguir',
-          via: 'via', untitled: 'Sem título', idleTitle: 'Nada tocando', idleArtist: 'Dá o play aí', music: 'música', browser: 'navegador',
+          via: 'via', untitled: 'Sem título', hidden: 'Música escondida', idleTitle: 'Nada tocando', idleArtist: 'Dá o play aí', music: 'música', browser: 'navegador',
           demo: ['A letra da música aparece aqui', 'Cada palavra acende na hora certa', 'E a próxima linha já fica esperando'] },
     en: { nowPlaying: 'Now playing', listening: 'Listening to {app}', notListening: 'Not listening', upNext: 'Up next',
-          via: 'via', untitled: 'Untitled', idleTitle: 'Nothing playing', idleArtist: 'Get the music started', music: 'music', browser: 'browser',
+          via: 'via', untitled: 'Untitled', hidden: 'Hidden song', idleTitle: 'Nothing playing', idleArtist: 'Get the music started', music: 'music', browser: 'browser',
           demo: ['The lyrics show up right here', 'Each word lights up on time', 'And the next line is already waiting'] },
     es: { nowPlaying: 'Sonando ahora', listening: 'Escuchando {app}', notListening: 'Sin música', upNext: 'A continuación',
-          via: 'vía', untitled: 'Sin título', idleTitle: 'Nada sonando', idleArtist: 'Dale play', music: 'música', browser: 'navegador',
+          via: 'vía', untitled: 'Sin título', hidden: 'Canción oculta', idleTitle: 'Nada sonando', idleArtist: 'Dale play', music: 'música', browser: 'navegador',
           demo: ['La letra de la canción aparece aquí', 'Cada palabra se enciende a tiempo', 'Y la próxima línea ya está esperando'] },
   };
+  // cover of a song the user chose to hide
+  const HIDDEN_ART = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#5a565e"/><stop offset="1" stop-color="#2c2a2e"/></linearGradient></defs><path fill="url(#g)" d="M0 0h96v96H0z"/><g fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"><path d="M39 64V34l26-6v30"/><circle cx="32" cy="64" r="7"/><circle cx="58" cy="58" r="7"/></g></svg>');
   const L = () => STR[(S && S.lang) || 'pt'] || STR.pt;
 
-  let S = null, D = null, sv = -1, lastKey = '', lastArt = null, base = null;
+  let S = null, D = null, sv = -1, version = '', lastKey = '', lastArt = null, base = null;
   let shown = false, obsVisible = true, outTimer = null, hideTimer = null, changeTimer = null;
   let levelSrc = null, level = 0;
   const barH = BARS.map(() => .25), barTxt = [];
@@ -669,11 +671,11 @@
     card.classList.toggle('anim-bars', !levelSrc || !!d.demo);
     applyTint();
 
-    const key = idle ? '__idle__' : d.title + '|' + d.artist;
+    const key = idle ? '__idle__' : d.hidden ? '__hidden__' : d.title + '|' + d.artist;
     const changed = key !== lastKey;
     if (changed) {
       lastKey = key;
-      $('title').textContent = idle ? (S.idleTitle || L().idleTitle) : (d.title || L().untitled);
+      $('title').textContent = idle ? (S.idleTitle || L().idleTitle) : d.hidden ? L().hidden : (d.title || L().untitled);
       $('artist').textContent = idle ? (S.idleArtist || L().idleArtist) : (d.artist || '');
       $('dcHead').textContent = idle ? L().notListening : L().listening.replace('{app}', appName(d.app));
       if (idle) { setArt(S.hasIdleCover ? '/idle-cover?v=' + sv : ''); lastArt = null; }
@@ -688,8 +690,8 @@
     if ($('next').textContent !== nx) { $('next').textContent = nx; requestAnimationFrame(fitAll); }
     card.classList.toggle('show-next', !!(S.showNext && nx));
     $('sourceLine').textContent = idle ? '' : L().via + ' ' + appName(d.app);
-    card.classList.toggle('show-source', !!(S.showSource && !idle && !d.demo));
-    if (!idle && d.art_version !== lastArt) { lastArt = d.art_version; setArt(d.has_art ? `/art?v=${d.art_version}` : ''); }
+    card.classList.toggle('show-source', !!(S.showSource && !idle && !d.demo && !d.hidden));
+    if (!idle && d.art_version !== lastArt) { lastArt = d.art_version; setArt(d.hidden ? HIDDEN_ART : d.has_art ? `/art?v=${d.art_version}` : ''); }
 
     base = idle ? null : { pos: d.position, dur: d.duration, at: performance.now(), playing: d.status === 'playing' };
     $('dur').textContent = idle ? '0:00' : fmt(d.duration);
@@ -732,10 +734,10 @@
 
   // Inside OBS: tell the panel when a live or a recording is on, so an update never interrupts it.
   // An OBS that doesn't share its status counts as live.
-  let onAir = null;
+  let onAir = null, air = '';
   if (!PREVIEW && (window.obsstudio || / OBS\//.test(navigator.userAgent))) {
     onAir = 1;
-    const ask = () => { try { obsstudio.getStatus(s => { if (s) onAir = s.streaming || s.recording ? 1 : 0; }); } catch {} };
+    const ask = () => { try { obsstudio.getStatus(s => { if (s) { onAir = s.streaming || s.recording ? 1 : 0; air = '&air=' + (s.streaming ? 'live' : s.recording ? 'rec' : 'off'); } }); } catch {} };
     ask(); setInterval(ask, 5000);
   }
 
@@ -749,7 +751,7 @@
   }
   function alive() {
     if (!asleep) return;
-    if (onAir !== null) fetch('/api/alive?obs=' + onAir, { cache: 'no-store' }).catch(() => {});
+    if (onAir !== null) fetch('/api/alive?obs=' + onAir + air, { cache: 'no-store' }).catch(() => {});
     setTimeout(alive, 10000);
   }
   function wakeUp() {
@@ -765,8 +767,9 @@
   async function poll() {
     if (unseen()) return sleep();
     try {
-      const r = await fetch('/api/now' + (PREVIEW ? '?demo=1' : onAir === null ? '' : '?obs=' + onAir), { cache: 'no-store' });
+      const r = await fetch('/api/now' + (PREVIEW ? '?demo=1' : onAir === null ? '' : '?obs=' + onAir + air), { cache: 'no-store' });
       const d = await r.json();
+      if (d.v !== version) { if (version) return location.reload(); version = d.v; }  // Nowbar was updated: so is the card
       if (d.sv !== sv) await loadSettings();
       render(d);
     } catch (e) {
