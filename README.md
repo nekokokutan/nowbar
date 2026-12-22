@@ -25,7 +25,7 @@
 <p align="center"><img src="media/highlights.png" alt="Works with any player, 11 layouts and 21 fonts, magic colors from the cover, bars that move with the song, smooth in and out, one link per OBS scene, three languages, portable, free and open source." width="100%"></p>
 
 <p align="center"><img src="media/anim.gif" alt="Slides in, slides out" width="100%"></p>
-<p align="center"><img src="media/panel.gif" alt="Set up in seconds" width="100%"></p>
+<p align="center"><img src="media/panel-150.gif" alt="Set up in seconds" width="100%"></p>
 
 <p align="center"><sub>Recorded from the real widget and panel. Songs are made up for the demo.</sub></p>
 
