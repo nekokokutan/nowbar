@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.0 (2026-12-22)
+
+- New installer screens, the same in all our apps: install, repair, clean install and uninstall.
+- The installer shows how far along it is, step by step.
+- Opened an old installer? It tells you there is a newer version and downloads it, after checking our signature.
+- Before deleting anything, it shows what goes and what stays.
+- If something goes wrong, it says why: a file in use, no disk space, or a live in progress.
+- What's new always opens inside Nowbar, even without internet.
+- The Minimal layout with the light theme is easy to read now.
+
 ## 1.8.1 (2026-12-22)
 
 - New Send feedback button in Settings: an idea, a problem or praise, straight to the suggestions channel on our Discord.

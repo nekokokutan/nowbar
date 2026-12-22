@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Nowbar</title>
+<style>
+{{CSS}}
+  /* the window is transparent and 24px larger on each side, so the shadow fits */
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+  #setup { position: absolute; left: 24px; top: 24px; }
+  #drag { position: absolute; z-index: 9; left: 24px; top: 24px; width: 460px; height: 48px; }
+</style>
+</head>
+<body>
+<div id="setup"></div>
+<div id="drag" class="pywebview-drag-region"></div>
+<script>
+{{JS}}
+  // The bridge to installer.py. It answers through setup.state() and setup.finish().
+  let setup = null;
+  async function start() {
+    const p = pywebview.api;
+    setup = new Setup(document.querySelector('#setup'), SETUP_APPS.nowbar, '{{ICON}}', {
+      info: () => p.info(), isOpen: () => p.isOpen(), run: (a, o) => p.run(a, o), cancel: () => p.cancel(),
+      extra: () => p.extra(setup.L), close: () => p.close(), minimize: () => p.minimize(),
+    });
+    await setup.start();
+    if (setup.I.screen === 'uninstall') return;
+    // the check for a newer version may answer after the first screen is up: it never holds the window
+    for (let i = 0; i < 14 && !setup.I.newer; i++) {
+      await new Promise((r) => setTimeout(r, 500));
+      const n = await p.newer(); if (!n) continue;
+      if (setup.here === 'lang') setup.I.newer = n;
+      else if (['install', 'manage'].includes(setup.here)) { setup.I.newer = n; setup.go('newer'); }
+      return;
+    }
+  }
+  window.pywebview && pywebview.api && pywebview.api.info ? start() : addEventListener('pywebviewready', start);
+</script>
+</body>
+</html>

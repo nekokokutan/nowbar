@@ -94,7 +94,7 @@ python app.py
 - `liner_idb.py` and `liner_state.py` read Liner's state, read-only.
 - `updater.py` checks `version.json` (key `widget`) in [nekokokutan/ae-plugins](https://github.com/nekokokutan/ae-plugins) and swaps the .exe after checking the signature (`ed25519.py`) and the SHA-256.
 - `conta_nowbar.py`, `conta.py`, `ajustes.py` and `janela.py` are the optional account: encryption, settings copy and sign-in window.
-- `installer.py` and `setup.html` are the install, repair and uninstall screens, inside the same .exe.
+- `installer.py` and the `setup` folder are the install, repair and uninstall screens, inside the same .exe.
 - `build.bat` builds the .exe with PyInstaller (one file, windowed) into `dist\`.
 
 Issues and pull requests are welcome.

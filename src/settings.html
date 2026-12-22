@@ -1215,10 +1215,10 @@
     }));
   }
   fetch('/api/apps').then(r => r.json()).then(l => { OTHERS = l; paintOthers(); }).catch(() => paintOthers());
-  // what's new: here when the list is about this version, else the full list on GitHub
+  // what's new in this version, packed with it; the button in the box has the full list on GitHub
   const allChanges = () => post('/api/open-github', { page: 'changes' });
   $('#changes').addEventListener('click', () => {
-    const c = (U && U.latest === U.current && U.changes) || {}, news = [c[LANG], c.en, c.pt].find(l => l && l.length);
+    const c = (U && U.own) || {}, news = [c[LANG], c.en, c.pt].find(l => l && l.length);
     if (!news) return allChanges();
     $('#newsT').textContent = T('news.t', { v: U.current });
     $('#newsList').innerHTML = news.map(n => `<li>${esc(n)}</li>`).join('');

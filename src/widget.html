@@ -114,6 +114,8 @@
   .skin-minimal #card { width: 380px; padding: 4px 0; background: transparent; border-radius: 0; box-shadow: none; }
   .skin-minimal #cover { width: 46px; height: 46px; border-radius: calc(8px * var(--round)); box-shadow: none; }
   .skin-minimal #meta { text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+  html.light .skin-minimal :is(#meta, #lyr) { text-shadow: 0 0 2px rgba(255,255,255,.9), 0 0 5px rgba(255,255,255,.7); }  /* dark text over the scene: a light edge */
+  html.light .skin-minimal { --muted: rgba(0,0,0,.74); }
   .skin-minimal #title { font-size: 16px; } .skin-minimal #artist { font-size: 13px; }
   .skin-minimal #track { height: 2px; }
 

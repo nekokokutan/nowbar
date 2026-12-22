@@ -4,14 +4,16 @@ Installs to %LOCALAPPDATA%\\Programs\\Nowbar, with a Start menu shortcut and an 
 Nothing here deletes by pattern or by folder tree: only the fixed lists below, one file at a time,
 and a folder goes only when it ends up empty.
 """
-import ctypes
+import errno
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.request
 import winreg
@@ -36,7 +38,18 @@ DATA_FILES = ("settings.json", "settings.json.tmp", "settings.json.bad", "log.tx
 
 
 class Problem(Exception):
-    """Carries a code the page turns into text."""
+    """Carries a code the page turns into text: Open, Live, Busy, Disk, Net, Sign or Other."""
+
+
+def _why(e):
+    """The code for a file that could not be written or removed."""
+    if e.errno == errno.ENOSPC or getattr(e, "winerror", 0) in (39, 112):
+        return "Disk"
+    return "Busy" if isinstance(e, PermissionError) or getattr(e, "winerror", 0) in (32, 33) else "Other"
+
+
+def _quiet(step, pct=None):
+    """Progress, when nobody is watching."""
 
 
 # ---------------------------------------------------------------- state
@@ -70,18 +83,22 @@ def _call(path, post=False, timeout=2):
         return None
 
 
+def is_open():
+    return (_call("/api/info") or {}).get("app") == NAME
+
+
 def close_running():
     """Close the Nowbar that is open. Refuses while OBS is live or recording."""
     info = _call("/api/info")
     if not info or info.get("app") != NAME:
         return
     if (_call("/api/update") or {}).get("live"):
-        raise Problem("live")
+        raise Problem("Live")
     _call("/api/quit", post=True)
     end = time.time() + 12
     while _call("/api/info", timeout=0.5) is not None:
         if time.time() > end:
-            raise Problem("open")
+            raise Problem("Open")
         time.sleep(0.25)
     time.sleep(1)  # Windows lets go of the .exe a moment later
 
@@ -107,7 +124,7 @@ def _remove_files(folder, names):
         except FileNotFoundError:
             pass
         except OSError as e:
-            raise Problem("busy") from e
+            raise Problem(_why(e)) from e
     try:
         os.rmdir(folder)  # only works on an empty folder
     except OSError:
@@ -193,15 +210,27 @@ def save_language(lang):
     os.replace(tmp, server.SETTINGS_FILE)
 
 
-def install(clean=False):
+def _copy(src, dst, say):
+    total, done = os.path.getsize(src), 0
+    if shutil.disk_usage(os.path.dirname(dst)).free < total + (16 << 20):
+        raise Problem("Disk")
+    with open(src, "rb") as a, open(dst, "wb") as b:
+        while chunk := a.read(1 << 20):
+            b.write(chunk)
+            done += len(chunk)
+            say("Copy", done * 100 // total)
+
+
+def install(clean=False, say=_quiet):
+    say("Close")
     close_running()
     if not running_installed():
         os.makedirs(FOLDER, exist_ok=True)
         if not _plain_dir(FOLDER, PROGRAMS, NAME):
-            raise Problem("folder")
+            raise Problem("Other")
         tmp, old = os.path.join(FOLDER, "Nowbar.new.tmp"), EXE + ".old"
         try:
-            shutil.copyfile(sys.executable, tmp)
+            _copy(sys.executable, tmp, say)
             if os.path.exists(EXE):
                 if os.path.exists(old):
                     os.remove(old)
@@ -212,16 +241,20 @@ def install(clean=False):
                 if os.path.exists(old):
                     os.replace(old, EXE)  # the previous version stays
                 raise
-        except OSError as e:
+        except (OSError, Problem) as e:
             try:
                 os.remove(tmp)
             except OSError:
                 pass
-            raise Problem("copy") from e
+            raise e if isinstance(e, Problem) else Problem(_why(e)) from e
     if clean:  # only after the program is in place
+        say("Erase")
         remove_data()
         remove_startup()
-    register()
+    try:
+        register()
+    except OSError as e:  # the program is in place and works: Windows' list is written again on the next start
+        server.log("installed apps:", repr(e))
     try:
         make_shortcut()
     except Exception as e:
@@ -229,9 +262,11 @@ def install(clean=False):
     return True
 
 
-def uninstall(data=False):
+def uninstall(data=False, say=_quiet):
     os.chdir(tempfile.gettempdir())  # Windows doesn't delete a folder some program is working in
+    say("Close")
     close_running()
+    say("Remove")
     trash = None
     if _plain_dir(FOLDER, PROGRAMS, NAME):
         _remove_files(FOLDER, PROGRAM_FILES)
@@ -246,7 +281,7 @@ def uninstall(data=False):
                         trash = os.path.join(PROGRAMS, name)
                         os.replace(EXE, trash)
                 except OSError as e:
-                    raise Problem("busy") from e
+                    raise Problem(_why(e)) from e
             else:
                 _remove_files(FOLDER, ("Nowbar.exe",))
         _remove_files(FOLDER, ())  # the folder itself, if nothing else is in it
@@ -263,8 +298,38 @@ def uninstall(data=False):
     except OSError:
         pass
     if data:
+        say("Erase")
         remove_data()
     return True
+
+
+class Stopped(Exception):
+    """The person cancelled the download."""
+
+
+def download(entry, say, stop):
+    """Bring the installer of a newer version. It only opens after the signature (updater.latest) and the SHA-256 are checked."""
+    say("Down", 0)
+    path = os.path.join(tempfile.mkdtemp(prefix="nowbar-setup-"), f"Nowbar-{re.sub(r'[^0-9.]', '', str(entry['version']))}.exe")
+
+    def tick(pct):
+        if stop.is_set():
+            raise Stopped
+        say("Check" if pct >= 100 else "Down", None if pct >= 100 else pct)
+    try:
+        updater._download(entry["url"], path, entry.get("sha256", ""), tick=tick)
+        return path
+    except BaseException as e:
+        updater._discard(path)
+        try:
+            os.rmdir(os.path.dirname(path))
+        except OSError:
+            pass
+        if isinstance(e, ValueError):
+            raise Problem("Sign") from e
+        if isinstance(e, OSError):  # connection errors are OSError too
+            raise Problem("Disk" if _why(e) == "Disk" else "Net") from e
+        raise
 
 
 def open_app(exe, args=""):
@@ -289,33 +354,79 @@ def wanted(argv):
 
 
 class Api:
+    """What the installer page (setup/setup.js, the same in every 7ZONE app) asks for."""
+
     def __init__(self, screen):
-        self.screen, self._window, self.lang = screen, None, server.store["ui"]["lang"]
+        self.screen, self._window, self._lang = screen, None, server.store["ui"]["lang"]
+        self._entry, self._stop, self._last = None, threading.Event(), ("", 0)
+        if screen != "uninstall":
+            threading.Thread(target=self._look, daemon=True).start()
+
+    def _look(self):
+        """Is there a newer version? Without internet, or after 6 seconds, the installer goes on and says nothing."""
+        try:
+            entry = updater.latest(timeout=6)
+        except Exception:
+            return
+        if entry and updater.newer(entry["version"]):
+            self._entry = entry
 
     def info(self):
-        have = installed_version()
-        return {"screen": self.screen, "version": updater.VERSION, "installed": have,
-                "update": bool(have) and updater.newer(updater.VERSION, have),
-                "older": bool(have) and updater.newer(have, updater.VERSION), "lang": "pt" if self.lang == "pt" else "en"}
+        return {"screen": self.screen, "version": updater.VERSION, "installed": installed_version(), "newer": self.newer(),
+                "lang": "pt" if self._lang == "pt" else "en"}
 
-    def run(self, action, data=False, lang=""):
-        """Returns "" or an error code. lang: only when it was asked, or to keep it in a clean install."""
+    def newer(self):
+        return str(self._entry["version"]) if self._entry else ""
+
+    def isOpen(self):
+        return is_open()
+
+    def _say(self, step, pct=None):
+        if (step, pct) != self._last:
+            self._last = (step, pct)
+            self._window.evaluate_js("setup.state(%s)" % json.dumps({"step": step} if pct is None else {"step": step, "pct": pct}))
+
+    def run(self, action, options=None):
+        """lang comes only when it was asked, or to keep it in a clean install."""
+        options, start, error, path = options or {}, time.time(), "", ""
+        self._stop.clear()
+        stop = self._stop = threading.Event()
         try:
-            if action in ("install", "clean"):
-                install(clean=action == "clean")
-                save_language(lang)
+            if action == "download":
+                path = download(self._entry, self._say, stop)
             elif action == "uninstall":
-                uninstall(bool(data))
-            return ""
+                uninstall(bool(options.get("data")), self._say)
+            elif action in ("install", "repair", "clean"):
+                install(action == "clean", self._say)
+                save_language(options.get("lang"))
+            else:
+                error = "Other"
+        except Stopped:
+            return
         except Problem as e:
-            return str(e)
+            error = str(e)
         except Exception as e:
             server.log("installer:", repr(e))
-            return "other"
+            error = "Other"
+        time.sleep(max(0, .9 - (time.time() - start)))  # too fast to read looks like a glitch
+        if stop.is_set():
+            return updater._discard(path)
+        if path:
+            open_app(path, "--install")
+            return self.close()
+        self._window.evaluate_js("setup.finish(%s)" % json.dumps(error))
+        if not error and action != "uninstall":
+            time.sleep(1.1)
+            open_app(EXE)
+            self.close()
 
-    def open(self, portable=False, lang=""):
+    def cancel(self):
+        self._stop.set()
+
+    def extra(self, lang=""):
+        """Use without installing."""
         save_language(lang)
-        open_app(sys.executable if portable else EXE, "--portable" if portable else "")
+        open_app(sys.executable, "--portable")
         self.close()
 
     def minimize(self):
@@ -325,16 +436,24 @@ class Api:
         os._exit(0)
 
 
-def show(screen, see_through):
+def page():
+    """setup/ in one piece: the window has no folder of its own to load files from."""
     import base64
 
-    import webview
-    with open(os.path.join(server.ASSETS, "setup.html"), encoding="utf-8") as f:
-        html = f.read()
+    def text(name):
+        with open(os.path.join(server.ASSETS, "setup", name), encoding="utf-8") as f:
+            return f.read()
     with open(os.path.join(server.ASSETS, "icon.ico"), "rb") as f:
-        html = html.replace("{{ICON}}", "data:image/x-icon;base64," + base64.b64encode(f.read()).decode())
+        icon = "data:image/x-icon;base64," + base64.b64encode(f.read()).decode()
+    html = text("setup.html").replace("{{CSS}}", text("setup.css")).replace("{{ICON}}", icon)
+    return html.replace("{{JS}}", text("apps.js") + text("setup.js"))
+
+
+def show(screen, see_through):
+    import webview
     api = Api(screen)
-    win = webview.create_window("Nowbar", html=html, width=520 + 48 + 16, height=410 + 48 + 39, resizable=False,
+    # 560 x 460, plus 24 on each side for the shadow, plus the frame pywebview takes off
+    win = webview.create_window("Nowbar", html=page(), width=560 + 48 + 16, height=460 + 48 + 39, resizable=False,
                                 frameless=True, easy_drag=False, transparent=True, js_api=api)
     api._window = win  # private: pywebview walks every public attribute of the api
     win.events.before_show += lambda: see_through(win)

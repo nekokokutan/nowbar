@@ -28,7 +28,7 @@ import webbrowser
 
 import ed25519
 
-VERSION = "1.8.1"
+VERSION = "1.9.0"
 MANIFEST = os.environ.get("NPW_UPDATE_MANIFEST") or "https://raw.githubusercontent.com/nekokokutan/ae-plugins/main/version.json"
 REPO = "https://github.com/nekokokutan/nowbar"
 RELEASES = REPO + "/releases/latest"
@@ -69,12 +69,24 @@ def _changes(entry):
     return out
 
 
+def _own():
+    """What this version changed, packed with it: "What's new" opens in the app even without internet."""
+    try:
+        with open(os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__))), "changes.json"), encoding="utf-8") as f:
+            return _changes({"changes": json.load(f)})
+    except (OSError, ValueError):
+        return {}
+
+
 def _vt(v):
     out = []
     for p in str(v).strip().lstrip("vV").split("."):
         digits = "".join(ch for ch in p if ch.isdigit())
         out.append(int(digits) if digits else 0)
     return tuple(out + [0] * (3 - len(out)))
+
+
+OWN = _own()
 
 
 def newer(remote, local=VERSION):
@@ -109,7 +121,7 @@ def latest(timeout=10):
     return entry
 
 
-def _download(url, dest, sha256, timeout=60):
+def _download(url, dest, sha256, timeout=60, tick=None):
     h = hashlib.sha256()
     req = urllib.request.Request(url, headers={"User-Agent": "Nowbar/" + VERSION})
     with urllib.request.urlopen(req, timeout=timeout) as r, open(dest, "wb") as f:
@@ -121,7 +133,11 @@ def _download(url, dest, sha256, timeout=60):
             h.update(chunk)
             f.write(chunk)
             done += len(chunk)
-            state["pct"] = min(100, done * 100 // total) if total else 0
+            pct = min(100, done * 100 // total) if total else 0
+            if tick:
+                tick(pct)
+            else:
+                state["pct"] = pct
     if done < total:  # the connection dropped: not a wrong file
         raise ConnectionError("download stopped halfway")
     if h.hexdigest().lower() != (sha256 or "").lower():  # no hash = refuse
@@ -209,7 +225,7 @@ def info(ui):
     avail = bool(state["latest"]) and newer(state["latest"])
     prompt = avail and state["latest"] != skipped and state["latest"] != state["later"] and not state["busy"] \
         and not auto_ready(ui) and not on_air()
-    return {**state, "available": avail, "skipped": skipped, "prompt": prompt, "auto": bool(ui.get("autoUpdates", True)),
+    return {**state, "own": OWN, "available": avail, "skipped": skipped, "prompt": prompt, "auto": bool(ui.get("autoUpdates", True)),
             "live": on_air()}
 
 
