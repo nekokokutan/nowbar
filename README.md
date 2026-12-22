@@ -13,7 +13,7 @@
   <a href="../../releases/latest"><img src="media/download.png" alt="Download Nowbar" width="320"></a>
 </p>
 
-<p align="center"><b>✦ New in 1.8:</b> 8 new looks, and lyrics that light up word by word (with Liner). 1.9.2 is a security update, so <b>use the latest version</b>.</p>
+<p align="center"><b>✦ New in 1.10:</b> a warning when a song you marked starts, songs you can hide, your logo or @ on the card, and a summary after the live.</p>
 
 <p align="center"><sub>Windows may show a blue "protected your PC" screen, because the installer has no paid signature yet.<br>Click <b>More info → Run anyway</b>, or <a href="#-is-it-safe">check the file first</a>.</sub></p>
 

@@ -1,18 +1,22 @@
 {
  "en": [
-  "Security: Nowbar only loads Windows files from Windows itself, never a file left next to it.",
-  "Signing out, deleting the account or starting over now asks for a real confirmation. It expires in 5 seconds, and a double click doesn't count.",
-  "Signing out tells you that coming back needs your recovery code.",
-  "Lost your recovery code? The sign-in window now sends you to the right place.",
-  "The account window follows when you change the language.",
-  "No more question about bringing settings back when there was nothing to bring."
+  "Mark a song and Nowbar warns you on your PC when it starts. The warning is made to stay out of your live.",
+  "Hide the name and cover of a song, or of everything that comes from one app.",
+  "Your logo or @ on the card, in all 19 layouts.",
+  "Summary after the live: which songs played and for how long. It stays on your PC.",
+  "Easier to choose when the card shows: all the time, or only when the song changes.",
+  "Lyrics: we recommend Liner, the player that works best with Nowbar.",
+  "Account: sign in or create it in one screen, and it says so when there were too many tries.",
+  "Our other apps now open their page on our site."
  ],
  "pt": [
-  "Segurança: o Nowbar só carrega arquivos do Windows vindos do próprio Windows, nunca um arquivo deixado ao lado dele.",
-  "Sair, apagar a conta ou começar do zero agora pede uma confirmação de verdade. Ela vence em 5 segundos, e clique duplo não conta.",
-  "Sair avisa que a volta pede o seu código de recuperação.",
-  "Perdeu o código de recuperação? A janela de entrar agora manda você ao lugar certo.",
-  "A janela da conta acompanha quando você troca o idioma.",
-  "Chega de perguntar se quer trazer ajustes quando não havia nada para trazer."
+  "Marque uma música e o Nowbar avisa no seu PC quando ela começa. O aviso é feito para não aparecer na live.",
+  "Esconda o nome e a capa de uma música, ou de tudo que vem de um programa.",
+  "Sua logo ou seu @ no cartão, nos 19 modelos.",
+  "Resumo depois da live: quais músicas tocaram e por quanto tempo. Fica só no seu PC.",
+  "Mais fácil escolher quando o cartão aparece: sempre, ou só quando a música muda.",
+  "Letra: recomendamos o Liner, o programa de música mais compatível com o Nowbar.",
+  "Conta: entrar ou criar em uma tela só, com aviso quando houve muitas tentativas.",
+  "Nossos outros apps agora abrem a página deles no nosso site."
  ]
 }

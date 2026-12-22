@@ -1,7 +1,7 @@
 @echo off
-rem Builds Nowbar-1.9.2.exe into the "dist" folder at the top of the repo.
+rem Builds Nowbar-1.10.0.exe into the "dist" folder at the top of the repo.
 cd /d "%~dp0"
-set NAME=Nowbar-1.9.2
+set NAME=Nowbar-1.10.0
 echo Installing dependencies...
 python -m pip install -q -r requirements.txt
 if errorlevel 1 goto fail

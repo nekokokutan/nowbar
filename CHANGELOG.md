@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.10.0 (2026-12-22)
+
+- Mark a song and Nowbar warns you on your PC when it starts. The warning is made to stay out of your live.
+- Hide the name and cover of a song, or of everything that comes from one app.
+- Your logo or @ on the card, in all 19 layouts.
+- Summary after the live: which songs played and for how long. It stays on your PC.
+- Easier to choose when the card shows: all the time, or only when the song changes.
+- Lyrics: we recommend Liner, the player that works best with Nowbar.
+- Account: sign in or create it in one screen, and it says so when there were too many tries.
+- Our other apps now open their page on our site.
+- Source available: the new license is free for personal use.
+
 ## 1.9.2 (2026-12-22)
 
 - Security: Nowbar only loads Windows files from Windows itself, never a file left next to it.
