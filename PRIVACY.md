@@ -45,7 +45,7 @@ Every app here works without it. If you never sign in, nothing in this part is s
 
 - **On your PC:** your alerts, Discord webhooks, alert history (with parts of messages) and the logins of the networks you connect. Folder: `%APPDATA%\VGen Notifier`. Since version 2.16, webhooks are encrypted. Login cookies are **not**: someone using your Windows account could copy them. Updated from 2.15? The safety copy from that update still has your old webhooks readable, until two newer copies replace it.
 - **What goes out:** Flare opens the networks you added, with your own login, to read what's new. If you use Discord, each alert goes to the webhook you chose, including parts of private messages if you turned those alerts on.
-- **With the 7ZONE account:** a locked copy of your settings goes to our server, as explained above.
+- **What goes to us:** with the 7ZONE account, a locked copy of your settings goes to our server, and with Send feedback, your message goes too, both as explained above.
 - **Delete it all:** uninstall and tick **Also delete my settings and login**. Since version 2.16 that includes the safety copies. The 7ZONE account is deleted separately, inside the app.
 
 ### Nowbar
@@ -55,13 +55,13 @@ Every app here works without it. If you never sign in, nothing in this part is s
 
 ### Whisk
 
-- **On your PC:** your settings, the programs you chose to close together, and your last cleanup. Folder: `%APPDATA%\Whisk`.
-- **What goes out:** only the update check. With the 7ZONE account, a locked copy of your settings goes to our server, as explained above.
+- **On your PC:** your settings, the programs you chose to close together, and your last cleanup. With game mode on, it also keeps the file name of the last game it freed memory for. That name stays on your PC. Folder: `%APPDATA%\Whisk`.
+- **What goes out:** only the update check. With the 7ZONE account, a locked copy of your settings goes to our server, and with Send feedback, your message goes too, both as explained above.
 
 ### Tikko
 
 - **On your PC:** for the programs on your list only, the name, where the program is and the time you used it. It doesn't save window titles or what you type. Folder: `%APPDATA%\Tikko`.
-- **What goes out:** only the update check. With the 7ZONE account, a locked copy of your settings, list and times goes to our server, as explained above.
+- **What goes out:** only the update check. With the 7ZONE account, a locked copy of your settings, list and times goes to our server, and with Send feedback, your message goes too, both as explained above.
 
 ### After Effects plug-ins
 
@@ -137,7 +137,7 @@ Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte �
 
 - **No seu PC:** seus avisos, webhooks do Discord, histórico de avisos (com trechos de mensagens) e os logins das redes que você conecta. Pasta: `%APPDATA%\VGen Notifier`. Desde a versão 2.16, os webhooks são criptografados. Os cookies de login **não são**: quem usar a sua conta do Windows pode copiá-los. Atualizou da 2.15? A cópia de segurança feita nessa atualização ainda tem os webhooks antigos legíveis, até duas cópias mais novas a substituírem.
 - **O que sai:** o Flare abre as redes que você adicionou, com o seu próprio login, para ler as novidades. Se você usa o Discord, cada aviso vai para o webhook que você escolheu, com trechos de mensagens privadas se você ligou esses avisos.
-- **Com a conta 7ZONE:** uma cópia trancada dos seus ajustes vai para o nosso servidor, como explicado acima.
+- **O que vem para nós:** com a conta 7ZONE, uma cópia trancada dos seus ajustes vai para o nosso servidor e, com o Enviar feedback, a sua mensagem também, como explicado acima.
 - **Apagar tudo:** desinstale e marque **Apagar também meus ajustes e login**. Desde a versão 2.16, isso inclui as cópias de segurança. A conta 7ZONE é apagada à parte, dentro do app.
 
 ### Nowbar
@@ -147,13 +147,13 @@ Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte �
 
 ### Whisk
 
-- **No seu PC:** ajustes, os programas que você escolheu fechar junto e a última limpeza. Pasta: `%APPDATA%\Whisk`.
-- **O que sai:** só a consulta de atualização. Com a conta 7ZONE, uma cópia trancada dos seus ajustes vai para o nosso servidor, como explicado acima.
+- **No seu PC:** ajustes, os programas que você escolheu fechar junto e a última limpeza. Com o modo jogo ligado, ele também guarda o nome do arquivo do último jogo para o qual liberou memória. Esse nome fica no seu PC. Pasta: `%APPDATA%\Whisk`.
+- **O que sai:** só a consulta de atualização. Com a conta 7ZONE, uma cópia trancada dos seus ajustes vai para o nosso servidor e, com o Enviar feedback, a sua mensagem também, como explicado acima.
 
 ### Tikko
 
 - **No seu PC:** só dos programas da sua lista, o nome, onde o programa está e o tempo de uso. Não salva título de janela nem o que você digita. Pasta: `%APPDATA%\Tikko`.
-- **O que sai:** só a consulta de atualização. Com a conta 7ZONE, uma cópia trancada dos seus ajustes, da sua lista e dos seus tempos vai para o nosso servidor, como explicado acima.
+- **O que sai:** só a consulta de atualização. Com a conta 7ZONE, uma cópia trancada dos seus ajustes, da sua lista e dos seus tempos vai para o nosso servidor e, com o Enviar feedback, a sua mensagem também, como explicado acima.
 
 ### Plug-ins de After Effects
 
