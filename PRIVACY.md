@@ -4,7 +4,7 @@
 
 ## English
 
-*Updated December 22, 2026. One page for all our apps. Rittomi sends us nothing. Flare, Nowbar, Whisk and Tikko don't either, unless you sign in to the optional 7ZONE account or click Send feedback. The After Effects plug-ins, Nexus and Flow do use our servers, and each one is explained below.*
+*Updated December 22, 2026. One page for all our apps. Rittomi, Flare, Nowbar, Whisk and Tikko send us nothing, unless you sign in to the optional 7ZONE account or click Send feedback. The After Effects plug-ins, Nexus and Flow do use our servers, and each one is explained below.*
 
 ### True for every app here
 
@@ -16,7 +16,7 @@
 
 ### 7ZONE account (optional)
 
-Every app here works without it. If you never sign in, nothing in this part is sent. It's in Flare since version 2.17, in Nowbar since version 1.7, in Whisk and Tikko since version 1.1 and in Nexus since version 2.7. It is separate from Flow, from the Discord sign-in inside Nexus and from your plug-in license.
+Every app here works without it. If you never sign in, nothing in this part is sent. It's in Flare since version 2.17, in Nowbar since version 1.7, in Whisk and Tikko since version 1.1, in Nexus since version 2.7 and in Rittomi and Rittomi Studio since version 0.1.1. It is separate from Flow, from the Discord sign-in inside Nexus and from your plug-in license.
 
 - **What it's for:** a copy of your settings, so they come back on a new PC. You sign in with a code sent to your email, with no password. One sign-in works for every app on that PC.
 - **What we can't read:** your settings, your times from Tikko, your name and the picture you picked. They're encrypted on your PC before they're sent, and the key never reaches us.
@@ -26,6 +26,7 @@ Every app here works without it. If you never sign in, nothing in this part is s
   - **Nowbar:** your profiles and options, and your own cover image if it's up to 120 KB.
   - **Whisk:** the language, automatic cleaning and its limit, closing programs together and that list (name and folder of each program), game mode (on or off), and automatic updates.
   - **Tikko:** your options, your daily goals, your list of programs (name, folder and color) and the time in each program per day, active and idle. The times of all your PCs are added up. Times from before you signed in go too.
+  - **Rittomi and Rittomi Studio:** one copy for both, with the language, preferences, shortcuts, effect presets, recent colors, export format, your choices for the scene, effects, reactions and items that fall on screen, and the names of your Twitch and YouTube channels. Never characters, sounds, accessories, voice and expression calibration, which webcam and mic you use, or the Twitch and YouTube logins.
   - **Nexus:** the panel's layout, your favorites, presets, palettes and options. Never logins, webhooks, notes, game saves or the browser history.
 - **Recovery code:** it opens your copy on a new PC. We show it once and never have it. If you lose it, a PC that is still signed in can make a new one. With no code and no signed-in PC, nobody can open the copy, not even us, and you start over. What's on your PC stays there.
 - **Emails we send:** the sign-in code, a warning about each new sign-in (with the PC, the IP address and the approximate place) and two warnings before an unused account is deleted. They go out through Zoho Mail. The place comes from Cloudflare, which sits in front of our server.
@@ -35,6 +36,7 @@ Every app here works without it. If you never sign in, nothing in this part is s
 
 ### Rittomi and Rittomi Studio
 
+- **With the 7ZONE account:** a locked copy of your settings goes to our server, as explained above.
 - **On your PC:** your characters, settings and voice and expression calibration (saved as numbers, never as audio or photos). Folders: `%APPDATA%\7live` and `%APPDATA%\7live-cliente`. One of the files is a copy of the last character you opened, with its name and folder.
 - **Clean install or uninstall:** you can erase settings, the Twitch and YouTube login, the OBS link and temporary files. Your work always stays: characters, Auto-Save, recovery files, sounds, accessories and that last-character copy. Delete the folders by hand if you want them gone. With both apps installed, the settings they share stay too.
 - **Webcam and mic:** processed on your PC. We don't upload or record them. Since version 0.0.9, Rittomi only turns the webcam on when you click to use it. If you already used it before, that stays as it was.
@@ -96,7 +98,7 @@ The [7ZONE policy](https://7zone.com.br/privacidade) also covers our sites. If t
 
 ## Português
 
-*Atualizado em 22 de dezembro de 2026. Uma página só para todos os nossos apps. O Rittomi não envia nada para nós. Flare, Nowbar, Whisk e Tikko também não, a não ser que você entre na conta 7ZONE, que é opcional, ou envie um feedback. Os plug-ins de After Effects, o Nexus e o Flow usam nossos servidores, e cada um está explicado abaixo.*
+*Atualizado em 22 de dezembro de 2026. Uma página só para todos os nossos apps. Rittomi, Flare, Nowbar, Whisk e Tikko não enviam nada para nós, a não ser que você entre na conta 7ZONE, que é opcional, ou envie um feedback. Os plug-ins de After Effects, o Nexus e o Flow usam nossos servidores, e cada um está explicado abaixo.*
 
 ### Vale para todos os apps daqui
 
@@ -108,7 +110,7 @@ The [7ZONE policy](https://7zone.com.br/privacidade) also covers our sites. If t
 
 ### Conta 7ZONE (opcional)
 
-Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte é enviado. Ela está no Flare desde a versão 2.17, na Nowbar desde a versão 1.7, no Whisk e no Tikko desde a versão 1.1 e no Nexus desde a versão 2.7. É separada do Flow, do login do Discord que existe dentro do Nexus e da licença dos plug-ins.
+Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte é enviado. Ela está no Flare desde a versão 2.17, na Nowbar desde a versão 1.7, no Whisk e no Tikko desde a versão 1.1, no Nexus desde a versão 2.7 e no Rittomi e no Rittomi Studio desde a versão 0.1.1. É separada do Flow, do login do Discord que existe dentro do Nexus e da licença dos plug-ins.
 
 - **Para que serve:** guardar uma cópia dos seus ajustes, para eles voltarem num PC novo. Você entra com um código enviado ao seu e-mail, sem senha. Entrou uma vez, vale para todos os apps daquele PC.
 - **O que não conseguimos ler:** seus ajustes, seus tempos do Tikko, seu nome e a figura que você escolheu. Eles são criptografados no seu PC antes de sair, e a chave nunca chega até nós.
@@ -118,6 +120,7 @@ Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte �
   - **Nowbar:** seus perfis e opções, e a sua própria imagem de capa, se tiver até 120 KB.
   - **Whisk:** o idioma, a limpeza automática e o limite dela, fechar programas junto e essa lista (nome e pasta de cada programa), o modo jogo (ligado ou não), e a atualização automática.
   - **Tikko:** suas opções, suas metas do dia, sua lista de programas (nome, pasta e cor) e o tempo em cada programa por dia, ativo e parado. Os tempos de todos os seus PCs são somados. Os tempos de antes de você entrar também vão.
+  - **Rittomi e Rittomi Studio:** uma cópia só para os dois, com o idioma, as preferências, os atalhos, as predefinições de efeitos, as cores recentes, o formato de exportação, suas escolhas de cena, efeitos, reações e itens que caem na tela, e os nomes dos seus canais da Twitch e do YouTube. Nunca personagens, sons, acessórios, a calibração de voz e de expressões, qual webcam e microfone você usa, nem os logins da Twitch e do YouTube.
   - **Nexus:** o layout do painel, seus favoritos, presets, paletas e opções. Nunca os logins, os webhooks, as notas, o progresso dos jogos nem o histórico do navegador.
 - **Código de recuperação:** ele abre a sua cópia num PC novo. Mostramos uma vez só e nunca ficamos com ele. Se perder, um PC que ainda esteja conectado cria outro. Sem o código e sem nenhum PC conectado, ninguém consegue abrir a cópia, nem nós, e você começa do zero. O que está no seu PC continua lá.
 - **E-mails que enviamos:** o código de entrada, um aviso de cada acesso novo (com o PC, o endereço IP e o local aproximado) e dois avisos antes de apagar uma conta parada. Eles saem pelo Zoho Mail. O local vem da Cloudflare, que fica na frente do nosso servidor.
@@ -127,6 +130,7 @@ Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte �
 
 ### Rittomi e Rittomi Studio
 
+- **Com a conta 7ZONE:** uma cópia trancada dos seus ajustes vai para o nosso servidor, como explicado acima.
 - **No seu PC:** personagens, ajustes e a calibração de voz e de expressões (salva como números, nunca como áudio ou foto). Pastas: `%APPDATA%\7live` e `%APPDATA%\7live-cliente`. Um dos arquivos é uma cópia do último personagem aberto, com o nome e a pasta dele.
 - **Instalação limpa ou desinstalar:** dá para apagar ajustes, o login da Twitch e do YouTube, o link do OBS e arquivos temporários. Seu trabalho sempre fica: personagens, Auto-Save, arquivos de recuperação, sons, acessórios e essa cópia do último personagem. Se quiser tirar tudo, apague as pastas à mão. Com os dois apps instalados, os ajustes que eles dividem também ficam.
 - **Webcam e microfone:** processados no seu PC. Não enviamos nem gravamos. Desde a versão 0.0.9, o Rittomi só liga a webcam quando você clica para usar. Para quem já usava antes, continua como estava.
