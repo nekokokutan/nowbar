@@ -43,10 +43,9 @@ That's it. Keep Nowbar open while you stream, it can sit in the tray. Play a son
 ## ✦ Good to know
 
 - **Where the music comes from:** whatever Windows lists as "now playing", the same thing you see on the volume popup. Pick one app or let it follow any of them.
-
-- **7ZONE account (optional):** sign in with a code sent to your email, no password, and your profiles come back on any PC. Your settings are locked on your PC before they're uploaded, and not even we can read them. Save your recovery code: without it, or another signed-in PC, the copy can't be recovered, not even by us. What's on your PC stays there.
-
+- **7ZONE account (optional):** sign in with a code sent to your email, no password, and your profiles come back on any PC. One sign-in is enough for all our apps that have the account. Your settings are locked on your PC before they're uploaded, and not even we can read them. Save your recovery code: without it, or another signed-in PC, the copy can't be recovered, not even by us. What's on your PC stays there.
 - **Light on your PC:** when nothing is showing the card and the panel is closed, Nowbar rests, then wakes up right away with the right song. In our test, sitting in the tray with music playing, memory went from 550 MB to 148 MB and the processor stayed almost idle. If OBS was open before Nowbar, click **Refresh** on the source once.
+- **More from us:** our other apps are in **Settings**. Rest the mouse on an icon to see what it does.
 
 <details>
 <summary><b>More: Liner, profiles, tray and updates</b></summary>
