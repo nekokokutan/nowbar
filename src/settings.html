@@ -261,11 +261,14 @@
   :root.max .rz { display: none; }
   #wMax .two, :root.max #wMax .one1 { display: none; } :root.max #wMax .two { display: inline; }
 
+  #conta { flex: none; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); --conta-cor: var(--tint); } #conta[hidden], #conta:empty { display: none; }
+
   /* narrow window: the sidebar keeps only the icons (names show as tips) */
   @container win (width < 860px) {
     #side, #main, #toast { --side: 52px; }
     #brand { padding: 0 6px; } #brand span, .tab span, #np div, #updPill span { display: none; }
     .tab { justify-content: center; padding: 0; gap: 0; }
+    #conta .txt { display: none; } #conta .conta { justify-content: center; }
     #np { padding: 0; background: none; } #np:hover { background: none; }
     #updPill { width: 32px; margin: 8px auto 2px; }
     #updPill.busy { background: radial-gradient(circle, #3a3338 12px, transparent 12.5px), conic-gradient(var(--acc-hi) var(--done), rgba(214,51,127,.3) var(--done)); }
@@ -295,6 +298,7 @@
   </nav>
   <button id="updPill"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4.500v11M7.500 11.500 12 16l4.500-4.500M5.500 19.500h13"/></svg><span></span></button>
   <button id="np"><span id="npArt"></span><div><b class="one" id="npT"></b><small class="one" id="npA"></small></div></button>
+  <div id="conta"></div>
 </aside>
 
 <div id="main">
@@ -1325,5 +1329,8 @@
     status(); updGet(); setInterval(() => document.hidden || updGet(), 4000);
   })();
 </script>
+<script src="/conta/cartao.js"></script>
+<script src="/conta/conta-nowbar-ui.js"></script>
+<script src="/conta/canto.js"></script>
 </body>
 </html>

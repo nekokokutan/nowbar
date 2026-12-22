@@ -28,7 +28,7 @@ import webbrowser
 
 import ed25519
 
-VERSION = "1.6.0"
+VERSION = "1.7.0"
 MANIFEST = os.environ.get("NPW_UPDATE_MANIFEST") or "https://raw.githubusercontent.com/nekokokutan/ae-plugins/main/version.json"
 REPO = "https://github.com/nekokokutan/nowbar"
 RELEASES = REPO + "/releases/latest"

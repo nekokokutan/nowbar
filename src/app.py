@@ -14,6 +14,7 @@ import winreg
 import zlib
 from ctypes import wintypes
 
+import conta_nowbar
 import installer
 import server
 import updater
@@ -417,6 +418,9 @@ class Api:
     """Called from settings.html (frameless window has no native resize borders)."""
     _before = None  # place and size before filling the screen
 
+    def account(self, name, arg=None):
+        return conta_nowbar.call(name, arg)
+
     def get_size(self):
         return [window.width, window.height]
 
@@ -510,6 +514,7 @@ def main():
     window.events.loaded += lambda: window_visible or rest_panel(True)
     no_mica()
     stay_hidden()
+    conta_nowbar.start(lambda: window, see_through)
     webview.start()
     # all windows gone (should not happen: closing returns False), keep tray alive
     threading.Event().wait()

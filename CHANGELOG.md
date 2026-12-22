@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.0 (2026-12-22)
+
+- 7ZONE account, optional: your profiles and settings are saved and come back on any PC.
+- Sign in with a code sent to your email, no password. One sign-in works for all our apps on this PC.
+- Your settings are locked on your PC before they go up. Not even we can read them.
+- Keep the recovery code it shows you: without it, or another signed-in PC, the saved copy can't be opened.
+- Your account is at the bottom left. Click the name or the picture to change it.
+- Prefer no account? Nowbar works the same without it.
+- Not tested yet: how fast the email code arrives outside Gmail.
+
 ## 1.6.0 (2026-12-22)
 
 - Nowbar now rests when nobody is showing the card, and wakes up right away with the right song. Nothing to set up.

@@ -6,7 +6,7 @@
 
 <p align="center">
   Play music in Spotify, YouTube or any player Windows can see. Nowbar shows the song, the cover and the time<br>
-  on your stream, with the look you pick. One Windows .exe, no account, free and open source.
+  on your stream, with the look you pick. One Windows .exe, no account needed, free and open source.
 </p>
 
 <p align="center">
@@ -44,6 +44,8 @@ That's it. Keep Nowbar open while you stream, it can sit in the tray. Play a son
 
 - **Where the music comes from:** whatever Windows lists as "now playing", the same thing you see on the volume popup. Pick one app or let it follow any of them.
 
+- **7ZONE account (optional):** sign in with a code sent to your email, no password, and your profiles come back on any PC. Your settings are locked on your PC before they're uploaded, and not even we can read them. Save your recovery code: without it, or another signed-in PC, the copy can't be recovered, not even by us. What's on your PC stays there.
+
 - **Light on your PC:** when nothing is showing the card and the panel is closed, Nowbar rests, then wakes up right away with the right song. In our test, sitting in the tray with music playing, memory went from 550 MB to 148 MB and the processor stayed almost idle. If OBS was open before Nowbar, click **Refresh** on the source once.
 
 <details>
@@ -63,8 +65,8 @@ That's it. Keep Nowbar open while you stream, it can sit in the tray. Play a son
 
 - **Who makes it:** [Neko_Kokutan](https://github.com/nekokokutan), part of [7ZONE](https://7zone.com.br). It's open source, so anyone can read [the code](src).
 - **What it reads:** the song Windows says is playing, and how loud the sound is, to move the bars. It doesn't record sound. With Liner open, it also reads Liner's own files and never changes them.
-- **What it connects to:** GitHub for updates, Google Fonts for the letters, and, for some Liner songs, the site that hosts the cover picture.
-- **What stays on your PC:** your profiles and settings, in `%APPDATA%\NowPlayingWidget` (the folder kept an old name). No account, no sign-in. The card's link is on `127.0.0.1`, which only your own PC can open.
+- **What it connects to:** GitHub for updates, Google Fonts for the letters, and, for some Liner songs, the site that hosts the cover picture. If you sign in to the optional 7ZONE account, also our server.
+- **What stays on your PC:** your profiles and settings, in `%APPDATA%\NowPlayingWidget` (the folder kept an old name). It works without an account. If you choose to sign in, a locked copy of them goes to our server. The card's link is on `127.0.0.1`, which only your own PC can open.
 - **Updates:** the version list sits in our [ae-plugins](https://github.com/nekokokutan/ae-plugins) repo, shared by our apps. A new .exe only gets installed if its SHA-256 matches that list and the entry carries our signature.
 - **Your data:** what each app keeps, what goes online and how to delete it, in plain words, is in [Privacy](PRIVACY.md#nowbar).
 
@@ -87,6 +89,7 @@ python app.py
 - `widget.html` is the OBS page. `settings.html` is the panel.
 - `liner_idb.py` and `liner_state.py` read Liner's state, read-only.
 - `updater.py` checks `version.json` (key `widget`) in [nekokokutan/ae-plugins](https://github.com/nekokokutan/ae-plugins) and swaps the .exe after checking the signature (`ed25519.py`) and the SHA-256.
+- `conta_nowbar.py`, `conta.py`, `ajustes.py` and `janela.py` are the optional account: encryption, settings copy and sign-in window.
 - `installer.py` and `setup.html` are the install, repair and uninstall screens, inside the same .exe.
 - `build.bat` builds the .exe with PyInstaller (one file, windowed) into `dist\`.
 

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>7ZONE</title>
+<style>
+  /* same frame and controls as Nowbar; the color is the one of the app that opened it */
+  :root { color-scheme: dark; --bg: #1b1a1c; --card: rgba(255,255,255,.055); --fill: rgba(255,255,255,.1); --fill-2: rgba(255,255,255,.16); --field: rgba(0,0,0,.28); --edge: rgba(255,255,255,.12);
+    --text: rgba(255,255,255,.93); --text-2: rgba(255,255,255,.64); --line: rgba(255,255,255,.085); --red: #ff7a72; --spring: cubic-bezier(.2,.9,.25,1);
+    --acc: #f7a02b; --acc-hi: #ffb347; --on: #231300; --tint: #ffb545; --glow: 247,160,43; font: 400 13px/18px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  :root[data-app=nowbar] { --acc: #d6337f; --acc-hi: #e2468f; --on: #fff; --tint: #ff8fc0; --glow: 214,51,127; }
+  :root[data-app=tikko] { --acc: #2fc79d; --acc-hi: #48d6ae; --on: #00231a; --tint: #6fe7c6; --glow: 47,199,157; }
+  :root[data-app=whisk] { --acc: #d9dee8; --acc-hi: #eceff5; --on: #17191e; --tint: #e2e6ee; --glow: 160,172,194; }
+  :root:is([data-app=rittomi], [data-app=rittomistudio]) { --acc: #7a4be8; --acc-hi: #8b5ff2; --on: #fff; --tint: #bfa6ff; --glow: 122,75,232; }
+  :root[data-app=nexus] { --acc: #2a6fe8; --acc-hi: #3b7ff5; --on: #fff; --tint: #8fbcff; --glow: 42,111,232; }
+  * { box-sizing: border-box; margin: 0; }
+  html { height: 100%; overflow: hidden; background: transparent; }
+  html::before { content: ""; position: fixed; inset: 24px; z-index: -1; border-radius: 28px; corner-shape: superellipse(1.4); background: radial-gradient(300px 190px at 50% 92px, rgba(var(--glow),.17), transparent) var(--bg); box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 2px 5px rgba(0,0,0,.22), 0 8px 20px rgba(0,0,0,.34); }
+  body { position: absolute; inset: 24px; overflow: hidden; color: var(--text); user-select: none; border-radius: 28px; corner-shape: superellipse(1.4); }
+  #edge { position: absolute; inset: 0; z-index: 9; pointer-events: none; border-radius: 28px; corner-shape: superellipse(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+  button, input { font: inherit; color: inherit; } button { border: 0; background: none; padding: 0; }
+  :focus { outline: none; } :focus-visible { outline: 3px solid rgba(var(--glow),.75); outline-offset: 1px; }
+  svg { display: block; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+  #bar { position: absolute; z-index: 5; inset: 0 0 auto; height: 52px; display: flex; justify-content: flex-end; padding: 10px; -webkit-app-region: drag; }
+  .wb { width: 32px; height: 32px; border-radius: 16px; display: grid; place-items: center; color: var(--text-2); -webkit-app-region: no-drag; } .wb svg { width: 12px; height: 12px; stroke-width: 1.4; } .wb:hover { background: #c42b1c; color: #fff; }
+  #back { margin-right: auto; visibility: hidden; } #back.on { visibility: visible; } #back:hover { background: var(--fill); color: var(--text); }
+  section { position: absolute; inset: 0; padding: 60px 36px 28px; display: none; flex-direction: column; align-items: center; text-align: center; }
+  section.on { display: flex; animation: in .3s var(--spring); } @keyframes in { from { opacity: 0; transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; transition-duration: .01s !important; } }
+  .logo { width: 76px; height: 76px; }
+  h1 { font-size: 22px; line-height: 28px; font-weight: 600; margin-top: 18px; text-wrap: balance; } p { color: var(--text-2); margin-top: 6px; max-width: 320px; text-wrap: pretty; } p b { color: var(--text); font-weight: 600; user-select: text; overflow-wrap: anywhere; }
+  form { width: 100%; margin-top: 24px; display: grid; gap: 12px; }
+  .in { width: 100%; height: 46px; border-radius: 14px; corner-shape: superellipse(1.3); border: 1px solid var(--edge); background: var(--field); padding: 0 16px; font-size: 15px; user-select: text; } .in:focus { outline: 3px solid rgba(var(--glow),.6); outline-offset: 0; border-color: transparent; }
+  ::placeholder { color: rgba(255,255,255,.5); }
+  .btn { height: 34px; padding: 0 16px; border-radius: 17px; background: var(--fill); white-space: nowrap; } .btn:hover { background: var(--fill-2); }
+  .btn.main { width: 100%; height: 46px; border-radius: 23px; background: var(--acc); color: var(--on); font-weight: 600; font-size: 15px; } .btn.main:hover { background: var(--acc-hi); } .btn:active { transform: scale(.985); }
+  .btn:disabled { opacity: .4; pointer-events: none; } .btn.wait:disabled { opacity: .7; } .busy :is(.btn, .link) { pointer-events: none; }
+  .link { color: var(--tint); border-radius: 5px; } .link:hover { text-decoration: underline; } .link:disabled { color: var(--text-2); text-decoration: none; }
+  #again { margin-top: 6px; } .err { color: var(--red); min-height: 18px; font-size: 12px; } .foot { margin-top: auto; font-size: 12px; line-height: 16px; } .foot p { margin-top: 0; }
+  /* six boxes over a single field: pasting, backspace and screen readers work as in a plain field */
+  #boxes { position: relative; display: grid; grid-template-columns: repeat(6,1fr); gap: 8px; } #boxes i { height: 58px; border-radius: 15px; corner-shape: superellipse(1.3); background: var(--field); border: 1px solid var(--edge); font: 600 26px/56px "Segoe UI Variable Display","Segoe UI",sans-serif; font-variant-numeric: tabular-nums; transition: background .15s; }
+  #boxes i.f { background: rgba(var(--glow),.14); border-color: rgba(var(--glow),.4); } #boxes:focus-within i.now { outline: 3px solid rgba(var(--glow),.6); }
+  #code { position: absolute; inset: 0; width: 100%; opacity: 0; z-index: 2; } #boxes.bad { animation: shake .32s; } @keyframes shake { 25% { transform: translateX(-6px); } 60% { transform: translateX(5px); } }
+  #key { width: 100%; margin-top: 20px; display: grid; grid-template-columns: repeat(3,1fr); gap: 14px 0; padding: 20px 8px; border-radius: 18px; corner-shape: superellipse(1.4); background: rgba(var(--glow),.12); box-shadow: inset 0 0 0 1px rgba(var(--glow),.28); font: 600 19px/24px "Cascadia Mono", Consolas, monospace; letter-spacing: 1px; user-select: text; }
+  p.warn { color: var(--text); font-size: 14px; line-height: 20px; }
+  .two { display: flex; gap: 8px; margin-top: 12px; }
+  label.row { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 16px; border-radius: 14px; background: var(--card); margin: 16px 0 12px; } label.row span { flex: 1; }
+  .switch { appearance: none; position: relative; width: 40px; height: 24px; border-radius: 12px; background: var(--fill-2); flex: none; transition: background .2s; } .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 20px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .3s var(--spring); } .switch:checked { background: var(--acc); } .switch:checked::after { transform: translateX(14px); }
+  .apps { display: flex; gap: 14px; margin: 28px 0 4px; } .apps div { position: relative; } .apps img { width: 48px; height: 48px; display: block; }
+  .apps div::after { content: "✓"; position: absolute; right: -5px; bottom: -5px; width: 19px; height: 19px; border-radius: 50%; background: #30b158; color: #fff; border: 2px solid var(--bg); font: 700 10px/15px "Segoe UI",sans-serif; animation: pop .4s var(--spring) backwards; } .apps div:nth-child(2)::after { animation-delay: .07s; } .apps div:nth-child(3)::after { animation-delay: .14s; } .apps div:nth-child(4)::after { animation-delay: .21s; } @keyframes pop { from { transform: scale(0); } }
+  .quiet { margin-top: 6px; padding: 8px 14px; border-radius: 99px; font-size: 13px; line-height: 17px; color: var(--text-2); } .quiet:hover { color: var(--text); background: rgba(255,255,255,.07); }
+  .stack { width: 100%; margin-top: auto; display: grid; gap: 14px; justify-items: center; }
+  .opt { width: 100%; padding: 14px 16px; border-radius: 14px; background: var(--card); text-align: left; margin-top: 10px; } .opt b { display: block; font-weight: 600; } .opt span { color: var(--text-2); font-size: 12px; line-height: 16px; display: block; margin-top: 2px; } button.opt:hover { background: var(--fill); }
+  /* signed-in PCs */
+  h2 { width: 100%; text-align: left; font-size: 13px; line-height: 17px; font-weight: 600; margin: 16px 0 8px 4px; } h1 { overflow-wrap: anywhere; }
+  #list { width: 100%; flex: 0 1 auto; overflow-y: auto; scrollbar-width: none; min-height: 0; display: grid; gap: 8px; align-content: start; } .pc { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--card); text-align: left; } .pc div { flex: 1; min-width: 0; } .pc b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pc small { display: block; font-size: 12px; line-height: 16px; color: var(--text-2); } .pc em { font-style: normal; color: var(--tint); font-size: 12px; } .pc .btn { height: 28px; padding: 0 13px; }
+  .btn.arm { background: #c42b1c; color: #fff; }
+</style>
+</head>
+<body>
+<div id="edge"></div>
+<div id="bar"><button class="wb" id="back"><svg viewBox="0 0 12 12"><path d="M7.500 2l-4 4 4 4"/></svg></button><button class="wb" id="x"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></div>
+
+<section id="mail"><img class="logo app" alt=""><h1 data-t="mailT"></h1><p data-t="mailD"></p>
+  <form id="fMail" novalidate><input class="in" id="email" type="email" autocomplete="email" maxlength="254" spellcheck="false" data-p="mailP"><button class="btn main" data-t="send"></button><div class="err" role="alert"></div></form>
+  <div class="foot"><p data-t="mailF"></p><button class="quiet" id="noLogin" data-t="noLogin"></button></div></section>
+
+<section id="otp"><img class="logo app" alt=""><h1 data-t="otpT"></h1><p id="otpD"></p>
+  <form id="fOtp"><div id="boxes"><i></i><i></i><i></i><i></i><i></i><i></i><input id="code" inputmode="numeric" autocomplete="one-time-code" data-a="otpT"></div><div class="err" role="alert"></div></form>
+  <button class="link" id="again"></button><div class="foot"><p data-t="otpF"></p></div></section>
+
+<section id="save"><h1 style="margin-top:0" data-t="saveT"></h1><p class="warn" data-t="saveD"></p><div id="key"></div>
+  <div class="two"><button class="btn" id="copy" data-t="copy"></button><button class="btn" id="file" data-t="file"></button></div>
+  <div class="stack" style="gap:0"><div class="err" role="alert"></div><label class="row"><span data-t="kept"></span><input type="checkbox" class="switch" id="kept"></label><button class="btn main" id="saved" data-t="next" disabled></button></div></section>
+
+<section id="open"><img class="logo app" alt=""><h1 data-t="openT"></h1><p data-t="openD"></p>
+  <form id="fOpen"><input class="in" id="rec" autocomplete="off" spellcheck="false" maxlength="40" placeholder="XXXX XXXX XXXX XXXX XXXX XXXX" data-a="openT" style="text-align:center;font-family:'Cascadia Mono',Consolas,monospace;font-size:14px;text-transform:uppercase;padding:0 8px"><button class="btn main" data-t="openGo"></button><div class="err" role="alert"></div></form>
+  <button class="link" id="toLost" data-t="lost"></button></section>
+
+<section id="lost"><h1 style="margin-top:0" data-t="lostT"></h1><p data-t="lostD"></p><div style="height:14px"></div>
+  <div class="opt"><b data-t="lostA"></b><span data-t="lostAD"></span></div><button class="opt" id="zero"><b data-t="lostB"></b><span data-t="lostBD"></span></button><div class="err" role="alert" style="margin-top:10px"></div></section>
+
+<section id="name"><img class="logo app" alt=""><h1 data-t="nameT"></h1><p data-t="nameD"></p>
+  <form id="fName" novalidate><input class="in" id="who" autocomplete="nickname" maxlength="120" spellcheck="false" data-p="nameP"><button class="btn main" data-t="next"></button><div class="err" role="alert"></div></form>
+  <button class="link" id="skip" data-t="skip"></button></section>
+
+<section id="done"><img class="logo app" alt=""><h1 id="doneT"></h1><p id="doneD"></p><div class="apps"></div>
+  <div class="stack"><p data-t="doneF" style="margin:0;font-size:12px;line-height:16px"></p><button class="btn main" id="finish" data-t="start"></button></div></section>
+
+<section id="pcs"><h1 style="margin-top:0" data-t="accT"></h1><form id="fNick" style="margin-top:14px"><input class="in" id="nick" autocomplete="off" maxlength="120" spellcheck="false" data-p="nameP" style="height:40px;text-align:center"></form><h2 data-t="pcsT"></h2><div id="list"></div><div class="err" role="alert" style="margin-top:8px"></div>
+  <div class="stack" style="gap:12px;padding-top:12px"><button class="link" id="renew" data-t="renew"></button><button class="btn" id="outAll"></button><button class="link" id="del" style="color:var(--red)"></button></div></section>
+
+<script>
+const NAMES = { flare: 'Flare', nowbar: 'Nowbar', tikko: 'Tikko', whisk: 'Whisk', nexus: 'Nexus', rittomi: 'Rittomi', rittomistudio: 'Rittomi Studio' };
+const TX = {
+  pt: { mailT: 'Entre na sua conta 7ZONE', mailD: 'Seus ajustes ficam guardados e voltam em qualquer PC. Sem senha: mandamos um código no seu e-mail.', mailP: 'Seu e-mail', send: 'Receber código', mailF: 'É opcional. O {a} funciona igual sem conta.', noLogin: 'Continuar sem login',
+    otpT: 'Digite o código', otpD: 'Mandamos seis números para {e}', otpF: 'Não chegou? Olhe a caixa de spam.', again: 'Mandar outro código', againIn: 'Mandar outro em {s} s',
+    saveT: 'Guarde este código', saveD: 'Sem ele e sem outro PC conectado, a cópia dos seus ajustes não pode ser recuperada, nem por nós.', copy: 'Copiar', copied: 'Copiado', file: 'Salvar arquivo', kept: 'Já guardei', next: 'Continuar',
+    openT: 'Bem-vindo de volta', openD: 'Digite o código de recuperação que você guardou. Ele traz seu nome e seus ajustes para este PC.', openGo: 'Abrir meus ajustes', lost: 'Perdi o código',
+    lostT: 'Perdeu o código?', lostD: 'Seus ajustes estão trancados. Só o código ou um PC que já entrou na conta abre.', lostA: 'Tem um PC que já entrou na conta?', lostAD: 'Nele, abra Ajustes, Conta e gere um código novo.', lostB: 'Começar do zero', lostBD: 'Apaga a cópia guardada na conta. O que está neste PC continua.', sure: 'Apagar a cópia? Não tem volta. Clique de novo',
+    nameT: 'Como podemos te chamar?', nameD: 'Aparece só para você, em todos os apps. Dá para trocar quando quiser.', nameP: 'Seu nome ou apelido', skip: 'Agora não', doneT: 'Tudo certo', doneN: 'Tudo certo, {n}', backT: 'Bem-vindo de volta', backN: 'Bem-vindo de volta, {n}', accT: 'Minha conta', doneD: 'Você entrou como {e}', doneF: 'Vale para todos os apps da 7ZONE neste PC. A cada 3 meses pedimos um código novo.', start: 'Começar', back: 'Voltar', close: 'Fechar',
+    pcsT: 'PCs conectados', pcsD: 'Não reconhece algum? Tire da conta.', here: 'Este PC', renew: 'Gerar outro código de recuperação', out: 'Sair', outSure: 'Confirmar', outAll: 'Sair de todos os PCs', del: 'Apagar conta', delSure: 'Apaga a conta e a cópia no servidor. Não tem volta. Clique de novo', outAllSure: 'Sair de todos? Clique de novo',
+    e_email: 'Confira o e-mail.', e_closed: 'O login ainda está em teste e não aceita este e-mail.', e_wrong: 'Código errado. Confira os números.', e_expired: 'Este código venceu. Peça outro.', e_locked: 'Muitas tentativas. Espere {s} min e peça outro código.', e_wait: 'Muitos pedidos. Espere um pouco e tente de novo.', e_waitS: 'Muitos pedidos. Tente de novo em {s}.', sending: 'Enviando…', checking: 'Conferindo…', e_recovery: 'Código de recuperação errado. Confira as letras.', e_net: 'Sem conexão com a 7ZONE. Tente de novo.' },
+  en: { mailT: 'Sign in to your 7ZONE account', mailD: 'Your settings are kept safe and come back on any PC. No password: we email you a code.', mailP: 'Your email', send: 'Get a code', mailF: 'It is optional. {a} works the same without an account.', noLogin: 'Continue without signing in',
+    otpT: 'Enter the code', otpD: 'We sent six digits to {e}', otpF: 'Nothing yet? Check your spam folder.', again: 'Send another code', againIn: 'Send another in {s} s',
+    saveT: 'Save this code', saveD: 'Without it, or another signed-in PC, the copy of your settings can’t be recovered, not even by us.', copy: 'Copy', copied: 'Copied', file: 'Save file', kept: 'I saved it', next: 'Continue',
+    openT: 'Welcome back', openD: 'Enter the recovery code you saved. It brings your name and settings to this PC.', openGo: 'Open my settings', lost: 'I lost the code',
+    lostT: 'Lost the code?', lostD: 'Your settings are locked. Only the code or a PC that is already signed in opens them.', lostA: 'Is another PC already signed in?', lostAD: 'On that PC, open Settings, Account and create a new code.', lostB: 'Start over', lostBD: 'Deletes the copy kept in the account. What is on this PC stays.', sure: 'Delete the copy? This cannot be undone. Click again',
+    nameT: 'What should we call you?', nameD: 'Only you see it, in every app. You can change it anytime.', nameP: 'Your name or nickname', skip: 'Not now', doneT: 'All set', doneN: 'All set, {n}', backT: 'Welcome back', backN: 'Welcome back, {n}', accT: 'My account', doneD: 'You are signed in as {e}', doneF: 'It works for every 7ZONE app on this PC. Every 3 months we ask for a new code.', start: 'Get started', back: 'Back', close: 'Close',
+    pcsT: 'Signed-in PCs', pcsD: 'Do not recognize one? Sign it out.', here: 'This PC', renew: 'Create a new recovery code', out: 'Sign out', outSure: 'Confirm', outAll: 'Sign out of every PC', del: 'Delete account', delSure: 'Deletes the account and the server copy. This cannot be undone. Click again', outAllSure: 'Sign out everywhere? Click again',
+    e_email: 'Check the email address.', e_closed: 'Sign-in is still being tested and doesn’t accept this email.', e_wrong: 'Wrong code. Check the digits.', e_expired: 'This code expired. Ask for another.', e_locked: 'Too many tries. Wait {s} min and ask for another code.', e_wait: 'Too many requests. Wait a little and try again.', e_waitS: 'Too many requests. Try again in {s}.', sending: 'Sending…', checking: 'Checking…', e_recovery: 'Wrong recovery code. Check the letters.', e_net: 'Could not reach 7ZONE. Try again.' } };
+const $ = (s) => document.querySelector(s), $$ = (s) => document.querySelectorAll(s);
+let I = { app: 'flare', lang: 'pt', apps: [] }, email = '', name = '', fresh = false, here = '', busy = false, asked = '', until = 0, armed = false;
+const T = (k, v = {}) => (TX[I.lang][k] || TX[I.lang].e_net).replace('{a}', NAMES[I.app]).replace('{s}', v.s ?? '');
+const el = (tag, props) => Object.assign(document.createElement(tag), props);
+const put = (box, k) => { const [a, b] = T(k).split('{e}'); box.replaceChildren(a, el('b', { textContent: email }), b || ''); }; // the email goes in as text, never as HTML
+const span = (s) => (s < 90 ? `${s} s` : s < 5400 ? `${Math.ceil(s / 60)} min` : `${Math.ceil(s / 3600)} h`);
+const err = (k, v) => { if (k === 'wait' && v?.s) { k = 'waitS'; v = { s: span(v.s) }; } $$('.err').forEach((e) => (e.textContent = '')); if (k) $('#' + here + ' .err').textContent = T('e_' + k, v); };
+function go(s) {
+  here = s; armed = false; $$('section').forEach((e) => e.classList.toggle('on', e.id === s)); $('#back').classList.toggle('on', ['otp', 'lost'].includes(s)); err(); $('#zero b').textContent = T('lostB');
+  if (s === 'otp') { bad = false; $('#boxes').classList.remove('bad'); $('#code').value = ''; put($('#otpD'), 'otpD'); boxes(); } if (s === 'done') { put($('#doneD'), 'doneD'); const k = fresh ? 'done' : 'back'; $('#doneT').textContent = name ? T(k + 'N').replace('{n}', () => name) : T(k + 'T'); } if (s === 'name') $('#who').value = name; if (s === 'pcs') pcs();
+  const f = (s !== 'pcs' && $('#' + s + ' input:not([type=checkbox])')) || $('#' + s + ' .btn'); if (f && s !== 'pcs') f.focus();
+}
+function boxes() { const v = $('#code').value; $$('#boxes i').forEach((b, i) => { b.textContent = v[i] || ''; b.className = v[i] ? 'f' : i === v.length ? 'now' : ''; }); }
+function tick() { if ($('#again').classList.contains('wait')) return; const s = Math.ceil((until - Date.now()) / 1000), b = $('#again'); b.disabled = s > 0; b.textContent = s > 0 ? T('againIn', { s }) : T('again'); }
+async function call(fn, ...a) { if (busy) return null; busy = true; document.documentElement.classList.add('busy'); try { return await window.conta[fn](...a) || {}; } catch { return { error: 'net' }; } finally { busy = false; document.documentElement.classList.remove('busy'); } }
+// Locks the button on click and shows what is happening until the answer comes.
+async function hold(b, k, fn) { if (busy) return null; const old = b.textContent; b.disabled = true; b.classList.add('wait'); b.textContent = T(k); err(); try { return await fn(); } finally { b.disabled = false; b.classList.remove('wait'); b.textContent = old; } }
+async function send(b) { const r = await hold(b, 'sending', () => call('send', email, I.lang)); if (!r) return; if (r.error) return err(r.error, r); asked = email; until = Date.now() + 60000; go('otp'); tick(); }
+$('#fMail').onsubmit = (e) => { e.preventDefault(); email = $('#email').value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return err('email'); if (email.toLowerCase() === asked.toLowerCase() && Date.now() < until) return go('otp'); send($('#fMail .btn')); }; // went back and asked again: the code that was just sent still works
+$('#fOtp').onsubmit = (e) => e.preventDefault(); $('#again').onclick = () => send($('#again'));
+// The field is invisible over the boxes: the cursor always goes to the end and pasting replaces everything, so no digit lands in the middle.
+const end = () => { const c = $('#code'); if (c.selectionStart !== c.value.length || c.selectionEnd !== c.value.length) c.setSelectionRange(c.value.length, c.value.length); };
+for (const k of ['focus', 'click', 'mouseup', 'keyup', 'select']) $('#code').addEventListener(k, end);
+$('#code').addEventListener('keydown', (e) => { if (bad && (/^\d$/.test(e.key) || e.key === 'Backspace')) wipe(); end(); if (['ArrowLeft', 'ArrowUp', 'Home'].includes(e.key)) e.preventDefault(); });
+$('#code').addEventListener('paste', (e) => { e.preventDefault(); if ($('#code').readOnly) return; const s = e.clipboardData.getData('text'), n = /(?<!\d)\d{6}(?!\d)/.exec(s)?.[0] || s.replace(/\D/g, '').slice(0, 6); if (!n) return; bad = false; $('#code').value = n; $('#code').dispatchEvent(new Event('input')); });
+let bad = false; const wipe = () => { bad = false; $('#code').value = ''; $('#boxes').classList.remove('bad'); err(); boxes(); };
+$('#code').oninput = async () => {
+  const c = $('#code'); c.value = c.value.replace(/\D/g, '').slice(0, 6); boxes(); if (c.value.length < 6) return; err();
+  const f = $('#otp .foot p') || {}, was = f.textContent; c.readOnly = true; f.textContent = T('checking'); const r = await call('verify', email, c.value); c.readOnly = false; f.textContent = was; if (!r) return;
+  if (r.error) { if (r.error === 'expired') asked = ''; bad = true; $('#boxes').classList.remove('bad'); void $('#boxes').offsetWidth; $('#boxes').classList.add('bad'); return err(r.error, r); }
+  name = r.name || ''; fresh = r.next === 'save';
+  if (r.next === 'save') showKey(r.recovery); else go(r.next === 'open' ? 'open' : 'done');
+};
+function showKey(k) { $('#key').replaceChildren(...k.split(/[\s-]+/).map((g) => el('span', { textContent: g }))); $('#kept').checked = false; $('#saved').disabled = true; go('save'); }
+$('#copy').onclick = async () => { const r = await call('copy'); if (r && !r.error) { $('#copy').textContent = T('copied'); setTimeout(() => ($('#copy').textContent = T('copy')), 1600); } }; $('#file').onclick = () => call('file');
+$('#kept').onchange = (e) => ($('#saved').disabled = !e.target.checked);
+$('#saved').onclick = async () => { const r = await call('kept'); if (r) { if (r.next === 'open') go('open'); else if (r.error) err(r.error, r); else go(name ? 'done' : 'name'); } };
+$('#fName').onsubmit = async (e) => { e.preventDefault(); const r = await call('name', $('#who').value); if (r) { if (r.error) return err('net'); name = r.name; go('done'); } }; $('#skip').onclick = () => go('done');
+$('#fOpen').onsubmit = async (e) => { e.preventDefault(); const r = await hold($('#fOpen .btn'), 'checking', () => call('open', $('#rec').value)); if (r) { if (r.error) return err(r.error, r); name = r.name || ''; go('done'); } };
+$('#renew').onclick = async () => { const r = await call('renew'); if (r) { if (r.error) err('net'); else showKey(r.recovery); } };
+$('#toLost').onclick = () => go('lost'); $('#back').onclick = () => go(here === 'lost' ? 'open' : 'mail');
+$('#zero').onclick = async () => { if (!armed) { armed = true; $('#zero b').textContent = T('sure'); return; } const r = await call('reset'); if (r) { if (r.error) err(r.error, r); else showKey(r.recovery); } };
+// Name in the account: Enter or leaving the field saves; Esc restores it.
+const nick = $('#nick'); async function saveNick() { if (nick.value === name) return; const r = await call('name', nick.value); if (r && !r.error) name = nick.value = r.name; else if (r) { nick.value = name; err('net'); } }
+$('#fNick').onsubmit = (e) => { e.preventDefault(); nick.blur(); }; nick.onblur = saveNick; nick.onkeydown = (e) => { if (e.key === 'Escape') { e.stopPropagation(); nick.value = name; nick.blur(); } };
+async function pcs() {
+  nick.value = name;
+  $('#del').textContent = T('del'); $('#del').dataset.arm = '';
+  $('#outAll').textContent = T('outAll'); $('#outAll').classList.remove('arm'); const r = await call('devices'); if (!r) return; if (r.error) return err(r.error, r);
+  $('#list').replaceChildren(...r.devices.map((d) => {
+    const row = el('div', { className: 'pc' }), t = el('div', {}); row.append(t); t.append(el('b', { textContent: d.name }), el('small', { textContent: d.detail }));
+    if (d.here) t.firstChild.append(' ', el('em', { textContent: '· ' + T('here') }));
+    { const b = el('button', { className: 'btn', textContent: T('out') }); b.setAttribute('aria-label', `${T('out')}: ${d.name}`); b.onclick = async () => { if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = T('outSure'); return; } const x = await call('signOut', d.id); if (x) { if (x.error) err(x.error, x); else if (d.here) go('mail'); else pcs(); } }; row.append(b); }
+    return row;
+  }));
+}
+$('#outAll').onclick = async () => { const b = $('#outAll'); if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = T('outAllSure'); return; } const r = await call('signOutAll'); if (r) { if (r.error) err(r.error, r); else go('mail'); } };
+$('#del').onclick = async () => { const b = $('#del'); if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = T('delSure'); return; } const r = await call('remove'); if (r) { if (r.error) err('net'); else go('mail'); } };
+$('#x').onclick = $('#noLogin').onclick = $('#finish').onclick = () => window.conta.close();
+(async () => {
+  I = { ...I, ...(await window.conta.info()) }; const h = document.documentElement; h.dataset.app = I.app; h.lang = I.lang === 'en' ? 'en' : 'pt-BR';
+  $$('[data-t]').forEach((e) => (e.textContent = T(e.dataset.t))); $$('[data-p]').forEach((e) => { e.placeholder = T(e.dataset.p); e.setAttribute('aria-label', e.placeholder); }); $$('[data-a]').forEach((e) => e.setAttribute('aria-label', T(e.dataset.a)));
+  $$('.app').forEach((e) => (e.src = `icones/${I.app}.png`)); $('.apps').append(...I.apps.map((a) => { const d = el('div', {}); d.append(el('img', { src: `icones/${a}.png`, alt: NAMES[a] })); return d; }));
+  for (const [b, k] of [['#x', 'close'], ['#back', 'back']]) { $(b).title = T(k); $(b).setAttribute('aria-label', T(k)); }
+  email = I.email || ''; name = I.name || ''; $('#email').value = email; setInterval(tick, 500); if (I.recovery) showKey(I.recovery); else go(I.screen || 'mail');
+})();
+</script>
+</body>
+</html>
