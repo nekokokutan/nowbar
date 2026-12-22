@@ -198,6 +198,10 @@
   summary .ic { width: 12px; height: 12px; stroke-width: 2.2; color: var(--text-2); transition: transform .25s var(--spring); }
   details[open] summary .ic { transform: rotate(90deg); }
 
+  #others { display: flex; flex-wrap: wrap; gap: 12px; padding: 14px; }
+  #others button { width: 48px; height: 48px; border-radius: 12px; transition: transform .3s var(--spring); } #others img { display: block; width: 48px; height: 48px; }
+  #others button:hover { transform: translateY(-2px) scale(1.06); } #others button:active { transform: scale(.96); }
+  #tip b { display: block; font-size: 13px; font-weight: 600; margin-bottom: 2px; }
   #about { display: flex; align-items: center; gap: 14px; padding: 14px; }
   #about img { width: 56px; height: 56px; }
   #about b { font-size: 15px; line-height: 20px; font-weight: 600; display: block; }
@@ -433,6 +437,8 @@
       </div>
       <h2 data-t="h.about"></h2>
       <div class="card" id="about"><img src="/icon" alt=""><div class="g"><b>Nowbar <span id="aboutVer"></span></b><div data-t="about.by"></div><div class="d" data-t="about.free"></div><button class="link" id="github">github.com/nekokokutan/nowbar</button></div><button class="btn" id="changes" data-t="upd.news"></button></div>
+      <h2 id="othersT" data-t="h.others"></h2>
+      <div class="card" id="others" role="group" aria-labelledby="othersT"></div>
       <details id="adv">
         <summary><svg class="ic" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4"/></svg><span data-t="h.files"></span></summary>
         <div class="card">
@@ -554,7 +560,7 @@
       'h.general': 'Geral',
       'r.uiLang': 'Idioma do Nowbar',
       'h.updates': 'Atualização',
-      'h.about': 'Sobre',
+      'h.about': 'Sobre', 'h.others': 'Conheça nossos outros apps',
       'about.by': 'Criado por nekokokutan',
       'about.free': 'Grátis e de código aberto',
       'np.none': 'Nada tocando',
@@ -744,7 +750,7 @@
       'h.general': 'General',
       'r.uiLang': 'Nowbar language',
       'h.updates': 'Updates',
-      'h.about': 'About',
+      'h.about': 'About', 'h.others': 'Our other apps',
       'about.by': 'Created by nekokokutan',
       'about.free': 'Free and open source',
       'np.none': 'Nothing playing',
@@ -922,7 +928,7 @@
     if (U) renderUpd(U);
     if (J) fillDynamic();
     $$('.tab').forEach(b => { b.setAttribute('aria-label', b.textContent.trim()); });
-    applyTips();
+    applyTips(); paintOthers();
     if (lastVis) showVis(lastVis);
     showNow();
     paint();
@@ -1000,6 +1006,8 @@
   const tipText = k => I18N[LANG]['tip.' + k];
   function tipOf(el) {
     for (; el && el !== document.body; el = el.parentElement) {
+      const app = el.dataset.app && OTHERS.find(a => a.id === el.dataset.app);
+      if (app) return { el, name: app.name, text: app[LANG] };
       const d = el.dataset, g = d.v !== undefined && el.parentElement ? el.parentElement.dataset.key || el.parentElement.id : '';
       const key = el.matches('.row') && !g ? (el.querySelector('[data-key]') || { dataset: {} }).dataset.key || (el.querySelector('.g [data-t], .g[data-t]') || { dataset: {} }).dataset.t : '';
       const text = (g && (tipText(g + '.' + d.v) || tipText(g + '.*'))) || (el.id && tipText(el.id)) || (d.t && tipText(d.t)) || (d.key && tipText(d.key)) || (key && tipText(key))
@@ -1011,9 +1019,9 @@
   const hideTip = () => { clearTimeout(tipTimer); tipEl = null; if (tip.matches(':popover-open')) tip.hidePopover(); };
   function showTip(t) {
     if (!t.el.isConnected || $('select:open')) return;
-    tip.textContent = t.text; tip.showPopover();
+    tip.textContent = t.text; if (t.name) { const n = document.createElement('b'); n.textContent = t.name; tip.prepend(n); } tip.showPopover();
     const b = document.body.getBoundingClientRect(), a = t.el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
-    const x = tipXY ? tipXY.x : a.left + a.width / 2, low = a.bottom + 6 + h > b.bottom - 8;
+    const x = tipXY && !t.name ? tipXY.x : a.left + a.width / 2, low = a.bottom + 6 + h > b.bottom - 8;
     if (t.el.matches('.tab, #updPill')) { tip.style.left = a.right + 8 + 'px'; tip.style.top = a.top + (a.height - h) / 2 + 'px'; return; }
     tip.style.left = Math.max(b.left + 8, Math.min(b.right - w - 8, x - w / 2)) + 'px';
     tip.style.top = (low ? Math.max(b.top + 8, a.top - h - 6) : a.bottom + 6) + 'px';
@@ -1023,7 +1031,7 @@
     const t = tipOf(e.target);
     if (t && t.el === tipEl) return;
     hideTip(); if (!t) return;
-    tipEl = t.el; tipTimer = setTimeout(() => showTip(t), 500);
+    tipEl = t.el; tipTimer = setTimeout(() => showTip(t), t.name ? 120 : 500);  // an app icon has no name next to it
   });
   document.addEventListener('pointermove', e => {
     if (e.buttons && tipXY && Math.hypot(e.clientX - tipXY.x, e.clientY - tipXY.y) > 6 && !tipHeld) hideTip();
@@ -1041,7 +1049,8 @@
     const t = tipOf(e.target); hideTip(); tipXY = null;
     if (t) { tipEl = t.el; tipTimer = setTimeout(() => showTip(t), 500); }
   });
-  for (const n of ['scroll', 'wheel', 'keydown', 'pointercancel', 'change']) document.addEventListener(n, hideTip, true);
+  for (const n of ['wheel', 'keydown', 'pointercancel', 'change']) document.addEventListener(n, hideTip, true);
+  document.addEventListener('scroll', () => { if (tipXY || tip.matches(':popover-open')) hideTip(); }, true);  // Tab scrolls the option into view: its tip still comes
   document.documentElement.addEventListener('pointerleave', hideTip); window.addEventListener('blur', hideTip);
 
   // sidebar
@@ -1133,6 +1142,16 @@
   $('#openDir').addEventListener('click', () => post('/api/open-folder'));
   $('#setup').addEventListener('click', () => post('/api/setup'));
   $('#github').addEventListener('click', () => post('/api/open-github'));
+  // our other apps: icons only; the name and what it does show in the tip
+  let OTHERS = [];
+  function paintOthers() {
+    for (const e of ['#othersT', '#others']) $(e).style.display = OTHERS.length ? '' : 'none';
+    $('#others').replaceChildren(...OTHERS.map(a => {
+      const b = document.createElement('button'), i = new Image(); b.dataset.app = a.id; b.ariaLabel = a.name + '. ' + a[LANG]; i.src = '/apps/' + a.id + '.png'; i.alt = ''; i.draggable = false; b.append(i);
+      b.addEventListener('click', () => post('/api/open-github', { app: a.id })); return b;
+    }));
+  }
+  fetch('/api/apps').then(r => r.json()).then(l => { OTHERS = l; paintOthers(); }).catch(() => paintOthers());
   $('#changes').addEventListener('click', () => post('/api/open-github', { page: 'changes' }));
 
   // image for "nothing playing"
@@ -1240,7 +1259,10 @@
     $('#amb').classList.toggle('on', !!art); if (art) $('#amb').style.backgroundImage = art;
     guideTip();
   }
+  let resting = false;  // panel in the tray or minimized: nothing is asked until it comes back
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && resting) { resting = false; status(); updGet(); } });
   async function status() {
+    if (document.hidden) { resting = true; return; }
     try {
       NOW = await (await fetch('/api/now', { cache: 'no-store' })).json();
       showNow();
@@ -1300,7 +1322,7 @@
   (async () => {
     const j = await (await fetch('/api/settings', { cache: 'no-store' })).json();
     await load((j.ui && j.ui.active) || MAIN, true);
-    status(); updGet(); setInterval(updGet, 4000);
+    status(); updGet(); setInterval(() => document.hidden || updGet(), 4000);
   })();
 </script>
 </body>

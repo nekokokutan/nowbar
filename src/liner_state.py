@@ -20,7 +20,8 @@ import liner_idb
 LEVELDB = os.path.join(os.environ.get("APPDATA", ""), "@liner", "client", "Local Storage", "leveldb")
 KEY = b"liner_player_session_v2"
 _cache = {"sig": None, "result": None}
-_audio = {"playing": False, "last_sound": 0.0, "needed_at": 0.0, "started": False, "ready": threading.Event()}
+_audio = {"playing": False, "last_sound": 0.0, "needed_at": 0.0, "started": False, "ready": threading.Event(),
+          "go": threading.Event()}
 _proc = {"at": 0.0, "running": False}
 _cur = {"key": None, "title": "", "artist": "", "album": "", "cover_url": "", "duration": 0.0,
         "pos": 0.0, "at": 0.0}
@@ -133,8 +134,10 @@ def _audio_watch():
         _audio["ready"].set()
         return
     while True:
-        if time.time() - _audio["needed_at"] > 5:
-            time.sleep(1)
+        if time.time() - _audio["needed_at"] > 5:  # sleeps until someone needs it
+            _audio["ready"].clear()
+            _audio["go"].clear()
+            _audio["go"].wait()
             continue
         try:
             for s in AudioUtilities.GetAllSessions():
@@ -154,7 +157,8 @@ def _need_audio():
     if not _audio["started"]:
         _audio["started"] = True
         threading.Thread(target=_audio_watch, daemon=True).start()
-        _audio["ready"].wait(2)  # first answer, so the first sync knows if it's playing
+    _audio["go"].set()
+    _audio["ready"].wait(2)  # first answer after a start or a sleep, so the sync knows if it's playing
 
 
 # ---------------------------------------------------------------- public

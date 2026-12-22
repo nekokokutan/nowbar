@@ -114,7 +114,7 @@ def single_instance():
     if already and handle:
         k32.WaitForSingleObject(handle, 8000)  # returns when the old copy exits (mutex abandoned)
     end = time.time() + 6
-    while time.time() < end and _ask_running("/api/now", timeout=0.5) is not None:
+    while time.time() < end and _ask_running("/api/now", timeout=3) is not None:
         time.sleep(0.2)
     return True
 
@@ -253,9 +253,31 @@ def quit_app():
         os._exit(0)
 
 
+def rest_panel(on):
+    """In the tray, the panel's browser stops drawing and gives memory back. Showing it again resumes it."""
+    def go():
+        try:
+            view = window.native.browser.webview
+            view.Visible = not on
+            core = view.CoreWebView2
+            if core:
+                level = type(core.MemoryUsageTargetLevel)
+                core.MemoryUsageTargetLevel = level.Low if on else level.Normal
+                if on:
+                    core.TrySuspendAsync()
+        except Exception as e:  # an older WebView2: it only stops drawing
+            server.log("panel rest:", repr(e))
+    try:
+        from System import Action
+        window.native.Invoke(Action(go))
+    except Exception as e:
+        server.log("panel rest:", repr(e))
+
+
 def show_window():
     global window_visible
     if window:
+        rest_panel(False)
         window.show()
         window.restore()
         window_visible = True
@@ -273,6 +295,7 @@ def panel_on_screen():
 def hide_window():
     global window_visible
     if window:
+        rest_panel(True)  # before the window hides, or the browser never hears about it
         window.hide()
         window_visible = False
         if not server.store["ui"]["trayTold"]:  # explained once; the panel's X explains it by itself
@@ -484,6 +507,7 @@ def main():
                                    frameless=True, easy_drag=False, hidden=not window_visible, js_api=Api())
     window.events.closing += on_closing
     window.events.before_show += lambda: see_through()
+    window.events.loaded += lambda: window_visible or rest_panel(True)
     no_mica()
     stay_hidden()
     webview.start()

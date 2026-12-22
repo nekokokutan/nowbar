@@ -269,7 +269,8 @@
   let S = null, D = null, sv = -1, lastKey = '', lastArt = null, base = null;
   let shown = false, obsVisible = true, outTimer = null, hideTimer = null, changeTimer = null;
   let levelSrc = null, level = 0;
-  const barH = BARS.map(() => .25);
+  const barH = BARS.map(() => .25), barTxt = [];
+  let fillW = '', frameAt = 0, asleep = false;
 
   const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   function lum(hex) {
@@ -370,6 +371,7 @@
   function hide() {
     if (!shown) return;
     shown = false;
+    if (waking) return card.classList.remove('visible', 'anim-in');  // nobody saw it: no exit animation
     card.classList.remove('anim-in'); card.classList.add('anim-out');
     outTimer = setTimeout(() => { if (!shown) card.classList.remove('visible', 'anim-out'); }, 480);
   }
@@ -389,7 +391,7 @@
     }
   }
 
-  let decided = false;
+  let decided = false, waking = false;
   function decideVisibility(d, idle, changed) {
     const first = !decided;
     decided = true;
@@ -404,6 +406,7 @@
     if (S.songChangeOnly) {
       if (changed) {
         clearTimeout(changeTimer);
+        if (waking && d.position > (S.visibleDuration || 8)) return setObs(false, 'change-hidden');  // changed while hidden
         setObs(true, 'change', S.visibleDuration || 8);
         changeTimer = setTimeout(() => setObs(false, 'change-hidden'), (S.visibleDuration || 8) * 1000);
       }
@@ -468,20 +471,25 @@
     decideVisibility(d, idle, changed);
   }
 
+  const put = (el, v) => { if (el.textContent !== v) el.textContent = v; };
   function tick(now) {
-    if (base) {
+    frameAt = performance.now();
+    if (asleep) wakeUp();
+    if (base && shown) {
       const pos = base.playing ? Math.min(base.dur || Infinity, base.pos + (performance.now() - base.at) / 1000) : base.pos;
-      $('cur').textContent = fmt(pos);
-      if (S && S.remaining && base.dur) $('dur').textContent = '-' + fmt(base.dur - pos);
-      $('fill').style.width = base.dur ? (100 * pos / base.dur) + '%' : '0%';
+      put($('cur'), fmt(pos));
+      if (S && S.remaining && base.dur) put($('dur'), '-' + fmt(base.dur - pos));
+      const w = base.dur ? (100 * pos / base.dur).toFixed(1) + '%' : '0%';
+      if (w !== fillW) $('fill').style.width = fillW = w;
     }
-    if (levelSrc && D && !D.demo) {  // bars follow the real audio level
+    if (levelSrc && shown && D && !D.demo) {  // bars follow the real audio level
       const t = now / 1000;
       BARS.forEach((b, i) => {
         const wobble = .5 + .5 * Math.sin(t * (5.3 + i * 1.7) + i * 1.9);
         const target = Math.max(.18, Math.min(1, level * (.45 + .75 * wobble)));
         barH[i] += (target - barH[i]) * .35;
-        b.style.height = (barH[i] * 100).toFixed(1) + '%';
+        const h = (barH[i] * 100).toFixed(1) + '%';
+        if (h !== barTxt[i]) b.style.height = barTxt[i] = h;
       });
     }
     requestAnimationFrame(tick);
@@ -505,7 +513,31 @@
     ask(); setInterval(ask, 5000);
   }
 
+  // Not drawn by anyone (another scene, a hidden source, the panel in the tray): stop asking and animating.
+  // The next frame drawn, or the page becoming visible, wakes it up.
+  const unseen = () => document.hidden && performance.now() - frameAt > 900;
+  function sleep() {
+    asleep = true;
+    setupLevel(false);
+    alive();
+  }
+  function alive() {
+    if (!asleep) return;
+    if (onAir !== null) fetch('/api/alive?obs=' + onAir, { cache: 'no-store' }).catch(() => {});
+    setTimeout(alive, 10000);
+  }
+  function wakeUp() {
+    if (!asleep) return;
+    asleep = false; waking = true; decided = false;
+    clearTimeout(hideTimer); hideTimer = null;
+    if (S) setupLevel(S.bars !== false && S.barsReactive !== false);
+    const slow = setTimeout(() => { $('stage').style.visibility = 'hidden'; }, 120);  // never keep an old song on screen
+    poll().then(() => { clearTimeout(slow); $('stage').style.visibility = ''; });
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeUp(); });
+
   async function poll() {
+    if (unseen()) return sleep();
     try {
       const r = await fetch('/api/now' + (PREVIEW ? '?demo=1' : onAir === null ? '' : '?obs=' + onAir), { cache: 'no-store' });
       const d = await r.json();
@@ -514,6 +546,7 @@
     } catch (e) {
       if (!PREVIEW) hide();
     } finally {
+      waking = false;
       setTimeout(poll, 500);
     }
   }

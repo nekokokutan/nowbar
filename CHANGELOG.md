@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.0 (2026-12-22)
+
+- Nowbar now rests when nobody is showing the card, and wakes up right away with the right song. Nothing to set up.
+- In our test, with music playing and Nowbar near the clock, it went from 166 ms to 5.5 ms of processor time per second.
+- Memory in use dropped from 550 MB to 148 MB in the same test.
+- Switch scenes or hide the source in OBS, and the card stops working in the background too.
+- An update still waits for your live or recording to end, even with the card in a hidden scene.
+- Our other apps are now in Settings: rest the mouse on an icon to see what it does.
+- Not tested yet: TikTok Live Studio, and a PC that really went to sleep (we only simulated it).
+
 ## 1.5.1 (2026-12-21)
 
 - Quitting from the icon near the clock now asks once. It used to ask twice, so it looked like Nowbar would not close.

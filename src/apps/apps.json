@@ -1,0 +1,65 @@
+[
+  {
+    "id": "rittomi",
+    "name": "Rittomi",
+    "url": "https://github.com/nekokokutan/rittomi",
+    "pt": "Seu personagem ao vivo no OBS, mexendo a boca com você.",
+    "en": "Your character live in OBS, talking when you talk."
+  },
+  {
+    "id": "rittomi-studio",
+    "name": "Rittomi Studio",
+    "url": "https://github.com/nekokokutan/rittomi",
+    "pt": "Transforma seu desenho em PSD num personagem que se mexe.",
+    "en": "Turns your PSD drawing into a character that moves."
+  },
+  {
+    "id": "ae-plugins",
+    "name": "AE plug-ins",
+    "url": "https://github.com/nekokokutan/ae-plugins",
+    "pt": "Física, 3D, luz e líquido dentro do After Effects.",
+    "en": "Physics, 3D, light and liquid inside After Effects."
+  },
+  {
+    "id": "nexus",
+    "name": "Nexus",
+    "url": "https://github.com/nekokokutan/nexus",
+    "pt": "Um painel com mais de 40 ferramentas no After Effects.",
+    "en": "A panel with 40+ tools inside After Effects."
+  },
+  {
+    "id": "flare",
+    "name": "Flare",
+    "url": "https://github.com/nekokokutan/flare",
+    "pt": "Avisa no PC ou no Discord quando algo acontece nas suas redes.",
+    "en": "Alerts from your networks, on your PC or Discord."
+  },
+  {
+    "id": "nowbar",
+    "name": "Nowbar",
+    "url": "https://github.com/nekokokutan/nowbar",
+    "pt": "Mostra na live a música que você está ouvindo.",
+    "en": "Shows the song you're playing on your stream."
+  },
+  {
+    "id": "whisk",
+    "name": "Whisk",
+    "url": "https://github.com/nekokokutan/whisk",
+    "pt": "Libera memória do PC e limpa arquivos velhos.",
+    "en": "Frees up memory and clears old files."
+  },
+  {
+    "id": "tikko",
+    "name": "Tikko",
+    "url": "https://github.com/nekokokutan/tikko",
+    "pt": "Conta quanto tempo você passa em cada programa.",
+    "en": "Counts the time you spend in each program."
+  },
+  {
+    "id": "flow",
+    "name": "Flow",
+    "url": "https://github.com/nekokokutan/flow",
+    "pt": "Um bot que cuida do seu servidor no Discord.",
+    "en": "A bot that runs your Discord server."
+  }
+]

@@ -172,6 +172,15 @@ hooks = {"show": None, "minimize": None, "tray": None, "quit": None, "startup_ge
          "ui_changed": None, "update_install": None, "setup": None, "setup_kind": None}
 
 
+def other_apps():
+    """Our other apps, for About: [{"id", "name", "url", "pt", "en"}], packed with Nowbar (icon in apps/<id>.png)."""
+    try:
+        with open(os.path.join(ASSETS, "apps", "apps.json"), encoding="utf-8") as f:
+            return [a for a in json.load(f) if a["url"].startswith(updater.SITE) and a["id"] != "nowbar"]
+    except (OSError, ValueError, KeyError):
+        return []
+
+
 def log(*parts):
     """Errors go to %APPDATA%\\NowPlayingWidget\\log.txt (the .exe has no console)."""
     msg = " ".join(str(p) for p in parts)
@@ -567,7 +576,38 @@ def write_outputs():
         log("file output error:", repr(e))
 
 
+# Nowbar sleeps while nobody looks: a widget on screen (OBS, TikTok Live Studio, a browser) or the open panel asks
+# for the song twice a second, a hidden one doesn't ask at all.
+AWAKE_FOR = 3.0  # seconds without anyone asking before it sleeps
+_watch = {"at": 0.0}
+awake = threading.Event()  # someone is looking
+fresh = threading.Event()  # the song was read after waking up
+
+
+def wake(wait=True):
+    """Someone is looking. After a sleep, waits for the current song, so an old one never shows."""
+    with lock:
+        _watch["at"] = max(_watch["at"], time.monotonic())
+        awake.set()
+    if wait:
+        fresh.wait(2)
+
+
+def _sleep_if_alone():
+    if gset("fileOutput"):  # nobody can tell who reads the files
+        return
+    with lock:
+        if time.monotonic() - _watch["at"] < AWAKE_FOR:
+            return
+        awake.clear()
+        fresh.clear()
+        state.clear()
+        state["active"] = False
+
+
 async def poll_loop():
+    _watch["at"] = time.monotonic() + 3  # a first look, so Windows' media list is warm
+    awake.set()
     # A freshly requested manager sometimes lists no sessions until Windows fires a
     # change event (e.g. the next track). While nothing is found, request a new one.
     mgr = None
@@ -585,9 +625,15 @@ async def poll_loop():
         except Exception as e:
             log("poll error:", repr(e))
             mgr = None
+            fresh.set()
             await asyncio.sleep(2)
         write_outputs()
+        fresh.set()
         await asyncio.sleep(0.5)
+        _sleep_if_alone()
+        if not awake.is_set():
+            await asyncio.to_thread(awake.wait)
+            empty_since = None
 
 
 # ---------------------------------------------------------------- live audio level (reactive bars)
@@ -607,7 +653,7 @@ def _app_exe(app):
 
 
 def _level_thread():
-    """Reads the playing app's peak level ~25x/s, only while a widget listens."""
+    """Reads the playing app's peak level ~25x/s. Ends when no widget listens."""
     try:
         from comtypes import CoInitialize, CLSCTX_ALL
         CoInitialize()
@@ -617,9 +663,13 @@ def _level_thread():
         return
     meters, refreshed, smooth = [], 0.0, 0.0
     while True:
-        if level["clients"] <= 0:
-            level["value"], meters = 0.0, []
-            time.sleep(0.5)
+        with lock:
+            if level["clients"] <= 0:
+                level.update(value=0.0, started=False)
+                return
+        if state.get("status") != "playing":
+            level["value"], smooth, meters = 0.0, 0.0, []
+            time.sleep(0.25)
             continue
         now = time.time()
         if now - refreshed > 2 or not meters:
@@ -742,6 +792,7 @@ class Handler(BaseHTTPRequestHandler):
                     "files": {"txt": TXT_FILE, "cover": COVER_FILE, "dir": DATA_DIR}}
 
     def stream_level(self):
+        wake(wait=False)
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Cache-Control", "no-store")
@@ -753,13 +804,14 @@ class Handler(BaseHTTPRequestHandler):
                 threading.Thread(target=_level_thread, daemon=True).start()
         try:
             last, sent = None, 0.0
-            while True:
-                v = round(level["value"], 2) if state.get("status") == "playing" else 0.0
+            while awake.is_set():
+                playing = state.get("status") == "playing"
+                v = round(level["value"], 2) if playing else 0.0
                 if v != last or time.time() - sent > 10:  # repeated now and then, to notice a widget that is gone
                     self.wfile.write(f"data: {v}\n\n".encode())
                     self.wfile.flush()
                     last, sent = v, time.time()
-                time.sleep(0.05)
+                time.sleep(0.05 if playing else 0.25)
         except OSError:
             pass
         finally:
@@ -773,18 +825,23 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/now":
             if "obs=" in query:  # the widget inside OBS says whether it is live or recording
                 updater.obs_says("obs=1" in query)
+            wake()
             with lock:
                 body = dict(state)
                 body["sv"] = settings_version
             if "demo=1" in query and not body.get("active"):
                 body = {**DEMO, "sv": settings_version}
             return self.send_json(body)
+        if path == "/api/alive":  # a hidden widget: only whether OBS is live, without waking anything
+            updater.obs_says("obs=1" in query)
+            return self.send_json({"ok": True})
         if path == "/api/settings":
             return self.send_json(self.settings_payload(profile_name(query)))
         if path == "/api/level":
             return self.stream_level()
         if path == "/api/info":
-            return self.send_json({"app": "Nowbar", "exe": INSTANCE_EXE, "pid": os.getpid(), "version": updater.VERSION})
+            return self.send_json({"app": "Nowbar", "exe": INSTANCE_EXE, "pid": os.getpid(), "version": updater.VERSION,
+                                   "awake": awake.is_set()})
         if path == "/api/update":
             return self.send_json(updater.info(store["ui"]))
         if path == "/art":
@@ -804,6 +861,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(404, b"", "text/plain")
         if path == "/widget":
             return self.send_file("widget.html", "text/html; charset=utf-8")
+        if path == "/api/apps":
+            return self.send_json(other_apps())
+        if path.startswith("/apps/") and path[6:-4] in [a["id"] for a in other_apps()]:
+            return self.send_file(path[1:], "image/png")
         if path == "/icon":
             return self.send_file("icon.ico", "image/x-icon")
         if path in ("/", "/settings"):
@@ -851,8 +912,9 @@ class Handler(BaseHTTPRequestHandler):
                 log("open folder error:", repr(e))
             return self.send_json({"ok": True})
         if path == "/api/open-github":
-            changes = self.read_body().get("page") == "changes"
-            webbrowser.open(updater.REPO + ("/blob/main/CHANGELOG.md" if changes else ""))
+            body = self.read_body()
+            app = next((a["url"] for a in other_apps() if a["id"] == body.get("app")), None)
+            webbrowser.open(app or updater.REPO + ("/blob/main/CHANGELOG.md" if body.get("page") == "changes" else ""))
             return self.send_json({"ok": True})
         if path == "/api/idle-cover":
             body = self.read_body()

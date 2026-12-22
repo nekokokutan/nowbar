@@ -28,7 +28,7 @@ import webbrowser
 
 import ed25519
 
-VERSION = "1.5.1"
+VERSION = "1.6.0"
 MANIFEST = os.environ.get("NPW_UPDATE_MANIFEST") or "https://raw.githubusercontent.com/nekokokutan/ae-plugins/main/version.json"
 REPO = "https://github.com/nekokokutan/nowbar"
 RELEASES = REPO + "/releases/latest"
@@ -54,7 +54,7 @@ def obs_says(live):
 
 def on_air():
     """Is OBS streaming or recording? Only trusted while the widget in OBS keeps answering."""
-    return obs["live"] and time.time() - obs["at"] < 20
+    return obs["live"] and time.time() - obs["at"] < 75  # a hidden widget may only get to answer once a minute
 
 
 def _changes(entry):

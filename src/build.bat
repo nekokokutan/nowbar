@@ -1,14 +1,14 @@
 @echo off
-rem Builds Nowbar-1.5.1.exe into the "dist" folder at the top of the repo.
+rem Builds Nowbar-1.6.0.exe into the "dist" folder at the top of the repo.
 cd /d "%~dp0"
-set NAME=Nowbar-1.5.1
+set NAME=Nowbar-1.6.0
 echo Installing dependencies...
 python -m pip install -q -r requirements.txt
 if errorlevel 1 goto fail
 echo Building %NAME%.exe (about 1 minute)...
 python -m PyInstaller --noconfirm --clean --onefile --windowed --log-level WARN --name %NAME% --icon icon.ico ^
   --distpath "..\dist" --workpath "..\build" ^
-  --add-data "icon.ico;." --add-data "widget.html;." --add-data "settings.html;." --add-data "setup.html;." --add-data "quit.html;." ^
+  --add-data "icon.ico;." --add-data "widget.html;." --add-data "settings.html;." --add-data "setup.html;." --add-data "quit.html;." --add-data "apps;apps" ^
   --collect-all winrt --collect-all winrt_runtime --collect-all pystray --collect-all webview ^
   --collect-all pycaw --collect-submodules comtypes ^
   --hidden-import winrt.windows.foundation.collections --hidden-import winrt.windows.foundation ^
