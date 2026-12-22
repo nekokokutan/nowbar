@@ -24,15 +24,16 @@
       const r = b.getBoundingClientRect(), t = tip.getBoundingClientRect(), up = r.top - t.height - 8; tip.style.left = Math.round(Math.max(8, Math.min(r.left + r.width / 2 - t.width / 2, innerWidth - t.width - 8))) + 'px'; tip.style.top = Math.round(up >= 8 ? up : r.bottom + 8) + 'px';
     };
     const soon = (ms) => { clearTimeout(tipTimer); tipTimer = setTimeout(show, ms); };
-    b.addEventListener('pointermove', (e) => { if (tipAt !== b && !e.buttons && e.pointerType !== 'touch') soon(500); }); b.addEventListener('focus', () => { if (b.matches(':focus-visible')) soon(700); });
+    for (const n of ['pointerenter', 'pointermove']) b.addEventListener(n, (e) => { if (tipAt !== b && !e.buttons && e.pointerType !== 'touch') soon(500); }); b.addEventListener('focus', () => { if (b.matches(':focus-visible')) soon(700); });
     for (const n of ['pointerleave', 'pointerdown', 'blur', 'keydown']) b.addEventListener(n, noTip);
   }
   const cut = (e) => !e.offsetWidth || e.scrollWidth > e.clientWidth; // hidden (narrow window) or cut short
   function cartaoConta(box, { letras, lang = 'pt', email = '', name = '', pic = '', expired = false, onOpen, onName, onPic }) {
-    const t = TX[lang === 'en' ? 'en' : 'pt'], s = { email, name, pic, expired }; let editing = false, hi = 0;
+    const t = TX[lang === 'en' ? 'en' : 'pt'], s = { email, name, pic, expired }; let editing = false, hi = 0, drawn = '';
     const open = () => onOpen && onOpen();
     function draw() {
       if (editing) return; // does not erase what is being typed
+      const now = JSON.stringify([s.email, s.name, s.pic, s.expired, !!hi]); if (now === drawn && box.firstChild) return; drawn = now; // nothing new: keeps the focus and the open balloon
       noTip(); const c = el('div', 'conta'), w = el('div', 'txt');
       if (!s.email) {
         const b = el('button', 'entrar'), o = el('span', 'vazio'); o.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.500" r="3.700"/><path d="M5 19.500c.6-3.600 3.400-5.500 7-5.500s6.400 1.900 7 5.500"/></svg>';
@@ -55,7 +56,7 @@
       const r = f.getBoundingClientRect(); p.style.left = Math.max(8, Math.min(r.left, innerWidth - p.offsetWidth - 8)) + 'px'; p.style.top = Math.max(8, r.top - p.offsetHeight - 8) + 'px'; g.querySelector('[aria-pressed=true]').focus({ focusVisible: false });
     }
     function edit(w, n) {
-      const i = el('input', 'campo'); i.value = s.name; i.placeholder = t.ph; i.maxLength = 120; i.spellcheck = false; i.setAttribute('aria-label', t.ph); editing = true; w.classList.remove('ola'); n.replaceWith(i); i.focus(); i.select();
+      const i = el('input', 'campo'); i.value = s.name; i.placeholder = t.ph; i.maxLength = 120; i.spellcheck = false; i.setAttribute('aria-label', t.ph); editing = true; drawn = ''; w.classList.remove('ola'); n.replaceWith(i); i.focus(); i.select();
       const end = async (save, back) => {
         if (!editing) return; editing = false; const old = s.name, v = i.value.trim(); if (save && v !== old) s.name = v; draw(); if (back) box.querySelector('.nome')?.focus();
         if (save && v !== old && onName) { let r; try { r = await onName(v); } catch { r = { error: 'net' }; } if (s.name === v) { s.name = r && !r.error ? r.name : old; draw(); } }

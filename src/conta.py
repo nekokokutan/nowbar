@@ -308,6 +308,7 @@ class Client:
         self.store = Store(self.dir, box or Dpapi())
         self.pc = pc or socket.gethostname()
         self.system = system or "Windows %d" % (11 if sys.getwindowsversion().build >= 22000 else 10)
+        self._misses = 0
         self._ask = self._pending = None  # open code request; recovery code not kept yet
         self._opener = urllib.request.build_opener(_NoRedirect)
         self._sync_file, self._asked = os.path.join(self.dir, "ajustes-%s.json" % app), os.path.join(self.dir, "sem-login")
@@ -398,7 +399,7 @@ class Client:
         r = self._http("POST", "/api/v1/code", {"email": email, "lang": lang, "app": self.app}, wait=max(self.timeout, 28))
         if r.get("error"):
             return _error(r, ("email", "wait", "closed"))
-        self._ask = r["id"]
+        self._ask, self._misses = r["id"], 0
         return {}
 
     def feedback(self, version, lang, kind, text):
@@ -412,7 +413,11 @@ class Client:
         old = self.store.read()
         r = self._http("POST", "/api/v1/verify", {"id": self._ask, "code": code, "pc": self.pc, "system": self.system, **({"token": old["token"]} if old and old.get("token") else {})})
         if r.get("error"):
-            return _error(r, ("wrong", "expired", "wait"))
+            # "locked" = too many tries: with s, wait; without it, this code no longer counts (the 5th wrong one ends it, and the service just says "expired")
+            self._misses += r["error"] == "wrong"
+            if r["error"] == "wait" or (r["error"] == "expired" and self._misses >= 4):
+                r = {**r, "error": "locked"}
+            return _error(r, ("wrong", "expired", "locked"))
         self._ask = None
         same = old and not old.get("unreadable") and old["email"] == r["email"] and old.get("key") and old["keyId"] == r["keyId"]
         n = {"v": FORMAT, **{k: r[k] for k in ("email", "sid", "token", "expires")}, "key": old["key"] if same else "", "keyId": old["keyId"] if same else ""}
