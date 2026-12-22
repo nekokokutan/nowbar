@@ -15,7 +15,7 @@
 
 <p align="center"><b>✦ New in 1.8:</b> 8 new looks, and lyrics that light up word by word (with Liner). 1.9.2 is a security update, so <b>use the latest version</b>.</p>
 
-<p align="center"><sub>Windows showed a warning? <a href="#-is-it-safe">It's not a virus, here's why</a>.</sub></p>
+<p align="center"><sub>Windows may show a blue "protected your PC" screen, because the installer has no paid signature yet.<br>Click <b>More info → Run anyway</b>, or <a href="#-is-it-safe">check the file first</a>.</sub></p>
 
 <p align="center"><a href="../../releases/latest">All downloads</a> · <a href="#-get-it-into-obs">Get it into OBS</a> · <a href="#-is-it-safe">Is it safe?</a> · <a href="#-for-developers">For developers</a> · <a href="LICENSE">MIT license</a></p>
 
@@ -98,6 +98,16 @@ python app.py
 - `build.bat` builds the .exe with PyInstaller (one file, windowed) into `dist\`.
 
 Issues and pull requests are welcome.
+
+<details>
+<summary><b>🇧🇷 Em português</b></summary>
+<br>
+
+A **Nowbar** mostra no OBS a música que está tocando, com capa, tempo e 19 visuais. Funciona com Spotify, YouTube ou qualquer player que o Windows enxergue. É grátis, de código aberto, em português, para Windows 10 e 11.
+
+**[Baixar](../../releases/latest)**
+
+</details>
 
 ## ✦ Come say hi
 
