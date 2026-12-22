@@ -19,15 +19,15 @@
 
 <br>
 
-<p align="center"><img src="media/skins.gif" alt="11 looks, one click" width="100%"></p>
-<p align="center"><img src="media/colors.gif" alt="Colors from the cover" width="100%"></p>
+<p align="center"><img src="media/skins-150.gif" alt="11 looks, one click" width="100%"></p>
+<p align="center"><img src="media/colors-150.gif" alt="Colors from the cover" width="100%"></p>
 
 <p align="center"><img src="media/highlights.png" alt="Works with any player, 11 layouts and 21 fonts, magic colors from the cover, bars that move with the song, smooth in and out, one link per OBS scene, three languages, portable, free and open source." width="100%"></p>
 
-<p align="center"><img src="media/anim.gif" alt="Slides in, slides out" width="100%"></p>
+<p align="center"><img src="media/anim-150.gif" alt="Slides in, slides out" width="100%"></p>
 <p align="center"><img src="media/panel-150.gif" alt="Set up in seconds" width="100%"></p>
 
-<p align="center"><sub>Recorded from the real widget and panel. Songs are made up for the demo.</sub></p>
+<p align="center"><sub>Recorded from the real widget and panel. Songs are made up for the demo. Game behind it: <a href="https://redeclipse.net">Red Eclipse</a>, free and open source, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>.</sub></p>
 
 ## ✦ Get it into OBS
 
@@ -50,7 +50,7 @@ That's it. Keep Nowbar open while you stream, it can sit in the tray. Play a son
 
 - **Liner** (a music app): if it doesn't show up in Windows' list, Nowbar reads Liner's own files to keep up. It only reads them, it never changes them.
 - **Profiles:** each profile has its own look and its own link, so a "Just chatting" scene and a "Gaming" scene can have different cards.
-- **Tray:** the X closes just the window. Nowbar stays in the tray and OBS keeps showing the music. To quit for good, use the tray icon or **Settings**. It can also start with Windows.
+- **Tray:** the X closes just the window. Nowbar stays in the tray and OBS keeps showing the music. To quit for good, use the tray icon or **Settings**. It asks once, then closes. It can also start with Windows.
 - **Updates:** it checks GitHub every few hours. New versions install on their own and never interrupt a live or a recording. Prefer to choose? Turn off **Update without asking** in **Settings**, and a window shows what changed, with **Update now**, **Later** or **Skip this version**. The button fills up while it downloads, you keep using Nowbar, and it reopens on its own. You can also check from the tray icon. What changed in each version is in the [changelog](CHANGELOG.md).
 - **Repair, clean install or uninstall:** in **Settings**, or in Windows' **Installed apps**. Uninstalling keeps your profiles, unless you choose to delete them too.
 - **Coming from 7-Widget?** That was the old name. Version 1.0.0 doesn't update itself, so download Nowbar once by hand.
