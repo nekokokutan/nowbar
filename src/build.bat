@@ -9,6 +9,7 @@ echo Building %NAME%.exe (about 1 minute)...
 python -m PyInstaller --noconfirm --clean --onefile --windowed --log-level WARN --name %NAME% --icon icon.ico ^
   --distpath "..\dist" --workpath "..\build" ^
   --add-data "icon.ico;." --add-data "widget.html;." --add-data "settings.html;." --add-data "setup;setup" --add-data "quit.html;." --add-data "changes.json;." --add-data "apps;apps" --add-data "conta;conta" ^
+  --add-data "..\LICENSE;." --add-data "..\THIRD_PARTY_NOTICES.md;." ^
   --collect-all winrt --collect-all winrt_runtime --collect-all pystray --collect-all webview ^
   --collect-all pycaw --collect-submodules comtypes ^
   --hidden-import winrt.windows.foundation.collections --hidden-import winrt.windows.foundation ^
