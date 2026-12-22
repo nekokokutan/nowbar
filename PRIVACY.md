@@ -17,8 +17,8 @@
 
 - **On your PC:** your characters, settings and voice and expression calibration (saved as numbers, never as audio or photos). Folders: `%APPDATA%\7live` and `%APPDATA%\7live-cliente`. One of the files is a copy of the last character you opened, with its name and folder.
 - **Clean install or uninstall:** you can erase settings, the Twitch and YouTube login, the OBS link and temporary files. Your work always stays: characters, Auto-Save, recovery files, sounds, accessories and that last-character copy. Delete the folders by hand if you want them gone. With both apps installed, the settings they share stay too.
-- **Webcam and mic:** processed on your PC. We don't upload or record them. Rittomi turns the camera on by itself the first time, and you can turn it off in the app.
-- **Google:** with the webcam on, the face tracking library (Google's MediaPipe) downloads its model from Google and sends Google usage numbers, such as frame counts and your system. We found no image or face data in what it sends. The only way to stop those numbers is to keep the webcam off in the app.
+- **Webcam and mic:** processed on your PC. We don't upload or record them. Since version 0.0.9, Rittomi only turns the webcam on when you click to use it. If you already used it before, that stays as it was.
+- **Google:** each time you open the apps, they download the face tracking model from Google, so Google sees your IP address. Since version 0.0.9 that's all: the face tracking library (Google's MediaPipe) no longer sends usage numbers. Versions 0.0.8 and older can still send them while the webcam is on, such as frame counts and your system, so update to stop that.
 - **Chat:** Twitch and YouTube chat connect to those sites. Logging in there is optional and happens on their own page.
 
 ### Flare
@@ -88,8 +88,8 @@ The [7ZONE policy](https://7zone.com.br/privacidade) also covers our sites. If t
 
 - **No seu PC:** personagens, ajustes e a calibração de voz e de expressões (salva como números, nunca como áudio ou foto). Pastas: `%APPDATA%\7live` e `%APPDATA%\7live-cliente`. Um dos arquivos é uma cópia do último personagem aberto, com o nome e a pasta dele.
 - **Instalação limpa ou desinstalar:** dá para apagar ajustes, o login da Twitch e do YouTube, o link do OBS e arquivos temporários. Seu trabalho sempre fica: personagens, Auto-Save, arquivos de recuperação, sons, acessórios e essa cópia do último personagem. Se quiser tirar tudo, apague as pastas à mão. Com os dois apps instalados, os ajustes que eles dividem também ficam.
-- **Webcam e microfone:** processados no seu PC. Não enviamos nem gravamos. O Rittomi liga a câmera sozinho na primeira vez, e você pode desligar no app.
-- **Google:** com a webcam ligada, a biblioteca que acompanha o rosto (MediaPipe, do Google) baixa o modelo do Google e envia a ele números de uso, como contagem de quadros e o seu sistema. Não achamos imagem nem dados do rosto no que ela envia. O único jeito de parar esses números é deixar a webcam desligada no app.
+- **Webcam e microfone:** processados no seu PC. Não enviamos nem gravamos. Desde a versão 0.0.9, o Rittomi só liga a webcam quando você clica para usar. Para quem já usava antes, continua como estava.
+- **Google:** cada vez que você abre os apps, eles baixam do Google o modelo que acompanha o rosto, então o Google vê o seu endereço IP. Desde a versão 0.0.9 é só isso: a biblioteca do rosto (MediaPipe, do Google) não envia mais números de uso. As versões 0.0.8 e anteriores ainda podem enviar com a webcam ligada, como contagem de quadros e o seu sistema. Atualize para parar.
 - **Chat:** o chat da Twitch e do YouTube conecta nesses sites. O login lá é opcional e acontece na página deles.
 
 ### Flare
