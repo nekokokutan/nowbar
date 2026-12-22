@@ -44,13 +44,14 @@ That's it. Keep Nowbar open while you stream, it can sit in the tray. Play a son
 
 - **Where the music comes from:** whatever Windows lists as "now playing", the same thing you see on the volume popup. Pick one app or let it follow any of them.
 
+- **Light on your PC:** when nothing is showing the card and the panel is closed, Nowbar rests, then wakes up right away with the right song. In our test, sitting in the tray with music playing, memory went from 550 MB to 148 MB and the processor stayed almost idle. If OBS was open before Nowbar, click **Refresh** on the source once.
+
 <details>
 <summary><b>More: Liner, profiles, tray and updates</b></summary>
 <br>
 
 - **Liner** (a music app): if it doesn't show up in Windows' list, Nowbar reads Liner's own files to keep up. It only reads them, it never changes them.
 - **Profiles:** each profile has its own look and its own link, so a "Just chatting" scene and a "Gaming" scene can have different cards.
-- **Light on your PC:** when no stream shows the card and the panel is closed, Nowbar rests. It wakes up as soon as the card is on screen again. If OBS was open before Nowbar, click **Refresh** on the source once.
 - **Tray:** the X closes just the window. Nowbar stays in the tray and OBS keeps showing the music. To quit for good, use the tray icon or **Settings**. It asks once, then closes. It can also start with Windows.
 - **Updates:** it checks GitHub every few hours. New versions install on their own and never interrupt a live or a recording. Prefer to choose? Turn off **Update without asking** in **Settings**, and a window shows what changed, with **Update now**, **Later** or **Skip this version**. The button fills up while it downloads, you keep using Nowbar, and it reopens on its own. You can also check from the tray icon. What changed in each version is in the [changelog](CHANGELOG.md).
 - **Repair, clean install or uninstall:** in **Settings**, or in Windows' **Installed apps**. Uninstalling keeps your profiles, unless you choose to delete them too.
