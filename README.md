@@ -60,7 +60,7 @@ That's it. Keep Nowbar open while you stream, it can sit in the tray. Play a son
 - **Profiles:** each profile has its own look and its own link, so a "Just chatting" scene and a "Gaming" scene can have different cards.
 - **Tray:** the X closes just the window. Nowbar stays in the tray and OBS keeps showing the music. To quit for good, use the tray icon or **Settings**. It asks once, then closes. It can also start with Windows.
 - **Updates:** it checks GitHub every few hours. New versions install on their own and never interrupt a live or a recording. Prefer to choose? Turn off **Update without asking** in **Settings**, and a window shows what changed, with **Update now**, **Later** or **Skip this version**. The button fills up while it downloads, you keep using Nowbar, and it reopens on its own. You can also check from the tray icon. What changed in each version is in the [changelog](CHANGELOG.md).
-- **Repair, clean install or uninstall:** in **Settings**, or in Windows' **Installed apps**. Uninstalling keeps your profiles, unless you choose to delete them too.
+- **Repair, clean install or uninstall:** in **Settings**, or in Windows' **Installed apps**. Uninstalling keeps your profiles, unless you choose to delete them too. Before deleting anything, it shows what goes and what stays. Opened an old installer? It offers the newest one.
 - **Coming from 7-Widget?** That was the old name. Version 1.0.0 doesn't update itself, so download Nowbar once by hand.
 
 </details>
