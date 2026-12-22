@@ -628,7 +628,7 @@
     }
   }
 
-  let decided = false, waking = false;
+  let decided = false, waking = false, same = false, before = null;
   function decideVisibility(d, idle, changed) {
     const first = !decided;
     decided = true;
@@ -641,6 +641,7 @@
       return setObs(!!S.showIdle, S.showIdle ? 'idle-shown' : 'idle-hidden');
     }
     if (S.songChangeOnly) {
+      if (same && why.startsWith('change')) return;  // only the options changed
       if (changed) {
         clearTimeout(changeTimer);
         if (waking && d.position > (S.visibleDuration || 8)) return setObs(false, 'change-hidden');  // changed while hidden
@@ -685,6 +686,7 @@
 
     const key = idle ? '__idle__' : d.hidden ? '__hidden__' : d.title + '|' + d.artist;
     const changed = key !== lastKey;
+    same = before !== null && (before === key || d.position > (S.visibleDuration || 8)); before = null;
     if (changed) {
       lastKey = key;
       $('title').textContent = idle ? (S.idleTitle || L().idleTitle) : d.hidden ? L().hidden : (d.title || L().untitled);
@@ -741,6 +743,7 @@
     const j = await r.json();
     sv = j.version;
     applySettings({ ...j.settings, hasIdleCover: j.hasIdleCover, hasBrand: j.hasBrand });
+    if (lastKey) before = lastKey;
     lastKey = '';  // re-render texts (idle texts may have changed)
   }
 

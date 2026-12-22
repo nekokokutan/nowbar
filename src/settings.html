@@ -179,6 +179,7 @@
   /* marked songs */
   .cov { width: 40px; height: 40px; border-radius: 7px; background: var(--fill) center/cover no-repeat; display: grid; place-items: center; color: var(--text-2); flex: none; }
   .tog { height: 26px; padding: 0 11px; border-radius: 13px; background: none; box-shadow: inset 0 0 0 1px var(--edge); color: var(--text-2); font-size: 12px; }
+  #addRecent { margin-top: 14px; } #addPick { flex-wrap: wrap; justify-content: flex-start; margin-top: 8px; } #addPick .tog { max-width: 180px; }
   .tog:hover { background: var(--fill); }
   .tog[aria-pressed=true] { background: var(--acc); box-shadow: none; color: #fff; font-weight: 600; }
   .del { width: 26px; height: 26px; border-radius: 13px; display: grid; place-items: center; color: var(--text-2); }
@@ -381,13 +382,12 @@
 
     <section class="pane" data-pane="texto">
       <div class="card">
-        <div class="row"><div class="g" data-t="h.font"></div><select data-key="font" id="font"></select></div>
+        <div class="row"><div class="g"><span data-t="h.font"></span><div class="d" data-t="font.note"></div></div><select data-key="font" id="font"></select></div>
         <div class="row"><div class="g" data-t="h.wlang"></div><div class="seg" data-key="lang"><button data-v="pt">Português</button><button data-v="en">English</button><button data-v="es">Español</button></div></div>
         <label class="row"><span class="g" data-t="r.upper"></span><span class="switch"><input type="checkbox" data-key="uppercase"><i></i></span></label>
         <label class="row"><span class="g"><span data-t="r.outline"></span><div class="d" data-t="r.outlineD"></div></span><span class="switch"><input type="checkbox" data-key="textOutline"><i></i></span></label>
         <label class="row"><span class="g"><span data-t="r.label"></span><div class="d" data-t="r.labelD"></div></span><span class="ctl"><input type="text" data-key="label" data-ph="r.labelPh" maxlength="40"></span></label>
       </div>
-      <p class="note" data-t="font.note"></p>
       <h2 data-t="h.extra"></h2>
       <div class="card">
         <label class="row"><span class="g" data-t="r.album"></span><span class="switch"><input type="checkbox" data-key="showAlbum"><i></i></span></label>
@@ -481,6 +481,7 @@
       <p class="note" data-t="mk.note"></p>
       <h2 data-t="h.hideApps"></h2>
       <div class="card" id="hideApps"></div>
+      <p class="note" data-t="mk.appsNote"></p>
     </section>
 
     <section class="pane" data-pane="perfis">
@@ -526,6 +527,7 @@
 <dialog id="ask"><form class="sheet" method="dialog"><h3 id="askT"></h3><p id="askD"></p><input type="text" id="askInput" maxlength="40" data-ph="ask.ph" autocomplete="off"><div id="askErr"></div><div class="foot"><button type="button" class="btn left" id="askAlt"></button><button type="button" class="btn" id="askNo" data-t="btn.cancel"></button><button type="submit" class="btn main" id="askYes"></button></div></form></dialog>
 
 <dialog id="addMark" aria-labelledby="addT"><form class="sheet" method="dialog"><h3 id="addT" data-t="mk.addT"></h3><p data-t="mk.addD"></p>
+  <div id="addRecent"><div class="d" data-t="mk.recent"></div><div class="ctl" id="addPick"></div></div>
   <div class="fields"><label class="in"><span data-t="mk.title"></span><input type="text" id="addTitle" maxlength="300" autocomplete="off"></label><label class="in"><span data-t="mk.artist"></span><input type="text" id="addArtist" maxlength="300" autocomplete="off" data-ph="mk.artistPh"></label></div>
   <div class="card" style="margin-top:14px"><label class="row"><span class="g" data-t="mk.warn"></span><span class="switch"><input type="checkbox" id="addWarn"><i></i></span></label><label class="row"><span class="g" data-t="mk.hide"></span><span class="switch"><input type="checkbox" id="addHide"><i></i></span></label></div>
   <div class="foot"><button type="button" class="btn" id="addNo" data-t="btn.cancel"></button><button type="submit" class="btn main" id="addYes" data-t="mk.save"></button></div></form></dialog>
@@ -558,7 +560,7 @@
       'win.min': 'Minimizar', 'win.close': 'Fechar a janela. O Nowbar continua perto do relógio.',
       'hdr.profile': 'Perfil (cada um tem o próprio link)', 'hdr.copy': 'Copiar link para o OBS', 
       'chip.replay': 'Testar animação', 'chip.replayTip': 'Toca a animação de saída e de entrada', 'divider': 'Arraste para mudar o tamanho da prévia',
-      'tab.visual': 'Modelo', 'tab.colors': 'Cores', 'tab.text': 'Texto', 'tab.progress': 'Barra e tempo', 'tab.anim': 'Animação', 'tab.vis': 'No OBS', 'tab.adv': 'Ajustes',
+      'tab.visual': 'Modelo', 'tab.colors': 'Cores', 'tab.text': 'Texto e marca', 'tab.progress': 'Barra e tempo', 'tab.anim': 'Animação', 'tab.vis': 'No OBS', 'tab.adv': 'Ajustes',
       'h.layout': 'Modelo', 'skin.pill': 'Pílula', 'skin.glass': 'Vidro', 'skin.ticker': 'Faixa', 'skin.spotlight': 'Pôster',
       'h.cover': 'Capa', 'cover.square': 'Quadrada', 'cover.circle': 'Redonda', 'cover.vinyl': 'Vinil', 'cover.none': 'Sem capa',
       'h.shape': 'Forma', 'r.size': 'Tamanho', 'r.round': 'Arredondamento', 'r.bga': 'Opacidade do fundo', 'r.shadow': 'Sombra', 'r.border': 'Borda fina',
@@ -567,7 +569,7 @@
       'h.theme': 'Aparência', 'theme.dark': 'Escuro', 'theme.light': 'Claro', 'h.accent': 'Cor de destaque', 'h.bg': 'Cor de fundo', 'bg.theme': 'Do tema', 'r.bgaD': '0% deixa só o texto e a capa. O modelo Mínimo não tem fundo.', 'sw.custom': 'Cor personalizada',
       'r.magicD': 'O destaque muda com a capa de cada música.',
       'h.wlang': 'Idioma do cartão', 
-      'h.font': 'Tipo de letra', 'font.note': 'Vem do Google Fonts: o PC precisa de internet na primeira vez.',
+      'h.font': 'Tipo de letra', 'font.note': 'Uma letra nova precisa de internet na primeira vez.',
       'r.upper': 'Título em maiúsculas', 'r.outline': 'Contorno no texto', 'r.outlineD': 'Ajuda a ler em cima do jogo.',
       'r.label': 'Texto acima do título', 'r.labelD': 'No modelo Faixa, vai no bloco da esquerda.', 'r.labelPh': 'TOCANDO AGORA',
       'h.extra': 'Mostrar também', 'r.album': 'Álbum', 'r.next': 'Próxima música', 'r.nextD': 'Só com o Liner, um programa que toca o YouTube Music.',
@@ -601,15 +603,15 @@
       'err.main-delete': 'O perfil Principal não pode ser excluído.', 'err.unknown': 'Ação desconhecida.',
       'when.always': 'Enquanto a música toca', 'when.change': 'Só quando a música troca',
       'ly.rights': 'Em live, a Twitch pede licença para mostrar letra de música na tela.',
-      'liner.t': 'Recomendamos o Liner', 'liner.d': 'É o programa de música mais compatível: só ele passa a letra e a próxima música ao Nowbar.', 'liner.go': 'Conhecer o Liner',
+      'liner.t': 'Recomendamos o Liner', 'liner.d': 'É o programa de música mais compatível: só ele passa a letra e a próxima música ao Nowbar. Você ouve por ele, no lugar do que usa hoje.', 'liner.go': 'Baixar o Liner', 'liner.how': 'Na página que abriu, baixe o arquivo que termina em .exe.',
       'tab.guard': 'Proteção', 'h.nowSong': 'Tocando agora', 'h.marks': 'Músicas marcadas', 'h.hideApps': 'Esconder tudo de um programa',
       'mk.warn': 'Me avisar quando tocar', 'mk.warnD': 'Um aviso só na sua tela. Quem assiste não vê.', 'mk.warnOld': 'Este Windows é antigo e não consegue esconder o aviso da live, então ele não aparece.',
       'mk.hide': 'Esconder nome e capa', 'mk.hideD': 'No cartão aparece “Música escondida”.', 'mk.none': 'Nada tocando', 'mk.noneD': 'Dê play numa música para marcar por aqui, ou use Adicionar música.',
-      'mk.empty': 'Nenhuma música marcada ainda.', 'mk.any': 'Qualquer artista', 'mk.last': 'Para tirar da lista, use o X.', 'mk.tWarn': 'Avisa', 'mk.tHide': 'Esconde', 'mk.del': 'Tirar da lista', 'mk.add': 'Adicionar música…', 'mk.test': 'Ver como é o aviso',
+      'mk.empty': 'Nenhuma música marcada ainda.', 'mk.any': 'Qualquer artista', 'mk.last': 'Para tirar da lista, use o X.', 'mk.tWarn': 'Avisa', 'mk.tHide': 'Esconde', 'mk.del': 'Tirar da lista', 'mk.gone': 'Saiu da lista', 'mk.undo': 'Desfazer', 'mk.recent': 'Das suas últimas lives', 'mk.appsNote': 'Em tudo que tocar no programa ligado, o cartão mostra “Música escondida” no lugar do nome e da capa.', 'mk.add': 'Adicionar música…', 'mk.test': 'Ver como é o aviso',
       'mk.note': 'Quem marca é você: o Nowbar não sabe quais músicas têm direito autoral. O nome precisa ser igual ao que o programa mostra.',
       'mk.addT': 'Adicionar música', 'mk.addD': 'Escreva como o nome aparece no programa que toca.', 'mk.title': 'Nome da música', 'mk.artist': 'Artista', 'mk.artistPh': 'Vazio vale para qualquer artista', 'mk.save': 'Adicionar',
       'mk.sample': 'Nome da música', 'mk.sampleA': 'Artista', 'mk.noApps': 'Os programas aparecem aqui depois de tocar uma música.',
-      'h.live': 'Depois da live', 'live.row': 'Resumo da live', 'live.pill': 'Resumo da live', 'live.none': 'Aparece aqui quando uma live ou gravação no OBS terminar.', 'live.on': 'Contando as músicas desta live.', 'live.mute': 'O OBS não conta ao Nowbar quando você está ao vivo. Na fonte do OBS, em Permissões da página, escolha “Acesso de leitura às informações de status do OBS”.',
+      'h.live': 'Depois da live', 'live.row': 'Resumo da live', 'live.pill': 'Resumo da live', 'live.kept': 'O resumo fica guardado na aba Música', 'live.none': 'Aparece aqui quando uma live ou gravação no OBS terminar.', 'live.on': 'Contando as músicas desta live.', 'live.mute': 'O OBS não conta ao Nowbar quando você está ao vivo. Na fonte do OBS, em Permissões da página, escolha “Acesso de leitura às informações de status do OBS”.',
       'live.last': 'Última: {d}, {n}', 'live.t': 'Resumo da live', 'live.tRec': 'Resumo da gravação', 'live.when': '{d}, das {a} às {b}', 'live.music': 'de música', 'live.count': 'músicas diferentes', 'live.top': 'Mais tocadas', 'live.songs': '{n} músicas', 'live.song1': '1 música', 'live.hid': 'Outras {n} tocadas estavam escondidas. O nome delas não foi guardado.', 'live.hid1': 'Outra tocada estava escondida. O nome dela não foi guardado.', 'live.less': 'menos de 1 min', 'live.delT': 'Apagar este resumo?', 'live.delD': 'Não dá para trazer de volta.',
       'vis.playing': 'No OBS: aparecendo', 'vis.paused-shown': 'No OBS: aparecendo, pausado', 'vis.paused-wait': 'Pausado: some do OBS em {n} s',
       'vis.paused-hidden': 'Pausado: escondido no OBS', 'vis.idle-hidden': 'Nada tocando: escondido no OBS', 'vis.idle-shown': 'Nada tocando: mostrando o texto de espera',
@@ -638,7 +640,7 @@
       'win.restore': 'Restaurar',
       'h.lyrics': 'Letra da música', 'r.lyrics': 'Mostrar a letra', 'r.lyWords': 'Acender cada palavra', 'r.lyNext': 'Mostrar a próxima linha',
       'r.lyShift': 'Ajustar o tempo', 'r.lyShiftD': 'Se a letra sair antes ou depois da voz.',
-      'ly.only': 'Só com o Liner, e quando a música tem letra.', 'ly.yes': 'Esta música tem letra.', 'ly.no': 'O Liner não tem a letra desta música com o tempo.', 'ly.app': 'Este programa não passa a letra. Só o Liner passa.', 'ly.skin': 'O modelo Letra sempre mostra a letra.',
+      'ly.only': 'Só com o Liner, e quando a música tem letra.', 'ly.yes': 'Esta música tem letra.', 'ly.no': 'O Liner não tem a letra desta música com o tempo.', 'ly.app': '{app} não passa a letra ao Nowbar. Só o Liner passa.', 'ly.skin': 'O modelo Letra já mostra a letra, mas só com o Liner.',
       'skin.lyrics': 'Letra', 'skin.island': 'Ilha', 'skin.cassette': 'Fita', 'skin.turntable': 'Disco', 'skin.polaroid': 'Foto', 'skin.ticket': 'Ingresso', 'skin.neon': 'Neon', 'skin.pixel': 'Pixel',
       'skin.compact': 'Compacto',
       'skin.boxy': 'Largo',
@@ -708,7 +710,7 @@
       'tip.skin.macos': 'Imita uma janela, com três botões coloridos em cima.',
       'tip.skin.shell': 'Imita uma janela de comandos. Usa a própria letra, não a escolhida em Texto.',
       'tip.skin.discord': 'Imita o “Ouvindo” do perfil do Discord, com o nome do programa em cima.',
-      'tip.skin.lyrics': 'A letra em destaque, com a capa borrada no fundo. Sem letra, vira um cartão baixo.',
+      'tip.skin.lyrics': 'A letra em destaque. Só com o Liner: com outro programa, vira um cartão baixo, sem letra.',
       'tip.skin.island': 'Fechada, mostra só a capa e as barrinhas. Abre por 7 segundos a cada música nova.',
       'tip.skin.cassette': 'Uma fita com a capa no rótulo. As rodas param quando a música pausa.',
       'tip.skin.turntable': 'O disco gira do lado da capa e volta para dentro dela quando a música pausa.',
@@ -784,7 +786,7 @@
       'win.min': 'Minimize', 'win.close': 'Close the window. Nowbar stays near the clock.',
       'hdr.profile': 'Profile (each one has its own link)', 'hdr.copy': 'Copy link for OBS', 
       'chip.replay': 'Test animation', 'chip.replayTip': 'Plays the exit and entry animations', 'divider': 'Drag to resize the preview',
-      'tab.visual': 'Layout', 'tab.colors': 'Colors', 'tab.text': 'Text', 'tab.progress': 'Bar and time', 'tab.anim': 'Animation', 'tab.vis': 'In OBS', 'tab.adv': 'Settings',
+      'tab.visual': 'Layout', 'tab.colors': 'Colors', 'tab.text': 'Text and brand', 'tab.progress': 'Bar and time', 'tab.anim': 'Animation', 'tab.vis': 'In OBS', 'tab.adv': 'Settings',
       'h.layout': 'Layout', 'skin.pill': 'Pill', 'skin.glass': 'Glass', 'skin.ticker': 'Ticker', 'skin.spotlight': 'Poster',
       'h.cover': 'Cover', 'cover.square': 'Square', 'cover.circle': 'Round', 'cover.vinyl': 'Vinyl', 'cover.none': 'No cover',
       'h.shape': 'Shape', 'r.size': 'Size', 'r.round': 'Roundness', 'r.bga': 'Background opacity', 'r.shadow': 'Shadow', 'r.border': 'Thin border',
@@ -793,7 +795,7 @@
       'h.theme': 'Appearance', 'theme.dark': 'Dark', 'theme.light': 'Light', 'h.accent': 'Accent color', 'h.bg': 'Background color', 'bg.theme': 'Theme', 'r.bgaD': '0% leaves only the text and cover. The Minimal layout has no background.', 'sw.custom': 'Custom color',
       'r.magicD': 'The accent follows each song\'s cover.',
       'h.wlang': 'Card language', 
-      'h.font': 'Typeface', 'font.note': 'From Google Fonts: the PC needs internet the first time.',
+      'h.font': 'Typeface', 'font.note': 'A new one needs internet the first time.',
       'r.upper': 'Uppercase title', 'r.outline': 'Text outline', 'r.outlineD': 'Easier to read over gameplay.',
       'r.label': 'Text above the title', 'r.labelD': 'In the Ticker layout it goes in the left block.', 'r.labelPh': 'NOW PLAYING',
       'h.extra': 'Also show', 'r.album': 'Album', 'r.next': 'Next song', 'r.nextD': 'Only with Liner, an app that plays YouTube Music.',
@@ -826,15 +828,15 @@
       'err.main-delete': "The Main profile can't be deleted.", 'err.unknown': 'Unknown action.',
       'when.always': 'While music plays', 'when.change': 'Only when the song changes',
       'ly.rights': 'On a live, Twitch asks for a license to show song lyrics on screen.',
-      'liner.t': 'We recommend Liner', 'liner.d': 'It is the most compatible music app: only Liner shares the lyrics and the next song with Nowbar.', 'liner.go': 'See Liner',
+      'liner.t': 'We recommend Liner', 'liner.d': 'It is the most compatible music app: only Liner shares the lyrics and the next song with Nowbar. You listen in it, instead of the app you use today.', 'liner.go': 'Get Liner', 'liner.how': 'On the page that opened, download the file that ends in .exe.',
       'tab.guard': 'Protection', 'h.nowSong': 'Playing now', 'h.marks': 'Marked songs', 'h.hideApps': 'Hide everything from an app',
       'mk.warn': 'Warn me when it plays', 'mk.warnD': 'A warning only on your screen. Viewers don\'t see it.', 'mk.warnOld': 'This Windows is old and can\'t keep the warning out of the live, so it doesn\'t show.',
       'mk.hide': 'Hide name and cover', 'mk.hideD': 'The card shows “Hidden song”.', 'mk.none': 'Nothing playing', 'mk.noneD': 'Press play on a song to mark it here, or use Add song.',
-      'mk.empty': 'No marked songs yet.', 'mk.any': 'Any artist', 'mk.last': 'To remove it, use the X.', 'mk.tWarn': 'Warns', 'mk.tHide': 'Hides', 'mk.del': 'Remove from the list', 'mk.add': 'Add song…', 'mk.test': 'See the warning',
+      'mk.empty': 'No marked songs yet.', 'mk.any': 'Any artist', 'mk.last': 'To remove it, use the X.', 'mk.tWarn': 'Warns', 'mk.tHide': 'Hides', 'mk.del': 'Remove from the list', 'mk.gone': 'Off the list', 'mk.undo': 'Undo', 'mk.recent': 'From your latest lives', 'mk.appsNote': 'For everything an app that is on plays, the card shows “Hidden song” instead of the name and cover.', 'mk.add': 'Add song…', 'mk.test': 'See the warning',
       'mk.note': 'You are the one who marks: Nowbar does not know which songs are copyrighted. The name has to match what the app shows.',
       'mk.addT': 'Add song', 'mk.addD': 'Write the name as it shows in the app that plays it.', 'mk.title': 'Song name', 'mk.artist': 'Artist', 'mk.artistPh': 'Empty means any artist', 'mk.save': 'Add',
       'mk.sample': 'Song name', 'mk.sampleA': 'Artist', 'mk.noApps': 'Apps show up here after they play a song.',
-      'h.live': 'After the live', 'live.row': 'Live summary', 'live.pill': 'Live summary', 'live.none': 'Shows up here when a live or recording in OBS ends.', 'live.on': 'Counting the songs of this live.', 'live.mute': 'OBS doesn\'t tell Nowbar when you are live. In the OBS source, under Page permissions, pick “Read access to OBS status information”.',
+      'h.live': 'After the live', 'live.row': 'Live summary', 'live.pill': 'Live summary', 'live.kept': 'The summary stays in the Music tab', 'live.none': 'Shows up here when a live or recording in OBS ends.', 'live.on': 'Counting the songs of this live.', 'live.mute': 'OBS doesn\'t tell Nowbar when you are live. In the OBS source, under Page permissions, pick “Read access to OBS status information”.',
       'live.last': 'Latest: {d}, {n}', 'live.t': 'Live summary', 'live.tRec': 'Recording summary', 'live.when': '{d}, {a} to {b}', 'live.music': 'of music', 'live.count': 'different songs', 'live.top': 'Most played', 'live.songs': '{n} songs', 'live.song1': '1 song', 'live.hid': 'Another {n} plays were hidden songs. Their names were not kept.', 'live.hid1': 'Another play was a hidden song. Its name was not kept.', 'live.less': 'under 1 min', 'live.delT': 'Delete this summary?', 'live.delD': 'It can\'t be brought back.',
       'vis.playing': 'In OBS: showing', 'vis.paused-shown': 'In OBS: showing, paused', 'vis.paused-wait': 'Paused: leaves OBS in {n} s',
       'vis.paused-hidden': 'Paused: hidden in OBS', 'vis.idle-hidden': 'Nothing playing: hidden in OBS', 'vis.idle-shown': 'Nothing playing: showing the idle text',
@@ -863,7 +865,7 @@
       'win.restore': 'Restore',
       'h.lyrics': 'Lyrics', 'r.lyrics': 'Show the lyrics', 'r.lyWords': 'Light up each word', 'r.lyNext': 'Show the next line',
       'r.lyShift': 'Adjust the timing', 'r.lyShiftD': 'If the lyrics come before or after the voice.',
-      'ly.only': 'Only with Liner, and when the song has lyrics.', 'ly.yes': 'This song has lyrics.', 'ly.no': 'Liner has no timed lyrics for this song.', 'ly.app': 'This app does not share lyrics. Only Liner does.', 'ly.skin': 'The Lyrics layout always shows them.',
+      'ly.only': 'Only with Liner, and when the song has lyrics.', 'ly.yes': 'This song has lyrics.', 'ly.no': 'Liner has no timed lyrics for this song.', 'ly.app': '{app} does not share lyrics with Nowbar. Only Liner does.', 'ly.skin': 'The Lyrics layout already shows them, but only with Liner.',
       'skin.lyrics': 'Lyrics', 'skin.island': 'Island', 'skin.cassette': 'Cassette', 'skin.turntable': 'Record', 'skin.polaroid': 'Photo', 'skin.ticket': 'Ticket', 'skin.neon': 'Neon', 'skin.pixel': 'Pixel',
       'skin.compact': 'Compact',
       'skin.boxy': 'Wide',
@@ -933,7 +935,7 @@
       'tip.skin.macos': 'Looks like a window, with three colored buttons on top.',
       'tip.skin.shell': 'Looks like a command window. It uses its own typeface, not the one chosen in Text.',
       'tip.skin.discord': 'Looks like the “Listening to” box of a Discord profile, with the app name on top.',
-      'tip.skin.lyrics': 'The lyrics come first, over the blurred cover. With no lyrics it becomes a low card.',
+      'tip.skin.lyrics': 'The lyrics come first. Only with Liner: with another app it is a low card, with no lyrics.',
       'tip.skin.island': 'Closed, it shows just the cover and the bars. It opens for 7 seconds on each new song.',
       'tip.skin.cassette': 'A tape with the cover on its label. The reels stop when the song is paused.',
       'tip.skin.turntable': 'The record spins next to the cover and slides back in when the song is paused.',
@@ -1056,7 +1058,7 @@
   const root = document.documentElement;
   const MAIN = 'Principal';
   let P = MAIN, S = {}, J = null, NOW = null, saveTimer = null, uiTimer = null, uiPending = {}, lastVis = null;
-  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2400); };
+  const toast = (m, ms) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms || 2400); };
   const post = (p, b) => fetch(p, { method: 'POST', body: JSON.stringify(b || {}) }).then(r => r.json()).catch(() => ({}));
   const pct = v => Math.round(v * 100) + '%';
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -1147,7 +1149,7 @@
   function showLyricsState() {  // why the lyrics are or aren't there right now
     const on = S.showLyrics || S.skin === 'lyrics', d = NOW || {}, liner = /liner/i.test(d.app || '');
     $('#getLiner').style.display = d.active && liner ? 'none' : '';
-    $('#lyricsState').textContent = T(!S.showLyrics && S.skin === 'lyrics' ? 'ly.skin' : !on || !d.active ? 'ly.only' : !liner ? 'ly.app' : d.lyr ? 'ly.yes' : 'ly.no');
+    $('#lyricsState').textContent = T(!d.active || !on ? S.skin === 'lyrics' ? 'ly.skin' : 'ly.only' : !liner ? 'ly.app' : d.lyr ? 'ly.yes' : 'ly.no', { app: appName(d.app) });
   }
   const hasBrand = () => !!(J && J.hasBrand) || !!(S.brandText || '').trim();
   function showBrandState() {
@@ -1162,7 +1164,8 @@
   const saveUi = b => { Object.assign(uiPending, b); clearTimeout(uiTimer); uiTimer = setTimeout(() => { post('/api/ui', uiPending); uiPending = {}; }, 250); };
   const replay = () => $('#preview').contentWindow.postMessage({ type: 'np-replay' }, '*');
 
-  $$('.pics[data-key], .seg[data-key]').forEach(g => g.addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t) set(g.dataset.key, t.dataset.v); }));
+  $$('.pics[data-key], .seg[data-key]').forEach(g => g.addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (!t) return; set(g.dataset.key, t.dataset.v);
+    if (t.dataset.v === 'lyrics' && NOW && NOW.active && !/liner/i.test(NOW.app || '')) toast(T('ly.app', { app: appName(NOW.app) }), 6000); }));
   $$('input[type=checkbox][data-key]').forEach(i => i.addEventListener('change', () => set(i.dataset.key, i.checked)));
   $$('input[type=text][data-key]').forEach(i => i.addEventListener('input', () => set(i.dataset.key, i.value)));
   $$('select[data-key]').forEach(i => i.addEventListener('change', () => {
@@ -1187,7 +1190,7 @@
     set('marks', (old ? all.map(x => x === old ? m : x) : [m, ...all]).filter(x => x.warn || x.hide));
   }
   const DEL = '<svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
-  let marksKey = '';
+  let marksKey = '', gone = null, goneTimer = 0;  // gone: the mark just removed, its row stays a moment with Undo
   function paintMarks() {
     const d = NOW && NOW.active ? NOW : null, m = d && markOf(d), list = S.marks || [], can = !J || J.canWarn !== false;
     $('#mkT').textContent = d ? d.title : T('mk.none'); $('#mkA').textContent = d ? d.artist : T('mk.noneD');
@@ -1195,25 +1198,37 @@
     $$('[data-song]').forEach(e => { e.style.display = d && d.title ? '' : 'none'; });
     $('#mkWarn').checked = !!(m && m.warn); $('#mkHide').checked = !!(m && m.hide);
     $('#mkWarnD').textContent = T(can ? 'mk.warnD' : 'mk.warnOld'); $('#mkTest').style.display = can ? '' : 'none';
-    const apps = [...new Set([...(J ? J.apps : []), ...(S.hiddenApps || [])])], key = JSON.stringify([LANG, list, apps, S.hiddenApps]);
+    const apps = [...new Set([...(J ? J.apps : []), ...(S.hiddenApps || [])])], key = JSON.stringify([LANG, list, apps, S.hiddenApps, gone]);
     if (key === marksKey) return;  // keep the keyboard focus when nothing changed
     marksKey = key;
     const none = k => `<div class="row" style="color:var(--text-2)">${T(k)}</div>`;
-    $('#marks').innerHTML = list.map((x, i) => `<div class="row" data-i="${i}"><div class="g"><div class="one">${esc(x.title)}</div><div class="d one">${esc(x.artist || T('mk.any'))}</div></div><div class="ctl"><button class="tog" data-f="warn" aria-pressed="${x.warn}">${T('mk.tWarn')}</button><button class="tog" data-f="hide" aria-pressed="${x.hide}">${T('mk.tHide')}</button><button class="del" aria-label="${T('mk.del')}" data-tt="mk.del">${DEL}</button></div></div>`).join('') || none('mk.empty');
+    const rows = list.map((x, i) => `<div class="row" data-i="${i}"><div class="g"><div class="one">${esc(x.title)}</div><div class="d one">${esc(x.artist || T('mk.any'))}</div></div><div class="ctl"><button class="tog" data-f="warn" aria-pressed="${x.warn}">${T('mk.tWarn')}</button><button class="tog" data-f="hide" aria-pressed="${x.hide}">${T('mk.tHide')}</button><button class="del" aria-label="${T('mk.del')}" data-tt="mk.del">${DEL}</button></div></div>`);
+    if (gone) rows.splice(gone.i, 0, `<div class="row"><div class="g"><div class="one">${esc(gone.m.title)}</div><div class="d">${T('mk.gone')}</div></div><button class="btn" data-undo>${T('mk.undo')}</button></div>`);
+    $('#marks').innerHTML = rows.join('') || none('mk.empty');
     $('#hideApps').innerHTML = apps.map(a => `<label class="row"><span class="g one">${esc(appName(a))}</span><span class="switch"><input type="checkbox" data-app-id="${esc(a)}" ${(S.hiddenApps || []).includes(a) ? 'checked' : ''}><i></i></span></label>`).join('') || none('mk.noApps');
   }
   $('#mkWarn').addEventListener('change', e => NOW && NOW.active && mark(NOW, { warn: e.target.checked }));
   $('#mkHide').addEventListener('change', e => NOW && NOW.active && mark(NOW, { hide: e.target.checked }));
   $('#marks').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if ('undo' in b.dataset) { const g = gone, l = [...S.marks]; gone = null; l.splice(g.i, 0, g.m); return set('marks', l); }
     const i = +b.closest('[data-i]').dataset.i, f = b.dataset.f, n = f && { ...S.marks[i], [f]: !S.marks[i][f] };
     if (f && !n.warn && !n.hide) return toast(T('mk.last'));  // a mark that does nothing would vanish by surprise
+    if (!f) { gone = { i, m: S.marks[i] }; clearTimeout(goneTimer); goneTimer = setTimeout(() => { gone = null; paintMarks(); }, 7000); }
     set('marks', f ? S.marks.map((y, k) => k === i ? n : y) : S.marks.filter((_, k) => k !== i));
   });
   $('#hideApps').addEventListener('change', e => { const a = e.target.dataset.appId, l = (S.hiddenApps || []).filter(x => x !== a); set('hiddenApps', e.target.checked ? [...l, a] : l); });
   $('#mkTest').addEventListener('click', () => { const d = NOW && NOW.active && NOW.title ? NOW : { title: T('mk.sample'), artist: T('mk.sampleA') }; post('/api/warn-test', { title: d.title, artist: d.artist }); });
   const addState = () => { $('#addYes').disabled = !$('#addTitle').value.trim() || !($('#addWarn').checked || $('#addHide').checked); };
-  $('#mkAdd').addEventListener('click', () => { $('#addTitle').value = $('#addArtist').value = ''; $('#addWarn').checked = true; $('#addHide').checked = false; addState(); $('#addMark').showModal(); $('#addTitle').focus(); });
+  $('#mkAdd').addEventListener('click', () => { $('#addTitle').value = $('#addArtist').value = ''; $('#addWarn').checked = true; $('#addHide').checked = false; paintRecent(); addState(); $('#addMark').showModal(); $('#addTitle').focus(); });
+  let recent = [];
+  function paintRecent() {
+    const seen = new Set((S.marks || []).map(m => norm(m.title) + '|' + norm(m.artist)));
+    recent = LIVES.lives.flatMap(l => l.top).filter(t => { const k = norm(t.t) + '|' + norm(t.a); return t.t && !seen.has(k) && seen.add(k); }).slice(0, 6);
+    $('#addRecent').style.display = recent.length ? '' : 'none';
+    $('#addPick').innerHTML = recent.map((t, i) => `<button type="button" class="tog one" data-i="${i}" title="${esc(t.a)}">${esc(t.t)}</button>`).join('');
+  }
+  $('#addPick').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const t = recent[b.dataset.i]; $('#addTitle').value = t.t; $('#addArtist').value = t.a; addState(); });
   $('#addMark').addEventListener('input', addState);
   $('#addNo').addEventListener('click', () => $('#addMark').close());
   $('#addMark form').addEventListener('submit', () => {
@@ -1244,7 +1259,7 @@
   }
   const livesGet = () => fetch('/api/lives', { cache: 'no-store' }).then(r => r.json()).then(j => { LIVES = j; paintLives(); }).catch(() => {});
   function openLive() { const l = LIVES.lives[0]; if (!l) return; liveAt = l.start; paintLives(); $('#liveModal').showModal(); $('#liveOk').focus({ focusVisible: false }); post('/api/lives', { seen: true }).then(livesGet); }
-  $('#livePill').addEventListener('click', openLive); $('#liveShow').addEventListener('click', openLive);
+  $('#livePill').addEventListener('click', () => { openLive(); $('#liveModal').addEventListener('close', () => LIVES.lives.length && toast(T('live.kept'), 4500), { once: true }); }); $('#liveShow').addEventListener('click', openLive);
   $('#livePick').addEventListener('change', e => { liveAt = +e.target.value; paintLives(); });
   $('#liveOk').addEventListener('click', () => $('#liveModal').close());
   $('#liveDel').addEventListener('click', async () => {
@@ -1394,7 +1409,7 @@
   $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { await copyText($('#' + b.dataset.copy).textContent); toast(T('toast.path')); }));
   $('#openDir').addEventListener('click', () => post('/api/open-folder'));
   $('#setup').addEventListener('click', () => post('/api/setup'));
-  $('#linerGo').addEventListener('click', () => post('/api/open-github', { page: 'liner' }));
+  $('#linerGo').addEventListener('click', () => post('/api/open-github', { page: 'liner' }).then(() => toast(T('liner.how'), 8000)));
   $('#github').addEventListener('click', () => post('/api/open-github'));
   // our other apps: icons only; the name and what it does show in the tip
   let OTHERS = [];

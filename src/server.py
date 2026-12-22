@@ -48,7 +48,7 @@ import liner_lyrics
 import liner_state
 
 LINER_APP = "com.hkamori.liner"
-LINER_PAGE = "https://github.com/tryliner/desktop"  # the official one: where Liner updates itself from
+LINER_PAGE = "https://github.com/tryliner/desktop/releases/latest"  # the official one: where Liner updates itself from
 
 DEFAULT_PORT = 41765  # rarely used; below Windows' dynamic range (49152+)
 OLD_PORTS = range(8765, 8805)  # ports of older versions: move to the new default
@@ -579,8 +579,9 @@ def for_card(s):
     return marks.for_card(gset("marks"), gset("hiddenApps"), s)
 
 
-def show_warning(title, artist):
-    head = {"en": "Marked song playing"}.get(store["ui"].get("lang"), "Música marcada tocando")
+def show_warning(title, artist, example=False):
+    en = store["ui"].get("lang") == "en"
+    head = ("Example: marked song playing" if en else "Exemplo: música marcada tocando") if example else ("Marked song playing" if en else "Música marcada tocando")
     return alert.show(head, title + (" \u2014 " + artist if artist else ""), os.path.join(ASSETS, "icon.ico"), log)
 
 
@@ -1062,7 +1063,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": True})
         if path == "/api/warn-test":
             body = self.read_body()
-            return self.send_json({"ok": show_warning(str(body.get("title") or "")[:300], str(body.get("artist") or "")[:300])})
+            return self.send_json({"ok": show_warning(str(body.get("title") or "")[:300], str(body.get("artist") or "")[:300], True)})
         if path == "/api/lives":
             body = self.read_body()
             if body.get("seen"):
