@@ -21,16 +21,16 @@
 
 <br>
 
-<p align="center"><img src="media/skins-180.gif" alt="19 looks, one click" width="100%"></p>
-<p align="center"><img src="media/lyrics-180.gif" alt="8 new looks, and the lyrics in time: Lyrics, Record, Cassette, Neon, Island, Photo, Ticket and Pixel" width="100%"></p>
-<p align="center"><img src="media/colors-150.gif" alt="Colors from the cover" width="100%"></p>
+<p align="center"><img src="media/skins-192.gif" alt="19 looks, one click" width="100%"></p>
+<p align="center"><img src="media/lyrics-192.gif" alt="8 new looks, and the lyrics in time: Lyrics, Record, Cassette, Neon, Island, Photo, Ticket and Pixel" width="100%"></p>
+<p align="center"><img src="media/colors-192.gif" alt="Colors from the cover" width="100%"></p>
 
 <p align="center"><img src="media/highlights-180.png" alt="Works with any player, 19 layouts and 21 fonts, magic colors from the cover, bars that move with the song, smooth in and out, one link per OBS scene, three languages, install it or just run it, free and open source." width="100%"></p>
 
-<p align="center"><img src="media/anim-150.gif" alt="Slides in, slides out" width="100%"></p>
+<p align="center"><img src="media/anim-192.gif" alt="Slides in, slides out" width="100%"></p>
 <p align="center"><img src="media/panel-150.gif" alt="Set up in seconds" width="100%"></p>
 
-<p align="center"><sub>Recorded from the real widget and panel. Songs are made up for the demo. Game behind it: <a href="https://redeclipse.net">Red Eclipse</a>, free and open source, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>.</sub></p>
+<p align="center"><sub>Recorded from the real widget and panel. Songs are made up for the demo. On your stream the background is see-through, so only the card shows up.</sub></p>
 
 ## ✦ Get it into OBS
 
