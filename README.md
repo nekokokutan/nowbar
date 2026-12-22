@@ -22,7 +22,7 @@
 <p align="center"><img src="media/skins-150.gif" alt="11 looks, one click" width="100%"></p>
 <p align="center"><img src="media/colors-150.gif" alt="Colors from the cover" width="100%"></p>
 
-<p align="center"><img src="media/highlights.png" alt="Works with any player, 11 layouts and 21 fonts, magic colors from the cover, bars that move with the song, smooth in and out, one link per OBS scene, three languages, portable, free and open source." width="100%"></p>
+<p align="center"><img src="media/highlights-151.png" alt="Works with any player, 11 layouts and 21 fonts, magic colors from the cover, bars that move with the song, smooth in and out, one link per OBS scene, three languages, install it or just run it, free and open source." width="100%"></p>
 
 <p align="center"><img src="media/anim-150.gif" alt="Slides in, slides out" width="100%"></p>
 <p align="center"><img src="media/panel-150.gif" alt="Set up in seconds" width="100%"></p>
