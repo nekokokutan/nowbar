@@ -12,7 +12,7 @@ import updater
 URL = "https://play.7zone.com.br/conta"
 FORMAT = 1
 TRAVELS = ("lang", "guide", "autoUpdates")  # the rest of "ui" belongs to this PC: port, open tab, skipped version
-COVER_MAX = 120 * 1024  # a larger custom image stays only on this PC
+COVER_MAX = 120 * 1024  # a larger custom image stays only on this PC; the logo uses what the image leaves free
 account = settings = None
 
 
@@ -21,41 +21,58 @@ def _newer(a, b):
     return n(a) > n(b)
 
 
-_cover = [None, ""]  # (time, size) and the image, so the file is only read when it changes
+_seen = {}  # file -> what it was (time, size, room) and the image, so it is only read when it changes
 
 
-def read_cover():
-    """The custom image in base64, "" when there is none, None when it is too large to travel."""
+def _image(path, room):
+    """The image in base64, "" when there is none, None when it is too large to travel."""
     try:
-        st = os.stat(server.IDLE_COVER_FILE)
-        if _cover[0] != (st.st_mtime_ns, st.st_size):
+        st = os.stat(path)
+        now = (st.st_mtime_ns, st.st_size, st.st_size <= room)
+        if _seen.get(path, [None])[0] != now:
             data = None
-            if st.st_size <= COVER_MAX:
-                with open(server.IDLE_COVER_FILE, "rb") as f:
+            if now[2]:
+                with open(path, "rb") as f:
                     data = base64.b64encode(f.read()).decode()
-            _cover[:] = [(st.st_mtime_ns, st.st_size), data]
-        return _cover[1]
+            _seen[path] = [now, data]
+        return _seen[path][1]
     except OSError:
         return ""
 
 
-def _read(cover):  # with server.lock held
+def read_images():
+    """(custom image, logo)"""
+    cover = _image(server.IDLE_COVER_FILE, COVER_MAX)
+    return cover, _image(server.BRAND_FILE, COVER_MAX - len(cover or "") * 3 // 4)
+
+
+def _write_image(path, data):
+    """data as in _image: None leaves the file alone."""
+    if data:
+        with open(path + ".tmp", "wb") as f:
+            f.write(base64.b64decode(data))
+        os.replace(path + ".tmp", path)
+    elif data == "" and os.path.exists(path):
+        os.remove(path)
+
+
+def _read(cover, brand):  # with server.lock held
     s = server.store
     return {"format": FORMAT, "version": updater.VERSION, "global": dict(s["global"]), "order": list(s["order"]),
-            "profiles": {k: dict(v) for k, v in s["profiles"].items()}, "ui": {k: s["ui"][k] for k in TRAVELS}, "cover": cover}
+            "profiles": {k: dict(v) for k, v in s["profiles"].items()}, "ui": {k: s["ui"][k] for k in TRAVELS}, "cover": cover, "brand": brand}
 
 
 def read():
-    cover = read_cover()
+    images = read_images()
     with server.lock:
-        return _read(cover)
+        return _read(*images)
 
 
 def empty():
     """Nothing set up yet: only the first profile, as it comes."""
     s = server.store
     plain = lambda p: {k: v for k, v in p.items() if k != "lang"}
-    return list(s["profiles"]) == [server.MAIN_PROFILE] and plain(s["profiles"][server.MAIN_PROFILE]) == plain(server.PROFILE_DEFAULTS) and s["global"] == server.GLOBAL_DEFAULTS and not os.path.exists(server.IDLE_COVER_FILE)
+    return list(s["profiles"]) == [server.MAIN_PROFILE] and plain(s["profiles"][server.MAIN_PROFILE]) == plain(server.PROFILE_DEFAULTS) and s["global"] == server.GLOBAL_DEFAULTS and not os.path.exists(server.IDLE_COVER_FILE) and not os.path.exists(server.BRAND_FILE)
 
 
 def check(data):
@@ -63,19 +80,14 @@ def check(data):
 
 
 def apply(data):
-    cover = data.get("cover")
-    kept = read_cover() if cover is None else cover
+    new = data.get("cover"), data.get("brand")
+    kept = [was if now is None else now for was, now in zip(read_images(), new)]
     with server.lock:
         ui = {**server.store["ui"], **{k: v for k, v in (data.get("ui") or {}).items() if k in TRAVELS}}
         server._use_saved({"global": data.get("global"), "profiles": data.get("profiles"), "order": data.get("order") or [], "ui": ui})
-        now = _read(kept)
-    if cover:
-        tmp = server.IDLE_COVER_FILE + ".tmp"
-        with open(tmp, "wb") as f:
-            f.write(base64.b64decode(cover))
-        os.replace(tmp, server.IDLE_COVER_FILE)
-    elif cover == "" and os.path.exists(server.IDLE_COVER_FILE):
-        os.remove(server.IDLE_COVER_FILE)
+        now = _read(*kept)
+    _write_image(server.IDLE_COVER_FILE, new[0])
+    _write_image(server.BRAND_FILE, new[1])
     server.bump()  # the cards in OBS reload their settings
     server._write_store()
     if server.hooks["ui_changed"]:

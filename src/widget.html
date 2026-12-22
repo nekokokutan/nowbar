@@ -74,6 +74,13 @@
   #card.has-label #label { display: block; }
   #title { font-weight: 700; }
   #artist { font-weight: 500; color: var(--muted); }
+  #brandLine { display: none; align-items: center; gap: 6px; min-width: 0; margin-top: 2px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  #card.has-brand #brandLine { display: flex; }
+  #brandLogo { display: block; flex: none; height: 16px; max-width: 96px; object-fit: contain; border-radius: 4px; }
+  #brandLogo:not([src]), #brandText:empty { display: none; } #brandLogo:has(+ #brandText:empty) { height: 20px; }
+  .skin-pill #card.has-brand:is(.nocover, .canvas) #meta { padding-left: 22px; }  /* the round end would cut the logo */
+  .skin-island #card.has-brand:is(.nocover, .canvas) #meta { padding-left: 8px; }
+  #brandText { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #albumLine, #nextLine, #sourceLine { display: none; font-size: 11.5px; color: var(--muted); }
   #card.show-album #albumLine, #card.show-next #nextLine, #card.show-source #sourceLine { display: block; }
   body.upper #title, body.upper #label { text-transform: uppercase; letter-spacing: .03em; }
@@ -185,7 +192,7 @@
   .skin-spotlight #card.nocover #body, .skin-spotlight #card.canvas #body { height: 170px; }
   .skin-spotlight #meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 52px 14px 12px; color: #fff; background: linear-gradient(to top, rgba(0,0,0,.88), rgba(0,0,0,0)); }
   .skin-spotlight #meta, .skin-spotlight #artist, .skin-spotlight #progress, .skin-spotlight #label,
-  .skin-spotlight #albumLine, .skin-spotlight #nextLine, .skin-spotlight #sourceLine { --muted: rgba(255,255,255,.72); --track: rgba(255,255,255,.22); }
+  .skin-spotlight :is(#albumLine, #nextLine, #sourceLine, #brandLine) { --muted: rgba(255,255,255,.72); --track: rgba(255,255,255,.22); }
   .skin-spotlight #title { font-size: 19px; } .skin-spotlight #artist { font-size: 13.5px; }
   .skin-spotlight #pauseIco { bottom: 26%; }
   .skin-spotlight #bars { position: absolute; top: 12px; right: 12px; z-index: 3; }
@@ -280,7 +287,7 @@
   .skin-pixel #cover { width: 68px; height: 68px; border-radius: 0; box-shadow: 0 0 0 3px var(--track); }
   .skin-pixel #meta { gap: 7px; }
   .skin-pixel #title { font-size: 12px; line-height: 17px; font-weight: 400; } .skin-pixel #artist { font-size: 9px; line-height: 13px; font-weight: 400; }
-  .skin-pixel #progress { font-size: 8px; } .skin-pixel :is(#albumLine, #nextLine, #sourceLine, #label) { font-size: 8px; line-height: 12px; font-weight: 400; }
+  .skin-pixel #progress { font-size: 8px; } .skin-pixel :is(#albumLine, #nextLine, #sourceLine, #brandLine, #label) { font-size: 8px; line-height: 12px; font-weight: 400; }
   .skin-pixel #track { height: 8px; border-radius: 0; -webkit-mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px); } .skin-pixel #fill { border-radius: 0; }
   .skin-pixel #bars i { border-radius: 0; width: 4px; }
   .skin-pixel #lyr { --ly: 12px; line-height: 1.6; } .skin-pixel #lyNow { font-weight: 400; } .skin-pixel #lyNext { font-size: 9px; }
@@ -369,6 +376,7 @@
         </div>
         <div class="line" id="nextLine"><span id="next"></span></div>
         <div id="sourceLine"></div>
+        <div id="brandLine"><img id="brandLogo" alt=""><span id="brandText"></span></div>
       </div>
     </div>
     <div id="lyr"><div id="lyPrev"></div><div id="lyNow"><div></div></div><div id="lyNext"></div></div>
@@ -456,6 +464,10 @@
     cl.toggle('nobars', s.bars === false);
     cl.toggle('pause-icon', s.pauseIcon !== false);
     cl.toggle('has-label', !!(s.label || '').trim());
+    const mark = (s.brandText || '').trim(), logo = $('brandLogo'), src = s.hasBrand ? '/brand-logo?v=' + s.hasBrand : '';
+    cl.toggle('has-brand', !!(s.showBrand && (mark || src)));
+    $('brandText').textContent = mark;
+    if ((logo.getAttribute('src') || '') !== src) src ? logo.src = src : logo.removeAttribute('src');
     root.lang = { pt: 'pt-BR', en: 'en', es: 'es' }[s.lang] || 'pt-BR';
     $('label').textContent = (s.label || '').trim();
     $('tkLabel').textContent = (s.label || '').trim() || L().nowPlaying;
@@ -728,7 +740,7 @@
     const r = await fetch('/api/settings?p=' + encodeURIComponent(PROFILE), { cache: 'no-store' });
     const j = await r.json();
     sv = j.version;
-    applySettings({ ...j.settings, hasIdleCover: j.hasIdleCover });
+    applySettings({ ...j.settings, hasIdleCover: j.hasIdleCover, hasBrand: j.hasBrand });
     lastKey = '';  // re-render texts (idle texts may have changed)
   }
 

@@ -14,6 +14,7 @@ YouTube in a browser, etc.) and serves:
   /api/lives          summaries of the last lives and recordings
   /art?v=N            cover art of the current track
   /idle-cover         custom "nothing playing" image
+  /brand-logo         logo of the streamer, shown on the card
 """
 import asyncio
 import base64
@@ -92,6 +93,7 @@ ASSETS = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.environ.get("NPW_DATA_DIR") or os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "NowPlayingWidget")
 SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
 IDLE_COVER_FILE = os.path.join(DATA_DIR, "idle-cover.bin")
+BRAND_FILE = os.path.join(DATA_DIR, "brand.bin")
 TXT_FILE = os.path.join(DATA_DIR, "now_playing.txt")
 COVER_FILE = os.path.join(DATA_DIR, "cover.png")
 LIVES_FILE = os.path.join(DATA_DIR, "lives.json")
@@ -127,6 +129,7 @@ PROFILE_DEFAULTS = {
     "showAlbum": False,
     "showSource": False,
     "showNext": False,
+    "showBrand": False,     # the streamer's logo and @ (both are the same in every profile)
     "idleTitle": "",        # empty = the widget language's default
     "idleArtist": "",
     # lyrics (only Liner keeps them on the PC)
@@ -167,6 +170,7 @@ GLOBAL_DEFAULTS = {
     "fileFormat": "{artist} - {title}",
     "marks": [],            # songs to warn about or hide, see marks.py
     "hiddenApps": [],       # apps whose songs never show their name
+    "brandText": "",        # @ or name of the streamer; the logo is in BRAND_FILE
 }
 UI_DEFAULTS = {"active": MAIN_PROFILE, "previewH": 220, "tab": "visual", "lang": "pt",  # lang = interface
                "port": DEFAULT_PORT, "skipVersion": "",
@@ -377,6 +381,18 @@ def sniff_mime(b):
     if b[:4] == b"RIFF" and b[8:12] == b"WEBP":
         return "image/webp"
     return "image/jpeg"
+
+
+def is_image(b):
+    return sniff_mime(b) != "image/jpeg" or b[:3] == b"\xff\xd8\xff"
+
+
+def brand_version():
+    """Changes with the logo, so the card only loads it again when it is another one. 0 = no logo."""
+    try:
+        return os.stat(BRAND_FILE).st_mtime_ns // 1000000
+    except OSError:
+        return 0
 
 
 def dominant_color(data):
@@ -878,7 +894,7 @@ class Handler(BaseHTTPRequestHandler):
                     "version": settings_version, "apps": sorted(seen_apps), "url": profile_url(name),
                     "startup": hooks["startup_get"]() if hooks["startup_get"] else None,
                     "setup": hooks["setup_kind"]() if hooks["setup_kind"] else "",
-                    "canWarn": alert.supported(), "hasIdleCover": os.path.exists(IDLE_COVER_FILE),
+                    "canWarn": alert.supported(), "hasIdleCover": os.path.exists(IDLE_COVER_FILE), "hasBrand": brand_version(),
                     "files": {"txt": TXT_FILE, "cover": COVER_FILE, "dir": DATA_DIR}}
 
     def stream_level(self):
@@ -963,9 +979,9 @@ class Handler(BaseHTTPRequestHandler):
             if not data:
                 return self.send(404, b"", "text/plain")
             return self.send(200, data, mime, cache="max-age=3600")
-        if path == "/idle-cover":
+        if path in ("/idle-cover", "/brand-logo"):
             try:
-                with open(IDLE_COVER_FILE, "rb") as f:
+                with open(IDLE_COVER_FILE if path == "/idle-cover" else BRAND_FILE, "rb") as f:
                     data = f.read()
                 return self.send(200, data, sniff_mime(data), cache="max-age=60")
             except FileNotFoundError:
@@ -1054,6 +1070,23 @@ class Handler(BaseHTTPRequestHandler):
             elif body.get("forget"):
                 live_log.forget(body["forget"])
             return self.send_json({"lives": live_log.listing()})
+        if path == "/api/brand-logo":
+            data = self.read_body().get("data")
+            if data:
+                try:
+                    raw = base64.b64decode(str(data).split(",", 1)[-1])
+                except ValueError:
+                    raw = b""
+                if not is_image(raw):
+                    return self.send_json({"ok": False}, 400)
+                os.makedirs(DATA_DIR, exist_ok=True)
+                with open(BRAND_FILE + ".tmp", "wb") as f:
+                    f.write(raw)
+                os.replace(BRAND_FILE + ".tmp", BRAND_FILE)
+            elif os.path.exists(BRAND_FILE):
+                os.remove(BRAND_FILE)
+            bump()
+            return self.send_json({"ok": True})
         if path == "/api/startup":
             on = bool(self.read_body().get("enabled"))
             if hooks["startup_set"]:

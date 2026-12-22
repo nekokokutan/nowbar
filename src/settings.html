@@ -133,6 +133,7 @@
   input[type=text]:focus { outline: 3px solid var(--ring); outline-offset: 0; }
   input::placeholder { color: rgba(255,255,255,.42); }
   .ctl input[type=text] { width: 210px; }
+  #brandImg { height: 28px; max-width: 84px; object-fit: contain; border-radius: 6px; } #brandImg:not([src]) { display: none; }
 
   input[type=range] { appearance: none; width: 170px; height: 24px; background: none; --p: 50%; }
   input[type=range]::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--acc-hi) var(--p), var(--fill-2) var(--p)); }
@@ -393,6 +394,12 @@
         <label class="row"><span class="g"><span data-t="r.source"></span><div class="d" data-t="r.sourceD"></div></span><span class="switch"><input type="checkbox" data-key="showSource"><i></i></span></label>
         <label class="row"><span class="g"><span data-t="r.next"></span><div class="d" data-t="r.nextD"></div></span><span class="switch"><input type="checkbox" data-key="showNext"><i></i></span></label>
       </div>
+      <h2 data-t="h.brand"></h2>
+      <div class="card" id="brandCard">
+        <label class="row"><span class="g"><span data-t="r.brandText"></span></span><span class="ctl"><input type="text" data-key="brandText" id="brandText" data-ph="r.brandPh" maxlength="40" autocomplete="off" spellcheck="false"></span></label>
+        <div class="row"><div class="g"><span data-t="r.brandLogo"></span><div class="d" id="brandLogoD" data-t="brand.noLogo"></div></div><div class="ctl"><img id="brandImg" alt=""><button class="btn" id="brandRm" data-t="btn.remove"></button><button class="btn" id="brandUp" data-t="btn.upload"></button><input type="file" id="brandFile" accept="image/*" hidden></div></div>
+        <label class="row"><span class="g"><span data-t="r.brand"></span><div class="d" id="brandState" role="status"></div></span><span class="switch"><input type="checkbox" id="brandOn"><i></i></span></label>
+      </div>
       <h2 data-t="h.lyrics"></h2>
       <div class="card">
         <label class="row"><span class="g"><span data-t="r.lyrics"></span><div class="d" id="lyricsState"></div></span><span class="switch"><input type="checkbox" data-key="showLyrics"><i></i></span></label>
@@ -565,6 +572,10 @@
       'r.label': 'Texto acima do título', 'r.labelD': 'No modelo Faixa, vai no bloco da esquerda.', 'r.labelPh': 'TOCANDO AGORA',
       'h.extra': 'Mostrar também', 'r.album': 'Álbum', 'r.next': 'Próxima música', 'r.nextD': 'Só com o Liner, um programa que toca o YouTube Music.',
       'r.source': 'De onde vem', 'r.sourceD': '“via Spotify”, “via navegador”…',
+      'h.brand': 'Sua marca', 'r.brand': 'Mostrar no cartão', 'r.brandText': 'Seu @ ou nome', 'r.brandPh': '@seunome', 'r.brandLogo': 'Sua logo',
+      'brand.none': 'Escreva seu @ ou escolha uma logo. Ela entra no cartão sozinha.', 'brand.on': 'Aparece embaixo do nome da música.', 'brand.off': 'Desligada neste perfil. O cartão não mostra a sua marca.',
+      'brand.noLogo': 'PNG, JPG ou SVG. Com fundo transparente fica melhor.', 'brand.bad': 'Esse arquivo não é uma imagem que dê para usar. Tente um PNG ou JPG.', 'brand.added': 'Sua marca está no cartão',
+      'tip.r.brand': 'Vale só para este perfil. O @ e a logo são os mesmos em todos.', 'tip.r.brandText': 'O que você escrever aparece igual no cartão.', 'tip.r.brandLogo': 'A imagem é diminuída e fica neste PC. Se você usa a conta 7ZONE, vai junto na sua cópia.',
       'h.idle': 'Quando nada toca', 
       'h.bar': 'Progresso', 'r.progress': 'Barra', 'r.times': 'Tempo', 'r.remaining': 'Tempo restante', 'r.remainingD': 'Quanto falta para acabar, no lugar da duração.',
       'h.bars': 'Barrinhas de som', 'r.bars': 'Mostrar', 'r.reactive': 'Seguir o som de verdade', 'r.reactiveD': 'Desligado, elas se mexem num ritmo fixo.',
@@ -787,6 +798,10 @@
       'r.label': 'Text above the title', 'r.labelD': 'In the Ticker layout it goes in the left block.', 'r.labelPh': 'NOW PLAYING',
       'h.extra': 'Also show', 'r.album': 'Album', 'r.next': 'Next song', 'r.nextD': 'Only with Liner, an app that plays YouTube Music.',
       'r.source': 'Where it comes from', 'r.sourceD': '“via Spotify”, “via browser”…',
+      'h.brand': 'Your brand', 'r.brand': 'Show on the card', 'r.brandText': 'Your @ or name', 'r.brandPh': '@yourname', 'r.brandLogo': 'Your logo',
+      'brand.none': 'Write your @ or choose a logo. It goes on the card by itself.', 'brand.on': 'Shows below the song name.', 'brand.off': 'Off in this profile. The card does not show your brand.',
+      'brand.noLogo': 'PNG, JPG or SVG. A transparent background looks best.', 'brand.bad': 'That file is not an image we can use. Try a PNG or JPG.', 'brand.added': 'Your brand is on the card',
+      'tip.r.brand': 'Only for this profile. The @ and the logo are the same in all of them.', 'tip.r.brandText': 'What you write shows on the card exactly like that.', 'tip.r.brandLogo': 'The image is made smaller and stays on this PC. If you use the 7ZONE account, it goes along in your copy.',
       'h.idle': 'When nothing is playing', 
       'h.bar': 'Progress', 'r.progress': 'Bar', 'r.times': 'Time', 'r.remaining': 'Remaining time', 'r.remainingD': 'How much is left, instead of the duration.',
       'h.bars': 'Sound bars', 'r.bars': 'Show', 'r.reactive': 'Follow the real sound', 'r.reactiveD': 'When off, they move at a fixed pace.',
@@ -1111,7 +1126,7 @@
     const ly = S.showLyrics || S.skin === 'lyrics', shift = S.lyricsShift || 0;
     $$('[data-lyrics]').forEach(e => { e.classList.toggle('dim', !ly); e.inert = !ly; });
     $('#lyShiftVal').textContent = Math.abs(shift) < .05 ? T('val.std') : (shift > 0 ? '+' : '−') + Math.abs(shift).toFixed(1).replace('.', LANG === 'en' ? '.' : ',') + ' s';
-    showLyricsState(); paintMarks();
+    showLyricsState(); showBrandState(); paintMarks();
     $$('#when [data-v]').forEach(b => { const on = (b.dataset.v === 'change') === !!S.songChangeOnly; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $$('[data-when]').forEach(e => { e.style.display = (e.dataset.when === 'change') === !!S.songChangeOnly ? '' : 'none'; });
     const pickOn = (box, input, val, fallback) => {
@@ -1133,6 +1148,14 @@
     const on = S.showLyrics || S.skin === 'lyrics', d = NOW || {}, liner = /liner/i.test(d.app || '');
     $('#getLiner').style.display = d.active && liner ? 'none' : '';
     $('#lyricsState').textContent = T(!S.showLyrics && S.skin === 'lyrics' ? 'ly.skin' : !on || !d.active ? 'ly.only' : !liner ? 'ly.app' : d.lyr ? 'ly.yes' : 'ly.no');
+  }
+  const hasBrand = () => !!(J && J.hasBrand) || !!(S.brandText || '').trim();
+  function showBrandState() {
+    const any = hasBrand(), on = any && !!S.showBrand, img = $('#brandImg'), src = J && J.hasBrand ? '/brand-logo?v=' + J.hasBrand : '';
+    $('#brandOn').checked = on;
+    $('#brandState').textContent = T(on ? 'brand.on' : any ? 'brand.off' : 'brand.none');
+    if ((img.getAttribute('src') || '') !== src) src ? img.src = src : img.removeAttribute('src');
+    $('#brandRm').style.display = src ? '' : 'none';
   }
   function flush() { if (!saveTimer) return; clearTimeout(saveTimer); saveTimer = null; return post('/api/settings?p=' + encodeURIComponent(P), S); }
   function set(k, v) { S[k] = v; paint(); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 150); }
@@ -1405,6 +1428,44 @@
     r.readAsDataURL(f); e.target.value = '';
   });
   $('#idleRm').addEventListener('click', async () => { await flush(); await post('/api/idle-cover'); toast(T('toast.imgRm')); load(P); });
+
+  // the streamer's own @ and logo: filling either one puts it on the card, emptying both takes it off
+  $('#brandText').addEventListener('input', () => set('showBrand', hasBrand()));
+  $('#brandOn').addEventListener('change', e => {
+    if (e.target.checked && !hasBrand()) { e.target.checked = false; $('#brandText').focus(); return; }
+    set('showBrand', e.target.checked);
+  });
+  async function readLogo(file) {  // any picture the browser opens -> small PNG, without the empty margins
+    const url = URL.createObjectURL(file), img = new Image();
+    try {
+      img.src = url; await img.decode();
+      const w = img.naturalWidth || 256, h = img.naturalHeight || 256, svg = /svg/.test(file.type), k = 512 / Math.max(w, h);
+      const draw = (from, x, y, sw, sh, tw, th) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(tw)); c.height = Math.max(1, Math.round(th)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; from === img ? g.drawImage(img, 0, 0, c.width, c.height) : g.drawImage(from, x, y, sw, sh, 0, 0, c.width, c.height); return c; };  // an SVG without a size is cut when it gets a source area
+      const s = svg ? k : Math.min(1, k), all = draw(img, 0, 0, w, h, w * s, h * s);
+      const px = all.getContext('2d').getImageData(0, 0, all.width, all.height).data;
+      let l = all.width, t = all.height, r = -1, b = -1;
+      for (let y = 0, i = 3; y < all.height; y++) for (let x = 0; x < all.width; x++, i += 4) if (px[i] > 8) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y; }
+      if (r < 0) return '';
+      let out = '';
+      for (const max of [256, 192, 128, 96, 64]) {
+        const f = Math.min(1, max / Math.max(r - l + 1, b - t + 1));
+        out = draw(all, l, t, r - l + 1, b - t + 1, (r - l + 1) * f, (b - t + 1) * f).toDataURL('image/png');
+        if (out.length < 54000) break;  // about 40 KB
+      }
+      return out;
+    } catch { return ''; } finally { URL.revokeObjectURL(url); }
+  }
+  $('#brandUp').addEventListener('click', () => $('#brandFile').click());
+  $('#brandFile').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const data = await readLogo(f); e.target.value = '';
+    if (!data || !(await post('/api/brand-logo', { data })).ok) return toast(T('brand.bad'));
+    set('showBrand', true); await flush(); toast(T('brand.added')); load(P);
+  });
+  $('#brandRm').addEventListener('click', async () => {
+    await post('/api/brand-logo'); J.hasBrand = 0;
+    set('showBrand', !!S.showBrand && hasBrand()); await flush(); toast(T('toast.imgRm')); load(P);
+  });
 
   // system
   $('#startup').addEventListener('change', async e => { await post('/api/startup', { enabled: e.target.checked }); toast(T(e.target.checked ? 'toast.startOn' : 'toast.startOff')); });

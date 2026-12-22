@@ -23,7 +23,7 @@ Every app here works without it. If you never sign in, nothing in this part is s
 - **What we can read:** your email, language, when you created and last used the account, each signed-in PC (its name, Windows version, app and dates), and the IP address of each sign-in. We also see the size and date of each copy, and which app it's from. Tikko's times go as one copy per month.
 - **What goes in the copy:**
   - **Flare:** the networks and alerts you chose, your options and your Discord webhooks. Never the logins of the networks, cookies or the alert history.
-  - **Nowbar:** your profiles and options, and your own cover image if it's up to 120 KB.
+  - **Nowbar:** your profiles and options, the songs you marked, and your own cover image and logo if they're up to 120 KB together.
   - **Whisk:** the language, automatic cleaning and its limit, closing programs together and that list (name and folder of each program), game mode (on or off), and automatic updates.
   - **Tikko:** your options, your daily goals, your list of programs (name, folder and color) and the time in each program per day, active and idle. The times of all your PCs are added up. Times from before you signed in go too.
   - **Rittomi and Rittomi Studio:** one copy for both, with the language, preferences, shortcuts, effect presets, recent colors, export format, your choices for the scene, effects, reactions and items that fall on screen, and the names of your Twitch and YouTube channels. Never characters, sounds, accessories, voice and expression calibration, which webcam and mic you use, or the Twitch and YouTube logins.
@@ -117,7 +117,7 @@ Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte �
 - **O que conseguimos ler:** seu e-mail, o idioma, quando você criou e usou a conta pela última vez, cada PC conectado (nome, versão do Windows, app e datas) e o endereço IP de cada entrada. Também vemos o tamanho e a data de cada cópia, e de qual app ela é. Os tempos do Tikko vão em uma cópia por mês.
 - **O que vai na cópia:**
   - **Flare:** as redes e os avisos que você escolheu, suas opções e os webhooks do Discord. Nunca os logins das redes, os cookies nem o histórico de avisos.
-  - **Nowbar:** seus perfis e opções, e a sua própria imagem de capa, se tiver até 120 KB.
+  - **Nowbar:** seus perfis e opções, as músicas que você marcou, e a sua própria imagem de capa e a sua logo, se tiverem até 120 KB juntas.
   - **Whisk:** o idioma, a limpeza automática e o limite dela, fechar programas junto e essa lista (nome e pasta de cada programa), o modo jogo (ligado ou não), e a atualização automática.
   - **Tikko:** suas opções, suas metas do dia, sua lista de programas (nome, pasta e cor) e o tempo em cada programa por dia, ativo e parado. Os tempos de todos os seus PCs são somados. Os tempos de antes de você entrar também vão.
   - **Rittomi e Rittomi Studio:** uma cópia só para os dois, com o idioma, as preferências, os atalhos, as predefinições de efeitos, as cores recentes, o formato de exportação, suas escolhas de cena, efeitos, reações e itens que caem na tela, e os nomes dos seus canais da Twitch e do YouTube. Nunca personagens, sons, acessórios, a calibração de voz e de expressões, qual webcam e microfone você usa, nem os logins da Twitch e do YouTube.

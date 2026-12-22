@@ -33,7 +33,7 @@ UNINSTALL_KEY = TEST_KEY + r"\Uninstall" if TEST_KEY else \
     r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Nowbar"
 
 PROGRAM_FILES = ("Nowbar.exe.old", "Nowbar.update.tmp", "Nowbar.new.tmp")
-DATA_FILES = ("settings.json", "settings.json.tmp", "settings.json.bad", "log.txt", "idle-cover.bin", "lives.json", "lives.json.tmp", "now_playing.txt",
+DATA_FILES = ("settings.json", "settings.json.tmp", "settings.json.bad", "log.txt", "idle-cover.bin", "brand.bin", "lives.json", "lives.json.tmp", "now_playing.txt",
               "cover.png", "cover.png.tmp")
 
 
