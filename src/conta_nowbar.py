@@ -103,7 +103,7 @@ def start(window, prepare):
             last[0] = s["state"]
             settings.soon()
     account = janela.Account(client, os.path.join(server.ASSETS, "conta"), os.path.join(server.ASSETS, "conta", "letras.json"), window,
-                             lambda: "en" if server.store["ui"].get("lang") == "en" else "pt", prepare, changed, server.log)
+                             lambda: "en" if server.store["ui"].get("lang") == "en" else "pt", prepare, changed, server.log, title="Nowbar", version=updater.VERSION)
     settings = ajustes.Settings(client, read, apply, check, empty, lambda _s: account.send("copia", view()), server.log)
     write = server._write_store
 

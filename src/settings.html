@@ -206,6 +206,9 @@
   #about img { width: 56px; height: 56px; }
   #about b { font-size: 15px; line-height: 20px; font-weight: 600; display: block; }
   #about .g { flex: 1; min-width: 0; }
+  #aboutBtns { display: grid; gap: 8px; }
+  body:not(.app) [data-feedback] { display: none; }
+  #newsModal ul { margin: 14px 0 0; padding: 0 0 0 17px; display: grid; gap: 7px; color: var(--text-2); }
 
   /* sheets */
   dialog { border: 0; padding: 0; margin: auto; color: var(--text); background: var(--sheet); border-radius: 22px; corner-shape: superellipse(1.4); box-shadow: 0 0 0 .5px var(--edge), 0 24px 60px rgba(0,0,0,.55); width: min(440px, calc(100vw - 32px - 2 * var(--gap))); max-height: calc(100vh - 32px - 2 * var(--gap)); opacity: 0; transform: scale(.96); transition: opacity .18s, transform .32s var(--spring), overlay .18s allow-discrete, display .18s allow-discrete; overflow: auto; scrollbar-width: none; }
@@ -447,7 +450,7 @@
         <div class="row"><div class="g"><span data-t="r.version"></span><div class="d" id="verText"></div></div><div class="ctl"><button class="btn" id="verCheck" data-t="upd.check"></button><button class="btn main" id="verGo" data-t="upd.go" style="display:none"></button></div></div>
       </div>
       <h2 data-t="h.about"></h2>
-      <div class="card" id="about"><img src="/icon" alt=""><div class="g"><b>Nowbar <span id="aboutVer"></span></b><div data-t="about.by"></div><div class="d" data-t="about.free"></div><button class="link" id="github">github.com/nekokokutan/nowbar</button></div><button class="btn" id="changes" data-t="upd.news"></button></div>
+      <div class="card" id="about"><img src="/icon" alt=""><div class="g"><b>Nowbar <span id="aboutVer"></span></b><div data-t="about.by"></div><div class="d" data-t="about.free"></div><button class="link" id="github">github.com/nekokokutan/nowbar</button></div><div id="aboutBtns"><button class="btn" id="changes" data-t="upd.news"></button><button class="btn" data-feedback data-t="fb.send"></button></div></div>
       <h2 id="othersT" data-t="h.others"></h2>
       <div class="card" id="others" role="group" aria-labelledby="othersT"></div>
       <details id="adv">
@@ -482,6 +485,7 @@
 </div></dialog>
 
 <dialog id="updModal"><div class="sheet"><div id="updHead"><img src="/icon" alt=""><div><h3 id="updTitle"></h3><p id="updCur"></p></div></div><div id="updProg" hidden><div id="updBar"><i></i></div><span id="updPct"></span></div><div id="updNews"><b data-t="upd.news"></b><ul id="updList"></ul></div><p id="updText" style="margin-top:16px"></p><div class="foot"><button class="btn left" id="updSkip" data-t="upd.skip"></button><button class="btn" id="updHide" data-t="upd.hide" hidden></button><button class="btn" id="updLater" data-t="upd.later"></button><button class="btn main" id="updGo" data-t="upd.go"></button></div></div></dialog>
+<dialog id="newsModal" aria-labelledby="newsT"><div class="sheet"><h3 id="newsT"></h3><ul id="newsList"></ul><div class="foot"><button class="btn left" id="newsAll" data-t="news.all"></button><button class="btn" data-feedback="praise" data-t="fb.tell"></button><button class="btn main" id="newsOk" data-t="news.ok"></button></div></div></dialog>
 <div id="toast" role="status"></div>
 
 <script>
@@ -609,7 +613,7 @@
       'btn.del': 'Excluir',
       'btn.resetNow': 'Voltar ao padrão',
       'upd.cur': 'Versão nova. Você está na {cur}.',
-      'upd.news': 'O que mudou',
+      'upd.news': 'O que mudou', 'news.t': 'O que mudou na {v}', 'news.all': 'Todas as versões', 'news.ok': 'Pronto', 'fb.send': 'Enviar feedback', 'fb.tell': 'Contar o que achei',
       'upd.live': 'Você está ao vivo ou gravando no OBS. Se atualizar agora, o cartão some por alguns segundos.',
       'hdr.profileLbl': 'Perfil',
       'anim.inD': 'Como o cartão aparece no OBS.',
@@ -815,7 +819,7 @@
       'btn.del': 'Delete',
       'btn.resetNow': 'Reset',
       'upd.cur': 'New version. You have {cur}.',
-      'upd.news': 'What\'s new',
+      'upd.news': 'What\'s new', 'news.t': 'What\'s new in {v}', 'news.all': 'All versions', 'news.ok': 'Done', 'fb.send': 'Send feedback', 'fb.tell': 'Tell us what you think',
       'upd.live': 'OBS is live or recording. If you update now, the card disappears for a few seconds.',
       'hdr.profileLbl': 'Profile',
       'anim.inD': 'How the card appears in OBS.',
@@ -1211,7 +1215,18 @@
     }));
   }
   fetch('/api/apps').then(r => r.json()).then(l => { OTHERS = l; paintOthers(); }).catch(() => paintOthers());
-  $('#changes').addEventListener('click', () => post('/api/open-github', { page: 'changes' }));
+  // what's new: here when the list is about this version, else the full list on GitHub
+  const allChanges = () => post('/api/open-github', { page: 'changes' });
+  $('#changes').addEventListener('click', () => {
+    const c = (U && U.latest === U.current && U.changes) || {}, news = [c[LANG], c.en, c.pt].find(l => l && l.length);
+    if (!news) return allChanges();
+    $('#newsT').textContent = T('news.t', { v: U.current });
+    $('#newsList').innerHTML = news.map(n => `<li>${esc(n)}</li>`).join('');
+    $('#newsModal').showModal(); $('#newsOk').focus({ focusVisible: false });
+  });
+  $('#newsAll').addEventListener('click', allChanges);
+  $('#newsModal').addEventListener('click', e => { if (e.target.closest('#newsOk, [data-feedback]')) $('#newsModal').close(); });
+  document.body.classList.toggle('app', new URLSearchParams(location.search).has('w'));  // the feedback box only opens in Nowbar's own window
 
   // image for "nothing playing"
   $('#idleUp').addEventListener('click', () => $('#idleFile').click());
@@ -1387,5 +1402,6 @@
 <script src="/conta/cartao.js"></script>
 <script src="/conta/conta-nowbar-ui.js"></script>
 <script src="/conta/canto.js"></script>
+<script src="/conta/feedback.js"></script>
 </body>
 </html>

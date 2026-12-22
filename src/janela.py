@@ -149,7 +149,8 @@ class SignIn:
 class Account:
     """The corner of the app's window. js_api needs one method: account(name, arg) -> Account.call(name, arg)."""
 
-    def __init__(self, client, folder, letters, window, lang, prepare, changed=lambda state: None, log=lambda *a: None, copy=clipboard):
+    def __init__(self, client, folder, letters, window, lang, prepare, changed=lambda state: None, log=lambda *a: None, copy=clipboard, title="", version=""):
+        self.title, self.version = title, version
         self.client, self.folder, self.window, self.lang, self.prepare, self.changed, self.log, self.copy = client, folder, window, lang, prepare, changed, log, copy
         with open(letters, encoding="utf-8") as f:
             self.letters = json.load(f)
@@ -195,6 +196,9 @@ class Account:
                 return {}
             if name == "name":
                 return self.client.set_name(str(arg)[:400])
+            if name == "feedback":  # empty: what goes along, shown in the box
+                f = {"version": self.version, "lang": "en" if self.lang() == "en" else "pt"}
+                return self.client.feedback(kind=str(arg.get("kind")), text=str(arg.get("text"))[:4000], **f) if arg else {"app": self.title, **f}
             if name == "pic":
                 return self.client.set_pic(arg)
         except Exception as e:

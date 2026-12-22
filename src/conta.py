@@ -13,6 +13,7 @@ import re
 import secrets
 import socket
 import sys
+import tempfile
 import threading
 import time
 import unicodedata
@@ -289,10 +290,21 @@ def _error(r, known):
 
 
 # ---------- account ----------
+REAL = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "7ZONE", "conta")
+
+
+def testing(frozen=None, env=os.environ):
+    """Code run from source and test copies never touch the real sign-in: they need their own folder, or the account stays off."""
+    return not (getattr(sys, "frozen", False) if frozen is None else frozen) or any(env.get(k) for k in ("NPW_DATA_DIR", "CONTA_DIR", "CONTA_URL", "CONTA_TESTE"))
+
+
 class Client:
     def __init__(self, app, url, folder=None, box=None, pc=None, system=None, timeout=12):
         self.app, self.url, self.timeout = app, url, timeout
-        self.dir = folder or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "7ZONE", "conta")
+        self.dir, real = folder or REAL, lambda p: os.path.normcase(os.path.realpath(p))
+        self.off = testing() and real(self.dir) == real(REAL)
+        if self.off:
+            self.dir, self.url = os.path.join(tempfile.gettempdir(), "7zone-conta-desligada-%d" % os.getpid()), "http://127.0.0.1:9"
         self.store = Store(self.dir, box or Dpapi())
         self.pc = pc or socket.gethostname()
         self.system = system or "Windows %d" % (11 if sys.getwindowsversion().build >= 22000 else 10)
@@ -388,6 +400,11 @@ class Client:
             return _error(r, ("email", "wait", "closed"))
         self._ask = r["id"]
         return {}
+
+    def feedback(self, version, lang, kind, text):
+        """Goes to the public suggestions channel, with or without an account. Only what the person sees in the box is sent."""
+        r = self._http("POST", "/api/v1/feedback", {"app": self.app, "version": version, "lang": lang, "kind": kind, "text": text}, wait=max(self.timeout, 20))
+        return _error(r, ("short", "long", "link", "wait")) if r.get("error") else {}
 
     def verify(self, code):
         if not self._ask:
@@ -600,7 +617,7 @@ class Client:
 
     def offer(self):
         """The account is optional: the window shows by itself once per PC."""
-        return self.status()["state"] == "out" and not os.path.exists(self._asked)
+        return not self.off and self.status()["state"] == "out" and not os.path.exists(self._asked)
 
     # ----- settings (same answers as sync() in conta.js)
     def _mark(self, a, text):

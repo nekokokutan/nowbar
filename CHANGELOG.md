@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.1 (2026-12-22)
+
+- New Send feedback button in Settings: an idea, a problem or praise, straight to the suggestions channel on our Discord.
+- You see what goes along before sending: the app, the version and the language. Your name and email don't go.
+- What's new now opens inside Nowbar, with a button to tell us what you think.
+
 ## 1.8.0 (2026-12-22)
 
 - Lyrics on the card, in time with the song. Turn them on in Text, or pick the new Lyrics layout.
