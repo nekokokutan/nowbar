@@ -64,6 +64,7 @@ That's it. Keep Nowbar open while you stream, it can sit in the tray. Play a son
 - **What it connects to:** GitHub for updates, Google Fonts for the letters, and, for some Liner songs, the site that hosts the cover picture.
 - **What stays on your PC:** your profiles and settings, in `%APPDATA%\NowPlayingWidget` (the folder kept an old name). No account, no sign-in. The card's link is on `127.0.0.1`, which only your own PC can open.
 - **Updates:** the version list sits in our [ae-plugins](https://github.com/nekokokutan/ae-plugins) repo, shared by our apps. A new .exe only gets installed if its SHA-256 matches that list and the entry carries our signature.
+- **Your data:** what each app keeps, what goes online and how to delete it, in plain words, is in [Privacy](PRIVACY.md#nowbar).
 
 > [!CAUTION]
 > **Windows may say this app could be a virus. It isn't.** The .exe just doesn't have a paid Windows signature yet, so SmartScreen shows a blue "Windows protected your PC" screen.
