@@ -57,6 +57,7 @@
   #list { width: 100%; flex: 0 1 auto; overflow-y: auto; scrollbar-width: none; min-height: 0; display: grid; gap: 8px; align-content: start; } .pc { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--card); text-align: left; } .pc div { flex: 1; min-width: 0; } .pc b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pc small { display: block; font-size: 12px; line-height: 16px; color: var(--text-2); } .pc em { font-style: normal; color: var(--tint); font-size: 12px; } .pc .btn { height: 28px; padding: 0 13px; }
   .btn.arm { background: #c42b1c; color: #fff; }
   .conta-dica{position:fixed;inset:auto;margin:0;border:0;box-sizing:border-box;width:max-content;max-width:270px;padding:8px 12px;border-radius:12px;corner-shape:superellipse(1.3);background:#38363a;color:rgba(255,255,255,.93);box-shadow:0 0 0 .5px rgba(255,255,255,.1),0 8px 24px rgba(0,0,0,.45);font:400 12px/16px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;overflow-wrap:break-word;pointer-events:none}
+  .tell { width: 100%; padding: 12px 16px 10px; text-align: left; } .tell b { display: block; font-weight: 600; } .tell span { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--text-2); }
   #zero.arm { box-shadow: inset 0 0 0 1px var(--red); }
   #zero.arm b { color: var(--red); }
 </style>
@@ -82,7 +83,7 @@
   <button class="link" id="toLost" data-t="lost"></button></section>
 
 <section id="lost"><h1 style="margin-top:0" data-t="lostT"></h1><p data-t="lostD"></p><div style="height:14px"></div>
-  <div class="opt"><b data-t="lostA"></b><span data-t="lostAD"></span></div><button class="opt" id="zero"><b data-t="lostB"></b><span data-t="lostBD"></span></button><div class="err" role="alert" style="margin-top:10px"></div></section>
+  <div class="tell"><b data-t="lostA"></b><span data-t="lostAD"></span></div><button class="opt" id="zero"><b data-t="lostB"></b><span data-t="lostBD"></span></button><div class="err" role="alert" style="margin-top:10px"></div></section>
 
 <section id="name"><img class="logo app" alt=""><h1 data-t="nameT"></h1><p data-t="nameD"></p>
   <form id="fName" novalidate><input class="in" id="who" autocomplete="nickname" maxlength="120" spellcheck="false" data-p="nameP"><button class="btn main" data-t="next"></button><div class="err" role="alert"></div></form>
