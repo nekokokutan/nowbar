@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.2 (2026-12-22)
+
+- Security: Nowbar only loads Windows files from Windows itself, never a file left next to it.
+
 ## 1.9.1 (2026-12-22)
 
 - Signing out, deleting the account or starting over now asks for a real confirmation. It expires in 5 seconds, and a double click doesn't count.

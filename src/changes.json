@@ -1,5 +1,6 @@
 {
  "en": [
+  "Security: Nowbar only loads Windows files from Windows itself, never a file left next to it.",
   "Signing out, deleting the account or starting over now asks for a real confirmation. It expires in 5 seconds, and a double click doesn't count.",
   "Signing out tells you that coming back needs your recovery code.",
   "Lost your recovery code? The sign-in window now sends you to the right place.",
@@ -7,6 +8,7 @@
   "No more question about bringing settings back when there was nothing to bring."
  ],
  "pt": [
+  "Segurança: o Nowbar só carrega arquivos do Windows vindos do próprio Windows, nunca um arquivo deixado ao lado dele.",
   "Sair, apagar a conta ou começar do zero agora pede uma confirmação de verdade. Ela vence em 5 segundos, e clique duplo não conta.",
   "Sair avisa que a volta pede o seu código de recuperação.",
   "Perdeu o código de recuperação? A janela de entrar agora manda você ao lugar certo.",

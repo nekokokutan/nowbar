@@ -14,6 +14,11 @@ import winreg
 import zlib
 from ctypes import wintypes
 
+# Windows and our own files only: never a DLL someone left next to the .exe
+if getattr(sys, "frozen", False):
+    ctypes.windll.kernel32.SetDefaultDllDirectories(0x800 | 0x400)  # System32 and the folders added below
+    _own_dlls = os.add_dll_directory(sys._MEIPASS)
+
 import conta_nowbar
 import installer
 import server
