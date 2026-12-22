@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.1 (2026-12-21)
+
+- Quitting from the icon near the clock now asks once. It used to ask twice, so it looked like Nowbar would not close.
+- The question is now a small window in Nowbar's own look and stays on top. Enter quits, Esc cancels.
+- If something gets stuck while quitting, Nowbar now closes in up to 3 seconds anyway.
+- Update without asking is on again. You can turn it off in Settings, and it still never runs during a live or a recording.
+- After an update, Nowbar no longer opens its window if it was only near the clock.
+
 ## 1.5.0 (2026-12-21)
 
 - The update button now fills up while the new version downloads. You keep using Nowbar, and it reopens on its own.

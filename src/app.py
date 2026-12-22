@@ -21,7 +21,7 @@ import updater
 APP_NAME = "Nowbar"  # name of the "start with Windows" registry value
 OLD_APP_NAME = "NowPlayingWidget"  # the same value up to 1.1.0 (when this was 7-Widget)
 WINDOW_TITLE = "Nowbar"
-MB_YESNO, MB_ICONQUESTION, MB_ICONWARNING, MB_DEFBUTTON2, IDYES = 0x4, 0x20, 0x30, 0x100, 6
+MB_YESNO, MB_ICONQUESTION, MB_TOPMOST, IDYES = 0x4, 0x20, 0x40000, 6
 TEST_KEY = os.environ.get("NPW_RUN_KEY")  # tests: use this registry key instead of the real startup list
 RUN_KEY = TEST_KEY or r"Software\Microsoft\Windows\CurrentVersion\Run"
 # where Windows keeps the on/off switch of Task Manager's "Startup apps"
@@ -38,8 +38,7 @@ TEXTS = {
     "pt": {"moved": "A porta {old} está sendo usada por outro programa, então o widget passou a usar a porta {new}.\n\n"
                     "Copie o link de novo no painel e cole na fonte do OBS.",
            "open": "Abrir o Nowbar", "copy": "Copiar link para o OBS", "startup": "Iniciar com o Windows",
-           "quit": "Encerrar", "q1": "Encerrar o Nowbar?\n\nO OBS vai parar de mostrar a música.",
-           "q2": "Tem certeza? Esta é a segunda confirmação.",
+           "quit": "Encerrar", "q": "Encerrar o Nowbar?", "qD": "O OBS para de mostrar a música.", "no": "Cancelar", "x": "Fechar",
            "tray": "Continuo aqui perto do relógio, mostrando a música no OBS. Clique duas vezes no ícone para abrir.",
            "copied": "Link copiado. Cole numa fonte Navegador do OBS.",
            "upd": "Buscar atualizações",
@@ -49,8 +48,7 @@ TEXTS = {
     "en": {"moved": "Port {old} is used by another program, so the widget now uses port {new}.\n\n"
                     "Copy the link again in the panel and paste it into the OBS source.",
            "open": "Open Nowbar", "copy": "Copy link for OBS", "startup": "Start with Windows",
-           "quit": "Quit", "q1": "Quit Nowbar?\n\nOBS will stop showing the music.",
-           "q2": "Are you sure? This is the second confirmation.",
+           "quit": "Quit", "q": "Quit Nowbar?", "qD": "OBS stops showing the music.", "no": "Cancel", "x": "Close",
            "tray": "Still running here in the tray. Double-click the icon to open the panel.",
            "copied": "Link copied. Paste it into an OBS Browser source.",
            "upd": "Check for updates",
@@ -188,18 +186,66 @@ def migrate_startup():
 
 
 # ---------------------------------------------------------------- window and tray
-def ask(text, title=WINDOW_TITLE, icon=MB_ICONQUESTION):
-    return ctypes.windll.user32.MessageBoxW(None, text, title, MB_YESNO | icon | MB_DEFBUTTON2) == IDYES
+class QuitBox:
+    """"Quit Nowbar?" from the tray icon: one small window in Nowbar's own look. Only its Quit button quits."""
+    _open = None  # the box on screen
+    _lock = threading.Lock()
+
+    def __init__(self):
+        self._window, self._ready, self._gone = None, threading.Event(), threading.Event()
+
+    def texts(self):
+        self._ready.set()
+        return {"lang": "en" if server.store["ui"].get("lang") == "en" else "pt-BR", "t": tr("q"), "d": tr("qD"),
+                "no": tr("no"), "yes": tr("quit"), "x": tr("x")}
+
+    def answer(self, yes):
+        if yes:
+            quit_app()
+        self._window.destroy()
+
+    def _closed(self):
+        self._gone.set()
+        QuitBox._open = None
+
+    @staticmethod
+    def ask():
+        """Runs in its own thread: the tray icon keeps answering while the box is open."""
+        if not QuitBox._lock.acquire(blocking=False):
+            return
+        try:
+            if QuitBox._open:  # already asking: bring it back to the front
+                QuitBox._open._window.show()
+                return
+            import webview
+            box = QuitBox()
+            with open(os.path.join(server.ASSETS, "quit.html"), encoding="utf-8") as f:
+                box._window = webview.create_window(WINDOW_TITLE + " ", html=f.read(), width=380 + 2 * MARGIN + 16, height=168 + 2 * MARGIN + 39,
+                                                    resizable=False, frameless=True, easy_drag=False, transparent=True,
+                                                    on_top=True, js_api=box, hidden=True)
+            QuitBox._open = box
+            box._window.events.closed += box._closed
+            from System import Action
+            box._window.native.Invoke(Action(lambda: see_through(box._window)))
+            box._window.show()
+            if box._ready.wait(8) or box._gone.is_set():
+                return
+            server.log("quit box did not open")
+            box._window.destroy()
+        except Exception as e:
+            server.log("quit box:", repr(e))
+        finally:
+            QuitBox._lock.release()
+        # never leave the user without a way to quit: plain Windows box
+        if ctypes.windll.user32.MessageBoxW(None, tr("q") + "\n\n" + tr("qD"), WINDOW_TITLE,
+                                            MB_YESNO | MB_ICONQUESTION | MB_TOPMOST) == IDYES:
+            quit_app()
 
 
-def confirm_quit():
-    """Two confirmations before the widget really closes."""
-    return ask(tr("q1")) and ask(tr("q2"), icon=MB_ICONWARNING)
-
-
-def quit_app(confirm=True):
-    if confirm and not confirm_quit():
-        return
+def quit_app():
+    last = threading.Timer(3, os._exit, (0,))  # whatever hangs below, Nowbar still quits
+    last.daemon = True
+    last.start()
     try:
         if tray:
             tray.stop()
@@ -269,7 +315,7 @@ def run_tray():
         Item(lambda _: tr("startup"), lambda: startup_set(not startup_get()), checked=lambda _: startup_get()),
         Item(lambda _: tr("upd"), lambda: threading.Thread(target=check_updates_now, daemon=True).start()),
         pystray.Menu.SEPARATOR,
-        Item(lambda _: tr("quit"), lambda: quit_app()),
+        Item(lambda _: tr("quit"), lambda: threading.Thread(target=QuitBox.ask, daemon=True).start()),
     ))
     tray.run()
 
@@ -281,7 +327,7 @@ def update_found():
         ui["autoTried"] = updater.state["latest"]
         server._write_store()
         # comes back the way it was: a panel in the tray (or minimized) stays out of the way
-        if not updater.do_install(lambda: quit_app(confirm=False), lambda: "--updated" + ("" if panel_on_screen() else " --hidden"), auto=True):
+        if not updater.do_install(quit_app, lambda: "--updated" + ("" if panel_on_screen() else " --hidden"), auto=True):
             return
         server.log("auto-update failed; asking instead")
     info = updater.info(ui)
@@ -321,6 +367,18 @@ def on_closing():
     # Alt+F4 or the taskbar: same as the X, Nowbar stays in the tray.
     threading.Thread(target=hide_window, daemon=True).start()
     return False
+
+
+def stay_hidden():
+    """pywebview shows a transparent window when its page starts loading, even one created hidden: not that one."""
+    from webview.platforms import edgechromium
+    old = edgechromium.EdgeChrome.on_navigation_start
+
+    def start(self, sender, args):
+        master = self.pywebview_window is window
+        if not (master and not window_visible):
+            old(self, sender, args)
+    edgechromium.EdgeChrome.on_navigation_start = start
 
 
 def no_mica():
@@ -402,11 +460,11 @@ def main():
     migrate_startup()
     installer.refresh_entry()
     server.hooks.update(show=show_window, minimize=minimize_window, tray=hide_window,
-                        quit=lambda: quit_app(confirm=False),
+                        quit=quit_app,
                         startup_get=startup_get, startup_set=startup_set,
                         ui_changed=lambda: tray and tray.update_menu(),
                         update_install=lambda: updater.do_install(
-                            lambda: quit_app(confirm=False), lambda: "--updated" + ("" if panel_on_screen() else " --hidden")),
+                            quit_app, lambda: "--updated" + ("" if panel_on_screen() else " --hidden")),
                         setup=lambda: installer.open_app(sys.executable, "--modify"),
                         setup_kind=lambda: "installed" if installer.running_installed() else "portable")
     server.start_server()
@@ -427,6 +485,7 @@ def main():
     window.events.closing += on_closing
     window.events.before_show += lambda: see_through()
     no_mica()
+    stay_hidden()
     webview.start()
     # all windows gone (should not happen: closing returns False), keep tray alive
     threading.Event().wait()

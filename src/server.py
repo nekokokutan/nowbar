@@ -155,7 +155,7 @@ UI_DEFAULTS = {"active": MAIN_PROFILE, "previewH": 220, "tab": "visual", "lang":
                "port": DEFAULT_PORT, "skipVersion": "",
                "trayTold": False,  # "keeps running in the tray" was explained
                "guide": True,  # show the OBS steps after copying the link
-               "autoInstall": False, "autoTried": ""}  # autoTried: version already installed by itself (never loops)
+               "autoUpdates": True, "autoTried": ""}  # autoTried: version already installed by itself (never loops)
 
 # Windows PlaybackStatus enum
 STATUS = {0: "closed", 1: "opened", 2: "changing", 3: "stopped", 4: "playing", 5: "paused"}
@@ -233,6 +233,9 @@ def _use_saved(saved):
     order = [MAIN_PROFILE] + list(dict.fromkeys(order + [n for n in profiles if n != MAIN_PROFILE]))
     glob = {**GLOBAL_DEFAULTS, **{k: v for k, v in (saved.get("global") or {}).items() if k in GLOBAL_DEFAULTS}}
     ui = {**UI_DEFAULTS, **{k: v for k, v in (saved.get("ui") or {}).items() if k in UI_DEFAULTS}}
+    # turned off on purpose up to 1.2.0; from 1.3.0 to 1.5.0 it came off by default, so their False says nothing
+    if (saved.get("ui") or {}).get("autoUpdate") is False:
+        ui["autoUpdates"] = False
     if ui["active"] not in profiles:
         ui["active"] = MAIN_PROFILE
     store.update(ui=ui, profiles=profiles, order=order)

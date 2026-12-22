@@ -509,7 +509,7 @@
       'toast.imgUp': 'Imagem enviada', 'toast.imgRm': 'Imagem removida', 'toast.startOn': 'Vai iniciar com o Windows', 'toast.startOff': 'Não inicia mais com o Windows',
       'ask.new': 'Novo perfil', 'ask.dup': 'Duplicar perfil', 'ask.dupSuffix': ' (cópia)', 'ask.rename': 'Renomear perfil',
       'ask.delete': 'Excluir o perfil “{p}”?', 'ask.reset': 'Voltar “{p}” ao visual padrão?',
-      'ask.quit1': 'Encerrar o Nowbar?', 'ask.quit2': 'Encerrar mesmo?',
+      'ask.quit1': 'Encerrar o Nowbar?',
       'err.empty': 'Dê um nome ao perfil.', 'err.exists': 'Já existe um perfil com esse nome.', 'err.main-rename': 'O perfil Principal não pode ser renomeado.',
       'err.main-delete': 'O perfil Principal não pode ser excluído.', 'err.unknown': 'Ação desconhecida.',
       'vis.playing': 'No OBS: aparecendo', 'vis.paused-shown': 'No OBS: aparecendo, pausado', 'vis.paused-wait': 'Pausado: some do OBS em {n} s',
@@ -583,7 +583,6 @@
       'ask.trayD': 'Ele fica perto do relógio e a música continua no OBS. Para sair de vez, use o ícone da bandeja ou Ajustes.',
       'btn.gotIt': 'Entendi',
       'ask.quit1D': 'O OBS para de mostrar a música. Para ela continuar no OBS, feche só a janela.',
-      'ask.quit2D': 'A música some do OBS agora.',
       'btn.quitNow': 'Encerrar',
       'btn.hide': 'Fechar só a janela',
       'btn.del': 'Excluir',
@@ -700,7 +699,7 @@
       'toast.imgUp': 'Image uploaded', 'toast.imgRm': 'Image removed', 'toast.startOn': 'Will start with Windows', 'toast.startOff': "Won't start with Windows anymore",
       'ask.new': 'New profile', 'ask.dup': 'Duplicate profile', 'ask.dupSuffix': ' (copy)', 'ask.rename': 'Rename profile',
       'ask.delete': 'Delete the profile “{p}”?', 'ask.reset': 'Reset “{p}” to the default look?',
-      'ask.quit1': 'Quit Nowbar?', 'ask.quit2': 'Quit for real?',
+      'ask.quit1': 'Quit Nowbar?',
       'err.empty': 'Give the profile a name.', 'err.exists': 'A profile with that name already exists.', 'err.main-rename': "The Main profile can't be renamed.",
       'err.main-delete': "The Main profile can't be deleted.", 'err.unknown': 'Unknown action.',
       'vis.playing': 'In OBS: showing', 'vis.paused-shown': 'In OBS: showing, paused', 'vis.paused-wait': 'Paused: leaves OBS in {n} s',
@@ -774,7 +773,6 @@
       'ask.trayD': 'It stays near the clock and the music keeps showing in OBS. To quit for good, use the tray icon or Settings.',
       'btn.gotIt': 'Got it',
       'ask.quit1D': 'OBS stops showing the music. To keep it in OBS, close just the window.',
-      'ask.quit2D': 'The music leaves OBS now.',
       'btn.quitNow': 'Quit',
       'btn.hide': 'Close just the window',
       'btn.del': 'Delete',
@@ -1065,7 +1063,7 @@
 
   // own dialogs. ask() resolves to the text (or true), 'alt', or null when cancelled
   let askDone = null, askCheck = null;
-  function ask({ title, text = '', ok, value, danger, alt, check }) {
+  function ask({ title, text = '', ok, value, danger, alt, check, go }) {
     const d = $('#ask'), input = $('#askInput');
     $('#askT').textContent = title; $('#askD').textContent = text; $('#askD').hidden = !text;
     $('#askYes').textContent = ok; $('#askYes').classList.toggle('red', !!danger); $('#askYes').classList.toggle('main', !danger);
@@ -1073,7 +1071,7 @@
     input.style.display = value === undefined ? 'none' : ''; input.value = value || ''; input.setAttribute('aria-label', T('ask.name')); $('#askErr').textContent = '';
     askCheck = check || null;
     if (!d.open) d.showModal();
-    if (value !== undefined) { input.focus(); input.select(); } else $('#askNo').focus();
+    if (value !== undefined) { input.focus(); input.select(); } else $(go ? '#askYes' : '#askNo').focus();
     return new Promise(res => { askDone = v => { askDone = null; d.close(); res(v); }; });
   }
   $('#ask form').addEventListener('submit', async e => {
@@ -1150,9 +1148,9 @@
   // system
   $('#startup').addEventListener('change', async e => { await post('/api/startup', { enabled: e.target.checked }); toast(T(e.target.checked ? 'toast.startOn' : 'toast.startOff')); });
   async function quit() {
-    const a = await ask({ title: T('ask.quit1'), text: T('ask.quit1D'), ok: T('btn.quitNow'), danger: true, alt: T('btn.hide') });
+    const a = await ask({ title: T('ask.quit1'), text: T('ask.quit1D'), ok: T('btn.quitNow'), danger: true, alt: T('btn.hide'), go: true });
     if (a === 'alt') return post('/api/tray');
-    if (!a || !await ask({ title: T('ask.quit2'), text: T('ask.quit2D'), ok: T('btn.quitNow'), danger: true })) return;
+    if (!a) return;
     await flush();
     post('/api/quit');
   }
@@ -1290,7 +1288,7 @@
   const closeUpd = () => $('#updModal').close();
   $('#updModal').addEventListener('cancel', e => { e.preventDefault(); closeUpd(); if (!(U && U.busy)) updDo('later'); });
   $('#updHide').addEventListener('click', closeUpd);
-  $('#autoUpd').addEventListener('change', e => post('/api/ui', { autoInstall: e.target.checked }));
+  $('#autoUpd').addEventListener('change', e => post('/api/ui', { autoUpdates: e.target.checked }));
   $('#updPill').addEventListener('click', openUpd);
   $('#verGo').addEventListener('click', openUpd);
   $('#updGo').addEventListener('click', () => updDo('install').then(updSoon));

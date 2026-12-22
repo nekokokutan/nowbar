@@ -6,8 +6,8 @@ Reads the "widget" entry of the shared 7ZONE version file:
               "notes": "one line", "changes": {"pt": ["..."], "en": ["..."]}}}
 
 When a newer version exists the panel opens with a popup in the middle of the window, listing what
-changed: Update now / Later / Skip this version. With "Install without asking" on (Settings) it
-installs by itself. Every new version must carry a valid Ed25519 signature ("sig_key" and "sig"), or it is ignored.
+changed: Update now / Later / Skip this version. With "Update without asking" on (Settings, the default)
+it installs by itself instead. Every new version must carry a valid Ed25519 signature ("sig_key" and "sig"), or it is ignored.
 Neither happens while OBS is live or recording: both wait for the end of it.
 Settings always shows the version and a Check button.
 "Update now" downloads the new .exe next to the running one, checks its SHA-256, swaps the
@@ -28,7 +28,7 @@ import webbrowser
 
 import ed25519
 
-VERSION = "1.5.0"
+VERSION = "1.5.1"
 MANIFEST = os.environ.get("NPW_UPDATE_MANIFEST") or "https://raw.githubusercontent.com/nekokokutan/ae-plugins/main/version.json"
 REPO = "https://github.com/nekokokutan/nowbar"
 RELEASES = REPO + "/releases/latest"
@@ -197,9 +197,9 @@ def refresh():
 
 
 def auto_ready(ui):
-    """Should the version in state install by itself? Only when asked to in Settings, once per version, a skipped one never."""
+    """Should the version in state install by itself? On unless turned off in Settings, once per version, a skipped one never."""
     v = state["latest"]
-    return bool(getattr(sys, "frozen", False) and ui.get("autoInstall") and v and newer(v) and state["sha256"]
+    return bool(getattr(sys, "frozen", False) and ui.get("autoUpdates", True) and v and newer(v) and state["sha256"]
                 and v not in (ui.get("skipVersion"), ui.get("autoTried")))
 
 
@@ -209,7 +209,7 @@ def info(ui):
     avail = bool(state["latest"]) and newer(state["latest"])
     prompt = avail and state["latest"] != skipped and state["latest"] != state["later"] and not state["busy"] \
         and not auto_ready(ui) and not on_air()
-    return {**state, "available": avail, "skipped": skipped, "prompt": prompt, "auto": bool(ui.get("autoInstall")),
+    return {**state, "available": avail, "skipped": skipped, "prompt": prompt, "auto": bool(ui.get("autoUpdates", True)),
             "live": on_air()}
 
 
