@@ -286,7 +286,7 @@ def uninstall(data=False, say=_quiet):
                 _remove_files(FOLDER, ("Nowbar.exe",))
         _remove_files(FOLDER, ())  # the folder itself, if nothing else is in it
     if trash:  # goes once this process has closed: tries for up to 15 minutes
-        subprocess.Popen(f'cmd /c for /l %i in (1,1,300) do @if exist "{trash}" (ping 127.0.0.1 -n 4 >nul & del /q "{trash}" 2>nul)',
+        subprocess.Popen(f'"{updater.SYS32}\\cmd.exe" /c for /l %i in (1,1,300) do @if exist "{trash}" ({updater.SYS32}\\ping.exe 127.0.0.1 -n 4 >nul & del /q "{trash}" 2>nul)',
                          creationflags=subprocess.CREATE_NO_WINDOW)
     try:
         os.remove(SHORTCUT)

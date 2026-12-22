@@ -319,7 +319,7 @@ def notify(msg):
 
 
 def copy_link():
-    subprocess.run(["powershell", "-NoProfile", "-Command", f"Set-Clipboard -Value '{server.WIDGET_URL}'"],
+    subprocess.run([os.path.join(updater.SYS32, "WindowsPowerShell", "v1.0", "powershell.exe"), "-NoProfile", "-Command", f"Set-Clipboard -Value '{server.WIDGET_URL}'"],
                    creationflags=subprocess.CREATE_NO_WINDOW)
     notify(tr("copied"))
 

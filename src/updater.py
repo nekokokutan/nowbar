@@ -28,6 +28,8 @@ import webbrowser
 
 import ed25519
 
+# Windows tools by full path: never a file with the same name next to the .exe
+SYS32 = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32")
 VERSION = "1.9.1"
 MANIFEST = os.environ.get("NPW_UPDATE_MANIFEST") or "https://raw.githubusercontent.com/nekokokutan/ae-plugins/main/version.json"
 REPO = "https://github.com/nekokokutan/nowbar"
@@ -163,7 +165,7 @@ def install(entry, quit_fn, args="", wait_live=False):
     # start the new copy once this one has exited (it holds the single-instance lock)
     # PYINSTALLER_RESET_ENVIRONMENT: the new copy must unpack itself, not reuse this one's temp folder
     args = args() if callable(args) else args
-    subprocess.Popen(f'cmd /c ping 127.0.0.1 -n 3 >nul & start "" "{exe}" {args}',
+    subprocess.Popen(f'"{SYS32}\\cmd.exe" /c {SYS32}\\ping.exe 127.0.0.1 -n 3 >nul & start "" "{exe}" {args}',
                      creationflags=subprocess.CREATE_NO_WINDOW, close_fds=True,
                      env=dict(os.environ, PYINSTALLER_RESET_ENVIRONMENT="1"))
     quit_fn()
