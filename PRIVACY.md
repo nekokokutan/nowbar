@@ -46,7 +46,7 @@ Every app here works without it. If you never sign in, nothing in this part is s
 
 ### Nowbar
 
-- **On your PC:** your profiles, settings and an error log. Folder: `%APPDATA%\NowPlayingWidget`. It reads the song that's playing and how loud the sound is. It doesn't record sound.
+- **On your PC:** your profiles, settings and an error log. Folder: `%APPDATA%\NowPlayingWidget`. It reads the song that's playing and how loud the sound is. It doesn't record sound. With Liner open, it also reads Liner's files on your PC, lyrics included. The lyrics aren't sent anywhere.
 - **What goes out:** it loads letters from Google Fonts and, for some songs in the Liner app, the cover from the site that hosts it. With the 7ZONE account, a locked copy of your settings goes to our server, as explained above.
 
 ### Whisk
@@ -134,7 +134,7 @@ Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte �
 
 ### Nowbar
 
-- **No seu PC:** perfis, ajustes e um registro de erros. Pasta: `%APPDATA%\NowPlayingWidget`. Ele lê a música que está tocando e o volume do som. Não grava som.
+- **No seu PC:** perfis, ajustes e um registro de erros. Pasta: `%APPDATA%\NowPlayingWidget`. Ele lê a música que está tocando e o volume do som. Não grava som. Com o Liner aberto, também lê os arquivos dele no seu PC, incluindo a letra. A letra não é enviada a lugar nenhum.
 - **O que sai:** ele carrega as letras do Google Fonts e, em algumas músicas do app Liner, a capa do site onde ela está. Com a conta 7ZONE, uma cópia trancada dos seus ajustes vai para o nosso servidor, como explicado acima.
 
 ### Whisk
