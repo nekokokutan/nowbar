@@ -90,6 +90,10 @@ python app.py
 
 Issues and pull requests are welcome.
 
+## ✦ Come say hi
+
+Found a bug? Got an idea for Nowbar? Need a hand? Tell us on the **[7ZONE Discord](https://dc.7zone.com.br)**. English and Portuguese are both fine.
+
 ## ✦ Our other apps
 
 <p align="center">
