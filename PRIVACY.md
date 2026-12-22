@@ -4,11 +4,12 @@
 
 ## English
 
-*Updated December 22, 2026. One page for all our apps. Rittomi, Whisk and Tikko send us nothing. Flare and Nowbar don't either, unless you sign in to the optional 7ZONE account. The After Effects plug-ins, Nexus and Flow do use our servers, and each one is explained below.*
+*Updated December 22, 2026. One page for all our apps. Rittomi, Whisk and Tikko send us nothing. Flare and Nowbar don't either, unless you sign in to the optional 7ZONE account or click Send feedback. The After Effects plug-ins, Nexus and Flow do use our servers, and each one is explained below.*
 
 ### True for every app here
 
 - **We don't sell your data** and there are no ads in our apps.
+- **Send feedback button, in the apps that have it:** it only sends when you click **Send**. Your text, the kind (idea, problem or praise), the app, its version and the language pass through our server and show up for everyone in the suggestions channel on our Discord. Your name and email don't go. To limit spam, our server keeps a scrambled mark of your IP address and of the text for 1 day. To have a message removed, write to us.
 - **Updates:** the Windows apps ask GitHub if there's a new version, and download it from there. GitHub sees your IP address, like any site you open. Turning automatic updates off stops the install, not that check.
 - **Your data in the apps stays when you uninstall,** unless you tick the box to delete it. To remove everything by hand, delete the folders listed below.
 - **Other sites have their own rules.** When an app opens or talks to GitHub, Google, Discord, Twitch and so on, their policies apply there.
@@ -47,7 +48,7 @@ Every app here works without it. If you never sign in, nothing in this part is s
 ### Nowbar
 
 - **On your PC:** your profiles, settings and an error log. Folder: `%APPDATA%\NowPlayingWidget`. It reads the song that's playing and how loud the sound is. It doesn't record sound. With Liner open, it also reads Liner's files on your PC, lyrics included. The lyrics aren't sent anywhere.
-- **What goes out:** it loads letters from Google Fonts and, for some songs in the Liner app, the cover from the site that hosts it. With the 7ZONE account, a locked copy of your settings goes to our server, as explained above.
+- **What goes out:** it loads letters from Google Fonts and, for some songs in the Liner app, the cover from the site that hosts it. With the 7ZONE account, a locked copy of your settings goes to our server, and with Send feedback, your message goes too, both as explained above.
 
 ### Whisk
 
@@ -92,11 +93,12 @@ The [7ZONE policy](https://7zone.com.br/privacidade) also covers our sites. If t
 
 ## Português
 
-*Atualizado em 22 de dezembro de 2026. Uma página só para todos os nossos apps. Rittomi, Whisk e Tikko não enviam nada para nós. O Flare e a Nowbar também não, a não ser que você entre na conta 7ZONE, que é opcional. Os plug-ins de After Effects, o Nexus e o Flow usam nossos servidores, e cada um está explicado abaixo.*
+*Atualizado em 22 de dezembro de 2026. Uma página só para todos os nossos apps. Rittomi, Whisk e Tikko não enviam nada para nós. O Flare e a Nowbar também não, a não ser que você entre na conta 7ZONE, que é opcional, ou envie um feedback. Os plug-ins de After Effects, o Nexus e o Flow usam nossos servidores, e cada um está explicado abaixo.*
 
 ### Vale para todos os apps daqui
 
 - **Não vendemos seus dados** e nossos apps não têm anúncios.
+- **Botão Enviar feedback, nos apps que têm:** ele só envia quando você clica em **Enviar**. Seu texto, o tipo (ideia, problema ou elogio), o app, a versão e o idioma passam pelo nosso servidor e aparecem para todos no canal de sugestões do nosso Discord. Seu nome e seu e-mail não vão. Para evitar spam, nosso servidor guarda por 1 dia uma marca embaralhada do seu endereço IP e do texto. Para tirar uma mensagem de lá, escreva para nós.
 - **Atualizações:** os apps de Windows perguntam ao GitHub se existe versão nova e baixam de lá. O GitHub vê seu endereço IP, como qualquer site que você abre. Desligar a atualização automática para a instalação, não essa consulta.
 - **Seus dados ficam no PC quando você desinstala,** a não ser que marque a caixa para apagar. Para tirar tudo à mão, apague as pastas indicadas abaixo.
 - **Outros sites têm as próprias regras.** Quando um app abre ou fala com GitHub, Google, Discord, Twitch e outros, vale a política deles.
@@ -135,7 +137,7 @@ Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte �
 ### Nowbar
 
 - **No seu PC:** perfis, ajustes e um registro de erros. Pasta: `%APPDATA%\NowPlayingWidget`. Ele lê a música que está tocando e o volume do som. Não grava som. Com o Liner aberto, também lê os arquivos dele no seu PC, incluindo a letra. A letra não é enviada a lugar nenhum.
-- **O que sai:** ele carrega as letras do Google Fonts e, em algumas músicas do app Liner, a capa do site onde ela está. Com a conta 7ZONE, uma cópia trancada dos seus ajustes vai para o nosso servidor, como explicado acima.
+- **O que sai:** ele carrega as letras do Google Fonts e, em algumas músicas do app Liner, a capa do site onde ela está. Com a conta 7ZONE, uma cópia trancada dos seus ajustes vai para o nosso servidor e, com o Enviar feedback, a sua mensagem também, como explicado acima.
 
 ### Whisk
 
