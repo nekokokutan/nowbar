@@ -13,14 +13,16 @@
   <a href="../../releases/latest"><img src="media/download.png" alt="Download Nowbar" width="320"></a>
 </p>
 
+<p align="center"><b>✦ New in 1.8:</b> 8 new looks, and lyrics that light up word by word (with Liner).</p>
+
 <p align="center"><sub>Windows showed a warning? <a href="#-is-it-safe">It's not a virus, here's why</a>.</sub></p>
 
 <p align="center"><a href="../../releases/latest">All downloads</a> · <a href="#-get-it-into-obs">Get it into OBS</a> · <a href="#-is-it-safe">Is it safe?</a> · <a href="#-for-developers">For developers</a> · <a href="LICENSE">MIT license</a></p>
 
 <br>
 
-<p align="center"><img src="media/skins-150.gif" alt="11 looks, one click" width="100%"></p>
-<p align="center"><img src="media/looks-180.png" alt="8 new looks, and the lyrics in time: Lyrics, Record, Cassette, Neon, Island, Photo, Ticket and Pixel" width="100%"></p>
+<p align="center"><img src="media/skins-180.gif" alt="19 looks, one click" width="100%"></p>
+<p align="center"><img src="media/lyrics-180.gif" alt="8 new looks, and the lyrics in time: Lyrics, Record, Cassette, Neon, Island, Photo, Ticket and Pixel" width="100%"></p>
 <p align="center"><img src="media/colors-150.gif" alt="Colors from the cover" width="100%"></p>
 
 <p align="center"><img src="media/highlights-180.png" alt="Works with any player, 19 layouts and 21 fonts, magic colors from the cover, bars that move with the song, smooth in and out, one link per OBS scene, three languages, install it or just run it, free and open source." width="100%"></p>
