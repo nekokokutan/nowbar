@@ -9,7 +9,7 @@
 ### True for every app here
 
 - **We don't sell your data** and there are no ads in our apps.
-- **Send feedback button, in the apps that have it:** it only sends when you click **Send**. Your text, the kind (idea, problem or praise), the app, its version and the language pass through our server and show up for everyone in the suggestions channel on our Discord. Your name and email don't go. To limit spam, our server keeps a scrambled mark of your IP address and of the text for 1 day. To have a message removed, write to us.
+- **Send feedback button, in the apps that have it:** it only sends when you click **Send**. Your text, the kind (idea, problem or praise), the app, its version and the language pass through our server and show up for everyone in the suggestions channel on our Discord. Your name and email don't go. To limit spam, our server keeps a scrambled mark of your IP address, or of your account if you're signed in, and of the text for 1 day. When too many messages arrive, yours can wait on our server for up to 7 days until our team checks it, without your name or email. To have a message removed, write to us.
 - **Updates:** the Windows apps ask GitHub if there's a new version, and download it from there. GitHub sees your IP address, like any site you open. Turning automatic updates off stops the install, not that check.
 - **Your data in the apps stays when you uninstall,** unless you tick the box to delete it. To remove everything by hand, delete the folders listed below.
 - **Other sites have their own rules.** When an app opens or talks to GitHub, Google, Discord, Twitch and so on, their policies apply there.
@@ -103,7 +103,7 @@ The [7ZONE policy](https://7zone.com.br/privacidade) also covers our sites. If t
 ### Vale para todos os apps daqui
 
 - **Não vendemos seus dados** e nossos apps não têm anúncios.
-- **Botão Enviar feedback, nos apps que têm:** ele só envia quando você clica em **Enviar**. Seu texto, o tipo (ideia, problema ou elogio), o app, a versão e o idioma passam pelo nosso servidor e aparecem para todos no canal de sugestões do nosso Discord. Seu nome e seu e-mail não vão. Para evitar spam, nosso servidor guarda por 1 dia uma marca embaralhada do seu endereço IP e do texto. Para tirar uma mensagem de lá, escreva para nós.
+- **Botão Enviar feedback, nos apps que têm:** ele só envia quando você clica em **Enviar**. Seu texto, o tipo (ideia, problema ou elogio), o app, a versão e o idioma passam pelo nosso servidor e aparecem para todos no canal de sugestões do nosso Discord. Seu nome e seu e-mail não vão. Para evitar spam, nosso servidor guarda por 1 dia uma marca embaralhada do seu endereço IP, ou da sua conta se você entrou nela, e do texto. Quando chegam mensagens demais, a sua pode esperar no nosso servidor por até 7 dias, até a equipe conferir, sem seu nome nem seu e-mail. Para tirar uma mensagem de lá, escreva para nós.
 - **Atualizações:** os apps de Windows perguntam ao GitHub se existe versão nova e baixam de lá. O GitHub vê seu endereço IP, como qualquer site que você abre. Desligar a atualização automática para a instalação, não essa consulta.
 - **Seus dados ficam no PC quando você desinstala,** a não ser que marque a caixa para apagar. Para tirar tudo à mão, apague as pastas indicadas abaixo.
 - **Outros sites têm as próprias regras.** Quando um app abre ou fala com GitHub, Google, Discord, Twitch e outros, vale a política deles.
