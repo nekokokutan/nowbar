@@ -347,6 +347,7 @@
 
     <section class="pane" data-pane="visual">
       <h2 data-t="h.layout"></h2>
+      <div class="card" id="skinLiner" style="margin-bottom:12px"><div class="row"><div class="g"><span id="skinLinerT"></span><div class="d" data-t="liner.skin"></div></div><button class="btn" id="skinLinerGo" data-t="liner.go"></button></div></div>
       <div class="pics" id="skins" data-key="skin"></div>
       <h2 data-t="h.cover"></h2>
       <div class="pics" id="covers" data-key="cover"></div>
@@ -603,7 +604,7 @@
       'err.main-delete': 'O perfil Principal não pode ser excluído.', 'err.unknown': 'Ação desconhecida.',
       'when.always': 'Enquanto a música toca', 'when.change': 'Só quando a música troca',
       'ly.rights': 'Em live, a Twitch pede licença para mostrar letra de música na tela.',
-      'liner.t': 'Recomendamos o Liner', 'liner.d': 'É o programa de música mais compatível: só ele passa a letra e a próxima música ao Nowbar. Você ouve por ele, no lugar do que usa hoje.', 'liner.go': 'Baixar o Liner', 'liner.how': 'Na página que abriu, baixe o arquivo que termina em .exe.',
+      'liner.t': 'Recomendamos o Liner', 'liner.d': 'É o programa de música mais compatível: só ele passa a letra e a próxima música ao Nowbar. Você ouve por ele, no lugar do que usa hoje.', 'liner.go': 'Baixar o Liner', 'liner.skin': 'O Liner é um programa de música. Para ter a letra, ouça por ele.', 'liner.how': 'Na página que abriu, baixe o arquivo que termina em .exe.',
       'tab.guard': 'Proteção', 'h.nowSong': 'Tocando agora', 'h.marks': 'Músicas marcadas', 'h.hideApps': 'Esconder tudo de um programa',
       'mk.warn': 'Me avisar quando tocar', 'mk.warnD': 'Um aviso só na sua tela. Quem assiste não vê.', 'mk.warnOld': 'Este Windows é antigo e não consegue esconder o aviso da live, então ele não aparece.',
       'mk.hide': 'Esconder nome e capa', 'mk.hideD': 'No cartão aparece “Música escondida”.', 'mk.none': 'Nada tocando', 'mk.noneD': 'Dê play numa música para marcar por aqui, ou use Adicionar música.',
@@ -708,7 +709,7 @@
       'tip.skin.gallery': 'Capa grande em cima e o texto embaixo. É dos que mais ocupam altura.',
       'tip.skin.minimal': 'Sem fundo e sem sombra: só a capa e o texto por cima da cena.',
       'tip.skin.macos': 'Imita uma janela, com três botões coloridos em cima.',
-      'tip.skin.shell': 'Imita uma janela de comandos. Usa a própria letra, não a escolhida em Texto.',
+      'tip.skin.shell': 'Imita uma janela de comandos. Usa a própria letra, não a escolhida em Texto e marca.',
       'tip.skin.discord': 'Imita o “Ouvindo” do perfil do Discord, com o nome do programa em cima.',
       'tip.skin.lyrics': 'A letra em destaque. Só com o Liner: com outro programa, vira um cartão baixo, sem letra.',
       'tip.skin.island': 'Fechada, mostra só a capa e as barrinhas. Abre por 7 segundos a cada música nova.',
@@ -717,7 +718,7 @@
       'tip.skin.polaroid': 'Uma foto instantânea, com o nome escrito à mão embaixo.',
       'tip.skin.ticket': 'Um ingresso de show, com picote e código de barras.',
       'tip.skin.neon': 'Um letreiro aceso na cor de destaque. A luz em volta depende da opção Sombra.',
-      'tip.skin.pixel': 'Um quadro de jogo antigo. Usa a própria letra, não a escolhida em Texto.',
+      'tip.skin.pixel': 'Um quadro de jogo antigo. Usa a própria letra, não a escolhida em Texto e marca.',
       'tip.showLyrics': 'Vem do próprio Liner, neste PC. O Nowbar não procura letra na internet.',
       'tip.lyricsWords': 'Vale para as músicas em que o Liner tem o tempo de cada palavra.',
       'tip.lyricsNext': 'Nos modelos baixos aparece só a linha atual.',
@@ -772,7 +773,7 @@
       'tip.pDup': 'Cria outro perfil com o mesmo visual, para você mudar só o que quiser.',
       'tip.pRen': 'O link do perfil muda junto com o nome.',
       'tip.pReset': 'Desfaz só o visual deste perfil. O nome e o link continuam os mesmos.',
-      'tip.r.uiLang': 'Não muda o cartão: o idioma dele fica em Texto.',
+      'tip.r.uiLang': 'Não muda o cartão: o idioma dele fica em Texto e marca.',
       'tip.r.startup': 'Assim o cartão já funciona no OBS sem você precisar abrir o Nowbar.',
       'tip.setup.t': 'Reparar troca só os arquivos do programa. Seus perfis continuam.',
       'tip.r.autoUpd': 'Desligado, o Nowbar avisa que saiu versão nova e espera o seu clique.',
@@ -828,7 +829,7 @@
       'err.main-delete': "The Main profile can't be deleted.", 'err.unknown': 'Unknown action.',
       'when.always': 'While music plays', 'when.change': 'Only when the song changes',
       'ly.rights': 'On a live, Twitch asks for a license to show song lyrics on screen.',
-      'liner.t': 'We recommend Liner', 'liner.d': 'It is the most compatible music app: only Liner shares the lyrics and the next song with Nowbar. You listen in it, instead of the app you use today.', 'liner.go': 'Get Liner', 'liner.how': 'On the page that opened, download the file that ends in .exe.',
+      'liner.t': 'We recommend Liner', 'liner.d': 'It is the most compatible music app: only Liner shares the lyrics and the next song with Nowbar. You listen in it, instead of the app you use today.', 'liner.go': 'Get Liner', 'liner.skin': 'Liner is a music app. To get the lyrics, listen in it.', 'liner.how': 'On the page that opened, download the file that ends in .exe.',
       'tab.guard': 'Protection', 'h.nowSong': 'Playing now', 'h.marks': 'Marked songs', 'h.hideApps': 'Hide everything from an app',
       'mk.warn': 'Warn me when it plays', 'mk.warnD': 'A warning only on your screen. Viewers don\'t see it.', 'mk.warnOld': 'This Windows is old and can\'t keep the warning out of the live, so it doesn\'t show.',
       'mk.hide': 'Hide name and cover', 'mk.hideD': 'The card shows “Hidden song”.', 'mk.none': 'Nothing playing', 'mk.noneD': 'Press play on a song to mark it here, or use Add song.',
@@ -933,7 +934,7 @@
       'tip.skin.gallery': 'Big cover on top and the text below. One of the tallest.',
       'tip.skin.minimal': 'No background and no shadow: just the cover and text over the scene.',
       'tip.skin.macos': 'Looks like a window, with three colored buttons on top.',
-      'tip.skin.shell': 'Looks like a command window. It uses its own typeface, not the one chosen in Text.',
+      'tip.skin.shell': 'Looks like a command window. It uses its own typeface, not the one chosen in Text and brand.',
       'tip.skin.discord': 'Looks like the “Listening to” box of a Discord profile, with the app name on top.',
       'tip.skin.lyrics': 'The lyrics come first. Only with Liner: with another app it is a low card, with no lyrics.',
       'tip.skin.island': 'Closed, it shows just the cover and the bars. It opens for 7 seconds on each new song.',
@@ -942,7 +943,7 @@
       'tip.skin.polaroid': 'An instant photo, with the song name handwritten below.',
       'tip.skin.ticket': 'A concert ticket, with a tear line and a barcode.',
       'tip.skin.neon': 'A lit sign in the accent color. The light around it depends on the Shadow option.',
-      'tip.skin.pixel': 'A box from an old game. It uses its own typeface, not the one chosen in Text.',
+      'tip.skin.pixel': 'A box from an old game. It uses its own typeface, not the one chosen in Text and brand.',
       'tip.showLyrics': 'They come from Liner itself, on this PC. Nowbar does not look for lyrics online.',
       'tip.lyricsWords': 'For songs where Liner knows the time of each word.',
       'tip.lyricsNext': 'The low layouts show just the current line.',
@@ -997,7 +998,7 @@
       'tip.pDup': 'Creates another profile with the same look, so you change only what you want.',
       'tip.pRen': 'The profile link changes along with the name.',
       'tip.pReset': 'Undoes only the look of this profile. Its name and link stay the same.',
-      'tip.r.uiLang': 'Does not change the card: its language is in Text.',
+      'tip.r.uiLang': 'Does not change the card: its language is in Text and brand.',
       'tip.r.startup': 'This way the card already works in OBS without you opening Nowbar.',
       'tip.setup.t': 'Repair replaces only the program files. Your profiles stay.',
       'tip.r.autoUpd': 'When off, Nowbar tells you a new version is out and waits for your click.',
@@ -1148,7 +1149,8 @@
   }
   function showLyricsState() {  // why the lyrics are or aren't there right now
     const on = S.showLyrics || S.skin === 'lyrics', d = NOW || {}, liner = /liner/i.test(d.app || '');
-    $('#getLiner').style.display = d.active && liner ? 'none' : '';
+    $('#getLiner').style.display = d.active && liner ? 'none' : ''; $('#skinLiner').style.display = S.skin === 'lyrics' && !liner ? '' : 'none';
+    $('#skinLinerT').textContent = T(d.active ? 'ly.app' : 'ly.skin', { app: appName(d.app) });
     $('#lyricsState').textContent = T(!d.active || !on ? S.skin === 'lyrics' ? 'ly.skin' : 'ly.only' : !liner ? 'ly.app' : d.lyr ? 'ly.yes' : 'ly.no', { app: appName(d.app) });
   }
   const hasBrand = () => !!(J && J.hasBrand) || !!(S.brandText || '').trim();
@@ -1165,7 +1167,7 @@
   const replay = () => $('#preview').contentWindow.postMessage({ type: 'np-replay' }, '*');
 
   $$('.pics[data-key], .seg[data-key]').forEach(g => g.addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (!t) return; set(g.dataset.key, t.dataset.v);
-    if (t.dataset.v === 'lyrics' && NOW && NOW.active && !/liner/i.test(NOW.app || '')) toast(T('ly.app', { app: appName(NOW.app) }), 6000); }));
+ }));
   $$('input[type=checkbox][data-key]').forEach(i => i.addEventListener('change', () => set(i.dataset.key, i.checked)));
   $$('input[type=text][data-key]').forEach(i => i.addEventListener('input', () => set(i.dataset.key, i.value)));
   $$('select[data-key]').forEach(i => i.addEventListener('change', () => {
@@ -1409,7 +1411,7 @@
   $$('[data-copy]').forEach(b => b.addEventListener('click', async () => { await copyText($('#' + b.dataset.copy).textContent); toast(T('toast.path')); }));
   $('#openDir').addEventListener('click', () => post('/api/open-folder'));
   $('#setup').addEventListener('click', () => post('/api/setup'));
-  $('#linerGo').addEventListener('click', () => post('/api/open-github', { page: 'liner' }).then(() => toast(T('liner.how'), 8000)));
+  for (const b of [$('#linerGo'), $('#skinLinerGo')]) b.addEventListener('click', () => post('/api/open-github', { page: 'liner' }).then(() => toast(T('liner.how'), 8000)));
   $('#github').addEventListener('click', () => post('/api/open-github'));
   // our other apps: icons only; the name and what it does show in the tip
   let OTHERS = [];
