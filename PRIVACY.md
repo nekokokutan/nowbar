@@ -4,7 +4,7 @@
 
 ## English
 
-*Updated December 22, 2026. One page for all our apps. Rittomi, Whisk and Tikko send us nothing. Flare and Nowbar don't either, unless you sign in to the optional 7ZONE account or click Send feedback. The After Effects plug-ins, Nexus and Flow do use our servers, and each one is explained below.*
+*Updated December 22, 2026. One page for all our apps. Rittomi sends us nothing. Flare, Nowbar, Whisk and Tikko don't either, unless you sign in to the optional 7ZONE account or click Send feedback. The After Effects plug-ins, Nexus and Flow do use our servers, and each one is explained below.*
 
 ### True for every app here
 
@@ -16,17 +16,19 @@
 
 ### 7ZONE account (optional)
 
-Every app here works without it. If you never sign in, nothing in this part is sent. It's in Flare since version 2.17 and in Nowbar since version 1.7. It is separate from Flow, Nexus and your plug-in license.
+Every app here works without it. If you never sign in, nothing in this part is sent. It's in Flare since version 2.17, in Nowbar since version 1.7 and in Whisk and Tikko since version 1.1. It is separate from Flow, Nexus and your plug-in license.
 
 - **What it's for:** a copy of your settings, so they come back on a new PC. You sign in with a code sent to your email, with no password. One sign-in works for every app on that PC.
-- **What we can't read:** your settings, your name and the picture you picked. They're encrypted on your PC before they're sent, and the key never reaches us.
-- **What we can read:** your email, language, when you created and last used the account, each signed-in PC (its name, Windows version, app and dates), and the IP address of each sign-in. We also see the size and date of each copy, and which app it's from.
-- **Settings that go in the copy:**
+- **What we can't read:** your settings, your times from Tikko, your name and the picture you picked. They're encrypted on your PC before they're sent, and the key never reaches us.
+- **What we can read:** your email, language, when you created and last used the account, each signed-in PC (its name, Windows version, app and dates), and the IP address of each sign-in. We also see the size and date of each copy, and which app it's from. Tikko's times go as one copy per month.
+- **What goes in the copy:**
   - **Flare:** the networks and alerts you chose, your options and your Discord webhooks. Never the logins of the networks, cookies or the alert history.
   - **Nowbar:** your profiles and options, and your own cover image if it's up to 120 KB.
+  - **Whisk:** the language, automatic cleaning and its limit, closing programs together and that list (name and folder of each program), and automatic updates.
+  - **Tikko:** your options, your list of programs (name, folder and color) and the time in each program per day, active and idle. The times of all your PCs are added up. Times from before you signed in go too.
 - **Recovery code:** it opens your copy on a new PC. We show it once and never have it. If you lose it, a PC that is still signed in can make a new one. With no code and no signed-in PC, nobody can open the copy, not even us, and you start over. What's on your PC stays there.
 - **Emails we send:** the sign-in code, a warning about each new sign-in (with the PC, the IP address and the approximate place) and two warnings before an unused account is deleted. They go out through Zoho Mail. The place comes from Cloudflare, which sits in front of our server.
-- **How long:** each PC asks for a new code every 90 days. An account with no use for 90 days is deleted. The IP address of each sign-in stays for 180 days, even if you delete the account. A scrambled mark of each ended sign-in, with no email or name, stays for 1 year.
+- **How long:** each PC asks for a new code every 90 days. An account with no use for 90 days is deleted. If it has times from Tikko, it's deleted after 12 months with no use. The IP address of each sign-in stays for 180 days, even if you delete the account. A scrambled mark of each ended sign-in, with no email or name, stays for 1 year.
 - **Where:** our server is in Brazil, at Oracle Cloud. Once a day, an encrypted safety copy also goes to Backblaze, a storage service that can't open it. On your PC, the sign-in is in `%LOCALAPPDATA%\7ZONE\conta`, encrypted by Windows for your user. It stays when you uninstall an app, because the others use it. Sign out to remove it.
 - **Delete it:** click your email at the bottom left of the app, then **Delete account**. Your email, PCs, name and all copies go away from the server right then. Our safety copies keep them for up to 14 more days.
 
@@ -53,12 +55,12 @@ Every app here works without it. If you never sign in, nothing in this part is s
 ### Whisk
 
 - **On your PC:** your settings, the programs you chose to close together, and your last cleanup. Folder: `%APPDATA%\Whisk`.
-- **What goes out:** only the update check.
+- **What goes out:** only the update check. With the 7ZONE account, a locked copy of your settings goes to our server, as explained above.
 
 ### Tikko
 
 - **On your PC:** for the programs on your list only, the name, where the program is and the time you used it. It doesn't save window titles or what you type. Folder: `%APPDATA%\Tikko`.
-- **What goes out:** only the update check.
+- **What goes out:** only the update check. With the 7ZONE account, a locked copy of your settings, list and times goes to our server, as explained above.
 
 ### After Effects plug-ins
 
@@ -93,7 +95,7 @@ The [7ZONE policy](https://7zone.com.br/privacidade) also covers our sites. If t
 
 ## Português
 
-*Atualizado em 22 de dezembro de 2026. Uma página só para todos os nossos apps. Rittomi, Whisk e Tikko não enviam nada para nós. O Flare e a Nowbar também não, a não ser que você entre na conta 7ZONE, que é opcional, ou envie um feedback. Os plug-ins de After Effects, o Nexus e o Flow usam nossos servidores, e cada um está explicado abaixo.*
+*Atualizado em 22 de dezembro de 2026. Uma página só para todos os nossos apps. O Rittomi não envia nada para nós. Flare, Nowbar, Whisk e Tikko também não, a não ser que você entre na conta 7ZONE, que é opcional, ou envie um feedback. Os plug-ins de After Effects, o Nexus e o Flow usam nossos servidores, e cada um está explicado abaixo.*
 
 ### Vale para todos os apps daqui
 
@@ -105,17 +107,19 @@ The [7ZONE policy](https://7zone.com.br/privacidade) also covers our sites. If t
 
 ### Conta 7ZONE (opcional)
 
-Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte é enviado. Ela está no Flare desde a versão 2.17 e na Nowbar desde a versão 1.7. É separada do Flow, do Nexus e da licença dos plug-ins.
+Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte é enviado. Ela está no Flare desde a versão 2.17, na Nowbar desde a versão 1.7 e no Whisk e no Tikko desde a versão 1.1. É separada do Flow, do Nexus e da licença dos plug-ins.
 
 - **Para que serve:** guardar uma cópia dos seus ajustes, para eles voltarem num PC novo. Você entra com um código enviado ao seu e-mail, sem senha. Entrou uma vez, vale para todos os apps daquele PC.
-- **O que não conseguimos ler:** seus ajustes, seu nome e a figura que você escolheu. Eles são criptografados no seu PC antes de sair, e a chave nunca chega até nós.
-- **O que conseguimos ler:** seu e-mail, o idioma, quando você criou e usou a conta pela última vez, cada PC conectado (nome, versão do Windows, app e datas) e o endereço IP de cada entrada. Também vemos o tamanho e a data de cada cópia, e de qual app ela é.
-- **Ajustes que vão na cópia:**
+- **O que não conseguimos ler:** seus ajustes, seus tempos do Tikko, seu nome e a figura que você escolheu. Eles são criptografados no seu PC antes de sair, e a chave nunca chega até nós.
+- **O que conseguimos ler:** seu e-mail, o idioma, quando você criou e usou a conta pela última vez, cada PC conectado (nome, versão do Windows, app e datas) e o endereço IP de cada entrada. Também vemos o tamanho e a data de cada cópia, e de qual app ela é. Os tempos do Tikko vão em uma cópia por mês.
+- **O que vai na cópia:**
   - **Flare:** as redes e os avisos que você escolheu, suas opções e os webhooks do Discord. Nunca os logins das redes, os cookies nem o histórico de avisos.
   - **Nowbar:** seus perfis e opções, e a sua própria imagem de capa, se tiver até 120 KB.
+  - **Whisk:** o idioma, a limpeza automática e o limite dela, fechar programas junto e essa lista (nome e pasta de cada programa), e a atualização automática.
+  - **Tikko:** suas opções, sua lista de programas (nome, pasta e cor) e o tempo em cada programa por dia, ativo e parado. Os tempos de todos os seus PCs são somados. Os tempos de antes de você entrar também vão.
 - **Código de recuperação:** ele abre a sua cópia num PC novo. Mostramos uma vez só e nunca ficamos com ele. Se perder, um PC que ainda esteja conectado cria outro. Sem o código e sem nenhum PC conectado, ninguém consegue abrir a cópia, nem nós, e você começa do zero. O que está no seu PC continua lá.
 - **E-mails que enviamos:** o código de entrada, um aviso de cada acesso novo (com o PC, o endereço IP e o local aproximado) e dois avisos antes de apagar uma conta parada. Eles saem pelo Zoho Mail. O local vem da Cloudflare, que fica na frente do nosso servidor.
-- **Por quanto tempo:** cada PC pede um código novo a cada 90 dias. Conta sem uso por 90 dias é apagada. O endereço IP de cada entrada fica por 180 dias, mesmo se você apagar a conta. Uma marca embaralhada de cada acesso encerrado, sem e-mail nem nome, fica por 1 ano.
+- **Por quanto tempo:** cada PC pede um código novo a cada 90 dias. Conta sem uso por 90 dias é apagada. Se ela tiver tempos do Tikko, é apagada depois de 12 meses sem uso. O endereço IP de cada entrada fica por 180 dias, mesmo se você apagar a conta. Uma marca embaralhada de cada acesso encerrado, sem e-mail nem nome, fica por 1 ano.
 - **Onde fica:** nosso servidor está no Brasil, na Oracle Cloud. Uma vez por dia, uma cópia de segurança criptografada também vai para o Backblaze, um serviço de armazenamento que não consegue abri-la. No seu PC, o login fica em `%LOCALAPPDATA%\7ZONE\conta`, criptografado pelo Windows para o seu usuário. Ele continua lá quando você desinstala um app, porque os outros usam. Para tirar, saia da conta.
 - **Apagar:** clique no seu e-mail, embaixo à esquerda no app, e depois em **Apagar conta**. Seu e-mail, PCs, nome e todas as cópias saem do servidor na hora. Nossas cópias de segurança guardam por até mais 14 dias.
 
@@ -142,12 +146,12 @@ Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte �
 ### Whisk
 
 - **No seu PC:** ajustes, os programas que você escolheu fechar junto e a última limpeza. Pasta: `%APPDATA%\Whisk`.
-- **O que sai:** só a consulta de atualização.
+- **O que sai:** só a consulta de atualização. Com a conta 7ZONE, uma cópia trancada dos seus ajustes vai para o nosso servidor, como explicado acima.
 
 ### Tikko
 
 - **No seu PC:** só dos programas da sua lista, o nome, onde o programa está e o tempo de uso. Não salva título de janela nem o que você digita. Pasta: `%APPDATA%\Tikko`.
-- **O que sai:** só a consulta de atualização.
+- **O que sai:** só a consulta de atualização. Com a conta 7ZONE, uma cópia trancada dos seus ajustes, da sua lista e dos seus tempos vai para o nosso servidor, como explicado acima.
 
 ### Plug-ins de After Effects
 
