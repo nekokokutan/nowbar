@@ -49,6 +49,7 @@ That's it. Keep Nowbar open while you stream, it can sit in the tray. Play a son
 - **Lyrics:** turn them on in **Text**, or pick the **Lyrics** layout. They come from Liner (a music app), which keeps them on your PC, so they show up only when Liner is playing and has timed lyrics for the song. Other players don't share theirs. If they come early or late, adjust the timing right there.
 - **7ZONE account (optional):** sign in with a code sent to your email, no password, and your profiles come back on any PC. One sign-in is enough for all our apps that have the account. Your settings are locked on your PC before they're uploaded, and not even we can read them. Save your recovery code: without it, or another signed-in PC, the copy can't be recovered, not even by us. What's on your PC stays there.
 - **Light on your PC:** when nothing is showing the card and the panel is closed, Nowbar rests, then wakes up right away with the right song. In our test, sitting in the tray with music playing, memory went from 550 MB to 148 MB and the processor stayed almost idle. If OBS was open before Nowbar, click **Refresh** on the source once.
+- **Send feedback:** idea, problem or praise? There's a button in **Settings**. You see what goes along before sending: the app, the version and the language. Your name and email don't go. Messages are public, in the suggestions channel on our Discord.
 - **More from us:** our other apps are in **Settings**. Rest the mouse on an icon to see what it does.
 
 <details>
@@ -68,7 +69,7 @@ That's it. Keep Nowbar open while you stream, it can sit in the tray. Play a son
 
 - **Who makes it:** [Neko_Kokutan](https://github.com/nekokokutan), part of [7ZONE](https://7zone.com.br). It's open source, so anyone can read [the code](src).
 - **What it reads:** the song Windows says is playing, and how loud the sound is, to move the bars. It doesn't record sound. With Liner open, it also reads Liner's own files, lyrics included, and never changes them.
-- **What it connects to:** GitHub for updates, Google Fonts for the letters, and, for some Liner songs, the site that hosts the cover picture. If you sign in to the optional 7ZONE account, also our server.
+- **What it connects to:** GitHub for updates, Google Fonts for the letters, and, for some Liner songs, the site that hosts the cover picture. If you sign in to the optional 7ZONE account or send feedback, also our server.
 - **What stays on your PC:** your profiles and settings, in `%APPDATA%\NowPlayingWidget` (the folder kept an old name). It works without an account. If you choose to sign in, a locked copy of them goes to our server. The card's link is on `127.0.0.1`, which only your own PC can open.
 - **Updates:** the version list sits in our [ae-plugins](https://github.com/nekokokutan/ae-plugins) repo, shared by our apps. A new .exe only gets installed if its SHA-256 matches that list and the entry carries our signature.
 - **Your data:** what each app keeps, what goes online and how to delete it, in plain words, is in [Privacy](PRIVACY.md#nowbar).
@@ -100,7 +101,7 @@ Issues and pull requests are welcome.
 
 ## ✦ Come say hi
 
-Found a bug? Got an idea for Nowbar? Need a hand? Tell us on the **[7ZONE Discord](https://dc.7zone.com.br)**. English and Portuguese are both fine.
+Found a bug? Got an idea for Nowbar? Need a hand? Use **Send feedback** in **Settings**, or tell us on the **[7ZONE Discord](https://dc.7zone.com.br)**. English and Portuguese are both fine.
 
 ## ✦ Our other apps
 
