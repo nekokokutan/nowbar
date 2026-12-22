@@ -1,21 +1,48 @@
-MIT License
+# 7ZONE Source-Available License 1.0
 
-Copyright (c) 2026 Neko_Kokutan · 7ZONE
+Copyright (c) 2026 Neko_Kokutan (7ZONE). All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+*[Português](LICENSE.pt-BR.md)*
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+> A note from the maker (it doesn't change the rules below): This is an indie project, made by one person. The app is free and there's nothing to buy inside it. So please don't copy it or resell it. If you like it, support who makes it: share the official page, send an idea, or just say hi on Discord.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+The source code of this software is public so that you can check that it is safe, since the app has a login, and suggest improvements. You may not copy it into other projects, share it or sell it. It is not open source: you may only do what this license allows.
+
+## 1. What you may do
+
+Free of charge, you may:
+
+- read the source code and check what it does, including with antivirus and security scanners;
+- build and run the software on your own devices;
+- change your own copy, for your own use;
+- use the software for any lawful purpose, including paid work, streams and videos.
+
+"Your own use" means that you use it yourself and do not pass the code or the program on to anyone.
+
+## 2. What you may not do
+
+Without written permission from 7ZONE, you may not:
+
+- share, publish, sell, rent or sublicense the source code, the program or a modified version of either. Linking to the official page is always fine;
+- use the code, or any part of it, in another project, product or service, whether free or paid, public or private;
+- use the code, or any part of it, with artificial intelligence. This includes training or testing models, adding it to datasets, giving it to an AI tool, and using AI to copy, rewrite, translate or recreate it;
+- remove copyright or license notices, present the software as your own, or use the 7ZONE names and logos for your version.
+
+## 3. What this license does not change
+
+- Rights that the law gives you and that a license cannot take away.
+- Rights that you or GitHub receive from the GitHub Terms of Service while the code is hosted there, such as viewing and forking it inside GitHub. A fork gives you no other rights.
+- Third-party components. They keep their own licenses, and nothing here limits the rights those licenses give you.
+- Versions already published under another license. Each version keeps the license it was published with.
+
+## 4. End of the permissions
+
+If you break this license, your permissions end immediately, and you must delete your copies of the source code and of modified versions.
+
+## 5. No warranty
+
+The software is provided "as is", without warranty of any kind. To the extent the law allows, 7ZONE is not liable for damages caused by its use.
+
+## 6. Law and contact
+
+This license follows the laws of Brazil. To ask for permission or suggest something for the code, talk to us on the 7ZONE Discord: https://dc.7zone.com.br

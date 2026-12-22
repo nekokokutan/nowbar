@@ -6,7 +6,7 @@
 
 <p align="center">
   Play music in Spotify, YouTube or any player Windows can see. Nowbar shows the song, the cover and the time<br>
-  on your stream, with the look you pick. One Windows .exe, no account needed, free and open source.
+  on your stream, with the look you pick. One Windows .exe, free, no account needed, and anyone can read the source code.
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 
 <p align="center"><sub>Windows may show a blue "protected your PC" screen, because the installer has no paid signature yet.<br>Click <b>More info → Run anyway</b>, or <a href="#-is-it-safe">check the file first</a>.</sub></p>
 
-<p align="center"><a href="../../releases/latest">All downloads</a> · <a href="#-get-it-into-obs">Get it into OBS</a> · <a href="#-is-it-safe">Is it safe?</a> · <a href="#-for-developers">For developers</a> · <a href="LICENSE">MIT license</a></p>
+<p align="center"><a href="../../releases/latest">All downloads</a> · <a href="#-get-it-into-obs">Get it into OBS</a> · <a href="#-is-it-safe">Is it safe?</a> · <a href="#-for-developers">For developers</a> · <a href="LICENSE">License</a></p>
 
 <br>
 
@@ -25,7 +25,7 @@
 <p align="center"><img src="media/lyrics-192.gif" alt="8 new looks, and the lyrics in time: Lyrics, Record, Cassette, Neon, Island, Photo, Ticket and Pixel" width="100%"></p>
 <p align="center"><img src="media/colors-192.gif" alt="Colors from the cover" width="100%"></p>
 
-<p align="center"><img src="media/highlights-180.png" alt="Works with any player, 19 layouts and 21 fonts, magic colors from the cover, bars that move with the song, smooth in and out, one link per OBS scene, three languages, install it or just run it, free and open source." width="100%"></p>
+<p align="center"><img src="media/highlights-193.png" alt="Works with any player, 19 layouts and 21 fonts, magic colors from the cover, bars that move with the song, smooth in and out, one link per OBS scene, three languages, install it or just run it, free, source available." width="100%"></p>
 
 <p align="center"><img src="media/anim-192.gif" alt="Slides in, slides out" width="100%"></p>
 <p align="center"><img src="media/panel-150.gif" alt="Set up in seconds" width="100%"></p>
@@ -67,7 +67,7 @@ That's it. Keep Nowbar open while you stream, it can sit in the tray. Play a son
 
 ## ✦ Is it safe?
 
-- **Who makes it:** [Neko_Kokutan](https://github.com/nekokokutan), part of [7ZONE](https://7zone.com.br). It's open source, so anyone can read [the code](src).
+- **Who makes it:** [Neko_Kokutan](https://github.com/nekokokutan), part of [7ZONE](https://7zone.com.br). Anyone can read [the code](src).
 - **What it reads:** the song Windows says is playing, and how loud the sound is, to move the bars. It doesn't record sound. With Liner open, it also reads Liner's own files, lyrics included, and never changes them.
 - **What it connects to:** GitHub for updates, Google Fonts for the letters, and, for some Liner songs, the site that hosts the cover picture. If you sign in to the optional 7ZONE account or send feedback, also our server.
 - **What stays on your PC:** your profiles and settings, in `%APPDATA%\NowPlayingWidget` (the folder kept an old name). It works without an account. If you choose to sign in, a locked copy of them goes to our server. The card's link is on `127.0.0.1`, which only your own PC can open.
@@ -97,13 +97,23 @@ python app.py
 - `installer.py` and the `setup` folder are the install, repair and uninstall screens, inside the same .exe.
 - `build.bat` builds the .exe with PyInstaller (one file, windowed) into `dist\`.
 
-Issues and pull requests are welcome.
+## ✦ The code
+
+The code is here so you can check that it's safe, since the app has a login, and suggest improvements. **You can't copy it into other projects, share it or sell it.** The rules are in the [license](LICENSE). Got an idea for the code? Tell us on the [7ZONE Discord](https://dc.7zone.com.br).
+
+This is an indie project, made by one person. The app is free and there's nothing to buy inside it. So please don't copy it or resell it. If you like it, support who makes it: share the official page, send an idea, or just say hi on Discord.
+
+The parts made by others keep their own licenses, listed in the [third-party notices](THIRD_PARTY_NOTICES.md).
 
 <details>
 <summary><b>🇧🇷 Em português</b></summary>
 <br>
 
-A **Nowbar** mostra no OBS a música que está tocando, com capa, tempo e 19 visuais. Funciona com Spotify, YouTube ou qualquer player que o Windows enxergue. É grátis, de código aberto, em português, para Windows 10 e 11.
+A **Nowbar** mostra no OBS a música que está tocando, com capa, tempo e 19 visuais. Funciona com Spotify, YouTube ou qualquer player que o Windows enxergue. É grátis, com o código visível para conferir, em português, para Windows 10 e 11.
+
+O código está aqui para você conferir se é seguro, já que o app tem login, e para sugerir melhorias no [Discord da 7ZONE](https://dc.7zone.com.br). **Não é permitido copiar para outros projetos, compartilhar nem vender.**
+
+Este é um projeto independente, feito por uma pessoa só. O app é grátis e não tem nada à venda dentro dele. Então, por favor, não copie nem revenda. Se você gosta, apoie quem faz: mande o link da página oficial, dê uma ideia ou só apareça no Discord para dar um oi.
 
 **[Baixar](../../releases/latest)**
 
@@ -128,4 +138,4 @@ Found a bug? Got an idea for Nowbar? Need a hand? Use **Send feedback** in **Set
 
 <br>
 
-<p align="center"><sub>Made by <a href="https://github.com/nekokokutan">Neko_Kokutan</a> · part of <a href="https://7zone.com.br">7ZONE</a> · MIT license</sub></p>
+<p align="center"><sub>Made by <a href="https://github.com/nekokokutan">Neko_Kokutan</a> · part of <a href="https://7zone.com.br">7ZONE</a> · <a href="LICENSE">License</a></sub></p>
