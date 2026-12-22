@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.0 (2026-12-22)
+
+- Lyrics on the card, in time with the song. Turn them on in Text, or pick the new Lyrics layout.
+- Each word lights up as it is sung, when Liner knows the time of each word.
+- Lyrics come from Liner, on your own PC. Nowbar does not look for them online. Other players don't share theirs.
+- Lyrics early or late? Adjust the timing in Text, up to 3 seconds each way.
+- 8 new layouts: Lyrics, Island, Cassette, Record, Photo, Ticket, Neon and Pixel.
+- The light theme with the cover as the background is easy to read now.
+- Not tested yet: the lyrics with Liner playing out loud (we used its real files and a pretend player), and TikTok Live Studio.
+
 ## 1.7.0 (2026-12-22)
 
 - 7ZONE account, optional: your profiles and settings are saved and come back on any PC.

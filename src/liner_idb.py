@@ -85,6 +85,9 @@ def _batch_puts(rec):
 
 
 # ---------------------------------------------------------------- V8 values
+MAX_DEPTH = 8
+
+
 def _v8_value(b, i, depth):
     t = b[i]
     i += 1
@@ -94,6 +97,8 @@ def _v8_value(b, i, depth):
     if t == 0x63:  # two-byte string
         n, i = _varint(b, i)
         return b[i:i + n].decode("utf-16-le", "replace"), i + n
+    if t == 0x00 and depth < MAX_DEPTH:  # padding before a two-byte string
+        return _v8_value(b, i, depth)
     if t == 0x4E:
         return struct.unpack("<d", b[i:i + 8])[0], i + 8
     if t == 0x49:
@@ -107,7 +112,23 @@ def _v8_value(b, i, depth):
         i += 1
         n, i = _varint(b, i)
         return ("blob", n), i
-    if t == 0x6F and depth < 3:
+    if t == 0x55:
+        return _varint(b, i)
+    if t == 0x44:
+        return struct.unpack("<d", b[i:i + 8])[0], i + 8
+    if t == 0x5E:  # the same object again
+        return None, _varint(b, i)[1]
+    if t == 0x41 and depth < MAX_DEPTH:  # array
+        n, i = _varint(b, i)
+        items = []
+        for _ in range(n):
+            v, i = _v8_value(b, i, depth + 1)
+            items.append(v)
+        if b[i] != 0x24:
+            raise ValueError("array with extra keys")
+        _, i = _varint(b, i + 1)
+        return items, _varint(b, i)[1]
+    if t == 0x6F and depth < MAX_DEPTH:
         return _v8_object(b, i, depth + 1)
     raise ValueError(f"tag {t:#x}")
 

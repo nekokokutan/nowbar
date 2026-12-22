@@ -10,6 +10,7 @@ YouTube in a browser, etc.) and serves:
   /api/profiles       POST create / duplicate / rename / delete a profile
   /api/level          live audio level (Server-Sent Events) for reactive bars
   /api/info           which copy of the program is running (used to avoid two copies)
+  /api/lyrics         lyrics of the current song, when the player has them
   /art?v=N            cover art of the current track
   /idle-cover         custom "nothing playing" image
 """
@@ -37,6 +38,8 @@ from winrt.windows.media.control import (
 )
 from winrt.windows.storage.streams import Buffer, DataReader, InputStreamOptions
 
+import liner_idb
+import liner_lyrics
 import liner_state
 
 LINER_APP = "com.hkamori.liner"
@@ -93,6 +96,7 @@ MAIN_PROFILE = "Principal"
 PROFILE_DEFAULTS = {
     # visual
     "skin": "compact",      # compact boxy gallery minimal macos shell discord pill glass ticker spotlight
+                            # lyrics island cassette turntable polaroid ticket neon pixel
     "cover": "square",      # square circle vinyl canvas none
     "round": 1.0,           # corner roundness multiplier (0..2)
     "bga": 0.85,            # background opacity (0..1, 1 = fully opaque)
@@ -119,6 +123,11 @@ PROFILE_DEFAULTS = {
     "showNext": False,
     "idleTitle": "",        # empty = the widget language's default
     "idleArtist": "",
+    # lyrics (only Liner keeps them on the PC)
+    "showLyrics": False,
+    "lyricsNext": True,     # the next line, smaller
+    "lyricsWords": True,    # light up each word as it is sung
+    "lyricsShift": 0.0,     # seconds; above 0 the lyrics come later
     # progress
     "showProgress": True,
     "showTimes": True,
@@ -534,6 +543,36 @@ async def poll_once(mgr):
     return True
 
 
+# ---------------------------------------------------------------- lyrics
+lyr = {"key": None, "lines": [], "version": 0, "seen": None}
+
+
+def follow_lyrics():
+    """Looks for the lyrics of a new song; while there are none, again whenever Liner writes something."""
+    with lock:
+        s = dict(state)
+        wanted = any(p["showLyrics"] or p["skin"] == "lyrics" for p in store["profiles"].values())
+    if not wanted or not s.get("active") or s.get("app") != LINER_APP:
+        if lyr["key"] is not None:
+            lyr.update(key=None, lines=[], seen=None)
+        return
+    key = liner_state.track_id(s["title"])
+    if key == lyr["key"] and (key is None or lyr["lines"]):
+        return
+    seen = liner_idb.signature()
+    if key == lyr["key"] and seen == lyr["seen"]:
+        return
+    if key != lyr["key"]:
+        lyr["lines"] = []
+    try:
+        lines = liner_lyrics.find(key)
+    except Exception as e:  # a new format in Liner must not stop the card
+        log("lyrics error:", repr(e))
+        lines = []
+    with lock:
+        lyr.update(key=key, seen=seen, lines=lines, version=lyr["version"] + bool(lines))
+
+
 # ---------------------------------------------------------------- file output (OBS Text / Image sources)
 _out = {"text": None, "art": None}
 _BLANK_PNG = base64.b64decode(
@@ -629,6 +668,7 @@ async def poll_loop():
             await asyncio.sleep(2)
         write_outputs()
         fresh.set()
+        await asyncio.to_thread(follow_lyrics)
         await asyncio.sleep(0.5)
         _sleep_if_alone()
         if not awake.is_set():
@@ -829,6 +869,7 @@ class Handler(BaseHTTPRequestHandler):
             with lock:
                 body = dict(state)
                 body["sv"] = settings_version
+                body["lyr"] = lyr["version"] if lyr["lines"] and body.get("app") == LINER_APP else 0
             if "demo=1" in query and not body.get("active"):
                 body = {**DEMO, "sv": settings_version}
             return self.send_json(body)
@@ -837,6 +878,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": True})
         if path == "/api/settings":
             return self.send_json(self.settings_payload(profile_name(query)))
+        if path == "/api/lyrics":
+            with lock:
+                body = {"v": lyr["version"], "lines": lyr["lines"]}
+            return self.send_json(body)
         if path == "/api/level":
             return self.stream_level()
         if path == "/api/info":

@@ -46,6 +46,9 @@
   #card.canvas #bg { display: block; filter: brightness(.55); }
   #card.canvas.blur #bg { filter: blur(6px) brightness(.45); transform: scale(1.1); }
 
+  html.light #card.canvas #bg { filter: brightness(1.2); opacity: .4; }  /* dark text needs a pale cover */
+  html.light #card.canvas.blur #bg { filter: blur(6px) brightness(1.2); }
+
   .chrome { display: none; position: relative; z-index: 1; }
   #body { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
   #cover { position: relative; flex: none; background: #2a2a2a center/cover no-repeat; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.4); transition: transform .35s cubic-bezier(.2,.8,.2,1), filter .35s; }
@@ -185,6 +188,127 @@
   .skin-spotlight #pauseIco { bottom: 26%; }
   .skin-spotlight #bars { position: absolute; top: 12px; right: 12px; z-index: 3; }
 
+  /* new: lyrics first */
+  .skin-lyrics #card { width: 460px; padding: 16px 20px 18px; border-radius: calc(24px * var(--round)); }
+  .skin-lyrics #bg { display: block; filter: blur(34px) brightness(.5) saturate(150%); transform: scale(1.5); opacity: var(--bga); }
+  html.light .skin-lyrics #bg { filter: blur(34px) brightness(1.25) saturate(130%); opacity: calc(.5 * var(--bga)); }
+  .skin-lyrics #body { position: static; }
+  .skin-lyrics #cover { width: 44px; height: 44px; border-radius: calc(9px * var(--round)); }
+  .skin-lyrics #title { font-size: 14.5px; } .skin-lyrics #artist { font-size: 12.5px; }
+  .skin-lyrics #progress { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; }
+  .skin-lyrics #track { height: 3px; border-radius: 0; } .skin-lyrics #fill { border-radius: 0; }
+  .skin-lyrics #cur, .skin-lyrics #dur { display: none; }
+  .skin-lyrics #lyr { margin-top: 14px; padding-bottom: 4px; --ly: 25px; text-align: left; }
+  .skin-lyrics #lyPrev { display: block; }
+  .skin-lyrics #lyNext, .skin-lyrics #lyPrev { font-size: 16px; font-weight: 600; }
+
+  /* new: island. Closed it is the cover and the bars; it opens for each new song */
+  .skin-island #card { width: 132px; padding: 7px 16px 7px 7px; border-radius: calc(26px * var(--round)); --card-rgb: 0,0,0; background: rgba(var(--card-rgb), calc(var(--bga) + .15)); transition: width .5s cubic-bezier(.3,1.25,.4,1); }
+  .skin-island #card.open { width: 380px; }
+  .skin-island #cover { width: 38px; height: 38px; border-radius: calc(12px * var(--round)); }
+  .skin-island #body { gap: 10px; }
+  .skin-island #meta { gap: 0; opacity: 0; transition: opacity .25s; }
+  .skin-island #card.open #meta { opacity: 1; transition-delay: .15s; }
+  .skin-island #title { font-size: 14px; } .skin-island #artist { font-size: 12px; }
+  .skin-island #progress { display: none; }
+  .skin-island #bars { height: 20px; gap: 3px; } .skin-island #bars i { border-radius: 3px; }
+
+  /* new: cassette */
+  .skin-cassette #card { width: 330px; padding: 12px; border-radius: calc(16px * var(--round)); }
+  .skin-cassette #body { display: block; }
+  .skin-cassette #deco, .skin-cassette #cover { height: 128px; width: auto; border-radius: calc(10px * var(--round)) !important; }
+  .skin-cassette #cover { position: absolute; inset: 0 0 auto; animation: none; box-shadow: none; }
+  .skin-cassette #cover::after { content: none !important; }
+  .skin-cassette #deco { display: block; position: relative; z-index: 2; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+  .skin-cassette #card.nocover #deco, .skin-cassette #card.canvas #deco { background: linear-gradient(var(--fill) 0 68%, rgba(0,0,0,.35) 68%); }
+  .skin-cassette #deco b { position: absolute; left: 50%; top: 50%; width: 176px; height: 58px; transform: translate(-50%,-50%); border-radius: 29px; background: rgba(12,12,14,.9); box-shadow: 0 0 0 5px rgba(255,255,255,.88), 0 6px 20px rgba(0,0,0,.4); }
+  .skin-cassette #deco b::after { content: ""; position: absolute; left: 66px; right: 66px; top: 17px; bottom: 17px; border-radius: 3px; background: linear-gradient(90deg, #4a332a 0 58%, #1d1d20 58%); }
+  .skin-cassette #deco i { position: absolute; z-index: 1; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: radial-gradient(#0c0c0e 0 27%, transparent 28%), repeating-conic-gradient(#0c0c0e 0 14deg, #f2f2f2 14deg 60deg); box-shadow: inset 0 0 0 5px #f2f2f2; animation: spin 4s linear infinite; }
+  .skin-cassette #deco i:nth-of-type(1) { left: calc(50% - 57px); } .skin-cassette #deco i:nth-of-type(2) { left: calc(50% + 57px); }
+  .skin-cassette #pauseIco { display: none; }
+  .skin-cassette #meta { margin-top: 11px; padding: 0 2px; }
+  .skin-cassette #title { font-size: 16px; } .skin-cassette #artist { font-size: 13px; }
+
+  /* new: turntable. The record goes back into the sleeve when paused */
+  .skin-turntable #card { width: 440px; padding: 14px; border-radius: calc(18px * var(--round)); }
+  .skin-turntable #cover { width: 104px; height: 104px; z-index: 1; border-radius: calc(6px * var(--round)) !important; animation: none; }
+  .skin-turntable #cover::after { content: none !important; }
+  .skin-turntable #deco { display: block; position: absolute; left: 56px; top: 50%; width: 98px; height: 98px; margin-top: -49px; border-radius: 50%; transition: transform .7s cubic-bezier(.3,.9,.3,1); }
+  .skin-turntable #card.nocover #deco, .skin-turntable #card.canvas #deco { left: 3px; }
+  .skin-turntable #deco b { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(#111 0 4%, var(--fill) 5% 30%, transparent 31%), conic-gradient(from 20deg, transparent 0 10%, rgba(255,255,255,.2) 14%, transparent 20% 60%, rgba(255,255,255,.16) 65%, transparent 71%), repeating-radial-gradient(#0b0b0c 0 1.5px, #1b1b1e 1.5px 3px); box-shadow: 0 4px 14px rgba(0,0,0,.45); animation: spin 5s linear infinite; }
+  .skin-turntable #card:not(.nocover):not(.canvas).paused #deco, .skin-turntable #card:not(.nocover):not(.canvas).idle #deco { transform: translateX(-46px); }
+  .skin-turntable #meta { margin-left: 46px; }
+  .skin-turntable #card.nocover #meta, .skin-turntable #card.canvas #meta { margin-left: 112px; }
+  .skin-turntable #card.nocover #body, .skin-turntable #card.canvas #body { min-height: 104px; }
+  .skin-turntable #title { font-size: 17px; } .skin-turntable #artist { font-size: 13.5px; }
+
+  /* new: polaroid */
+  .skin-polaroid #stage { padding: 6px 10px; }
+  .skin-polaroid #card { width: 254px; padding: 13px 13px 14px; border-radius: calc(4px * var(--round)); rotate: -2deg; --card-rgb: 250,249,245; background: rgba(var(--card-rgb), calc(var(--bga) + .15)); }
+  .skin-polaroid #body { flex-direction: column; align-items: stretch; gap: 8px; }
+  .skin-polaroid #cover { width: 228px; height: 228px; border-radius: calc(2px * var(--round)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+  .skin-polaroid #meta { gap: 0; }
+  .skin-polaroid #title { font-family: Caveat, var(--font); font-size: 27px; line-height: 30px; padding-right: 4px; }
+  .skin-polaroid #artist { font-family: Caveat, var(--font); font-size: 19px; line-height: 22px; }
+  .skin-polaroid #track { height: 2px; }
+
+  /* new: ticket */
+  .skin-ticket #card { width: 460px; flex-direction: row; align-items: stretch; border-radius: calc(12px * var(--round)); box-shadow: none;
+    -webkit-mask: radial-gradient(circle 9px at calc(100% - 76px) 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at calc(100% - 76px) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat; }
+  body.skin-ticket:not(.noshadow) #stage { filter: drop-shadow(0 8px 16px rgba(0,0,0,.38)); }
+  .skin-ticket #body { flex: 1; padding: 13px 14px; }
+  .skin-ticket #cover { width: 78px; height: 78px; border-radius: calc(6px * var(--round)); }
+  .skin-ticket #title { font-size: 17px; } .skin-ticket #artist { font-size: 13px; }
+  .skin-ticket .chrome.tick { display: flex; order: 2; width: 76px; box-sizing: border-box; align-items: center; justify-content: center; gap: 9px; border-left: 2px dashed var(--track); }
+  .skin-ticket .tick b { writing-mode: vertical-rl; transform: rotate(180deg); max-height: 86px; overflow: hidden; white-space: nowrap; font-size: 8px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .skin-ticket .tick i { width: 26px; height: 78px; background: repeating-linear-gradient(var(--fill) 0 2px, transparent 2px 4px, var(--fill) 4px 5px, transparent 5px 8px, var(--fill) 8px 11px, transparent 11px 13px); }
+
+  /* new: neon */
+  .skin-neon #card { width: 390px; padding: 14px; border-radius: calc(16px * var(--round)); --card-rgb: 9,8,14; border: 2px solid var(--fill); box-shadow: 0 0 6px var(--fill), 0 0 22px var(--fill), inset 0 0 16px -4px var(--fill); }
+  .skin-neon #cover { width: 66px; height: 66px; border-radius: calc(10px * var(--round)); box-shadow: 0 0 10px -1px var(--fill); }
+  .skin-neon #title { font-size: 17px; } .skin-neon #artist { font-size: 13px; }
+  .skin-neon #title, .skin-neon #lyNow { text-shadow: 0 0 9px var(--fill); }
+  .skin-neon #fill { box-shadow: 0 0 8px var(--fill); }
+  .skin-neon .line { margin: -5px 0; padding: 5px 0; }
+
+  /* new: pixel */
+  .skin-pixel #card { width: 400px; padding: 16px; border-radius: 0; box-shadow: none; font-family: "Press Start 2P", monospace; border: 4px solid var(--fill);
+    clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px); }
+  body.skin-pixel:not(.noshadow) #stage { filter: drop-shadow(5px 5px 0 rgba(0,0,0,.45)); }
+  .skin-pixel #cover { width: 68px; height: 68px; border-radius: 0; box-shadow: 0 0 0 3px var(--track); }
+  .skin-pixel #meta { gap: 7px; }
+  .skin-pixel #title { font-size: 12px; line-height: 17px; font-weight: 400; } .skin-pixel #artist { font-size: 9px; line-height: 13px; font-weight: 400; }
+  .skin-pixel #progress { font-size: 8px; } .skin-pixel :is(#albumLine, #nextLine, #sourceLine, #label) { font-size: 8px; line-height: 12px; font-weight: 400; }
+  .skin-pixel #track { height: 8px; border-radius: 0; -webkit-mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px); } .skin-pixel #fill { border-radius: 0; }
+  .skin-pixel #bars i { border-radius: 0; width: 4px; }
+  .skin-pixel #lyr { --ly: 12px; line-height: 1.6; } .skin-pixel #lyNow { font-weight: 400; } .skin-pixel #lyNext { font-size: 9px; }
+
+  #deco { display: none; flex: none; }
+  #card.paused #deco :is(b, i), #card.idle #deco :is(b, i) { animation-play-state: paused; }
+
+  /* ---------- lyrics ---------- */
+  #lyr { display: none; position: relative; z-index: 1; margin-top: 10px; text-align: center; line-height: 1.32; --ly: 17px; }
+  #card.lyrics #lyr { display: block; }
+  :is(.skin-macos, .skin-shell) #lyr { margin-top: 0; padding: 0 12px 12px; }
+  .skin-spotlight #lyr { margin: 12px 14px 14px; }
+  .skin-minimal #lyr { text-align: left; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+  #lyNow { height: calc(var(--ly) * 2.64); display: flex; flex-direction: column; justify-content: center; font-size: var(--ly); font-weight: 700; overflow: hidden; text-wrap: balance; }
+  .skin-pixel #lyNow { height: calc(var(--ly) * 3.2); }
+  #lyNow > div { font-size: calc(1em * var(--fit-ly, 1)); }
+  #lyNow span { opacity: .42; transition: opacity .16s linear; } #lyNow span.on { opacity: 1; }
+  #lyPrev { display: none; }
+  #lyNext, #lyPrev { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.32em; }
+  #card.ly-one #lyNext { display: none; }
+  #lyr.in { animation: ly-in .32s cubic-bezier(.2,.8,.2,1); }
+  @keyframes ly-in { from { opacity: 0; transform: translateY(7px) } to { opacity: 1; transform: none } }
+  body.outline #lyr { text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 4px rgba(0,0,0,.9); }
+  body.upper #lyNow { text-transform: uppercase; letter-spacing: .02em; }
+  /* low cards: the lyrics take the artist's line */
+  #meta #lyr { margin: 0; padding: 0; text-align: left; --ly: 13px; line-height: 1.4; }
+  #meta #lyNow { height: 1.4em; display: block; white-space: nowrap; font-weight: 600; } #meta #lyNow > div { display: inline-block; }
+  #meta #lyNext { display: none; }
+  #card.lyrics.ly-line #artistLine { display: none; }
+
   /* ---------- reveal / exit animations ---------- */
   #card.anim-in { animation: var(--in) .55s cubic-bezier(.2,.8,.2,1) both; }
   #card.anim-out { animation: var(--out) .45s cubic-bezier(.4,0,.8,.4) both; }
@@ -226,7 +350,9 @@
     <div class="chrome sh"><b>$</b> now-playing --watch</div>
     <div class="chrome dc" id="dcHead">Ouvindo música</div>
     <div class="chrome tk" id="tkLabel">Tocando agora</div>
+    <div class="chrome tick"><b id="tickLabel">Tocando agora</b><i></i></div>
     <div id="body">
+      <div id="deco"><b></b><i></i><i></i></div>
       <div id="cover"><div id="pauseIco"><i></i><i></i></div></div>
       <div id="meta">
         <div id="label"></div>
@@ -243,6 +369,7 @@
         <div id="sourceLine"></div>
       </div>
     </div>
+    <div id="lyr"><div id="lyPrev"></div><div id="lyNow"><div></div></div><div id="lyNext"></div></div>
   </div>
 </div>
 
@@ -254,15 +381,20 @@
   const card = $('card'), cover = $('cover'), glow = $('glow'), bg = $('bg');
   const root = document.documentElement;
   const BARS = [...document.querySelectorAll('#bars i')];
-  const BARS_IN_BODY = { pill: 1, ticker: 1, spotlight: 1 };
+  const BARS_IN_BODY = { pill: 1, ticker: 1, spotlight: 1, lyrics: 1, island: 1 };
+  const LYRICS_IN_LINE = { pill: 30, ticker: 40, island: 34, ticket: 34 };  // letters that fit; longer lines come in parts
+  const OWN_THEME = { polaroid: 'light', island: 'dark', neon: 'dark' };
   // Widget language (chosen per profile in the panel). Custom texts typed by the user win.
   const STR = {
     pt: { nowPlaying: 'Tocando agora', listening: 'Ouvindo {app}', notListening: 'Sem música', upNext: 'A seguir',
-          via: 'via', untitled: 'Sem título', idleTitle: 'Nada tocando', idleArtist: 'Dá o play aí', music: 'música', browser: 'navegador' },
+          via: 'via', untitled: 'Sem título', idleTitle: 'Nada tocando', idleArtist: 'Dá o play aí', music: 'música', browser: 'navegador',
+          demo: ['A letra da música aparece aqui', 'Cada palavra acende na hora certa', 'E a próxima linha já fica esperando'] },
     en: { nowPlaying: 'Now playing', listening: 'Listening to {app}', notListening: 'Not listening', upNext: 'Up next',
-          via: 'via', untitled: 'Untitled', idleTitle: 'Nothing playing', idleArtist: 'Get the music started', music: 'music', browser: 'browser' },
+          via: 'via', untitled: 'Untitled', idleTitle: 'Nothing playing', idleArtist: 'Get the music started', music: 'music', browser: 'browser',
+          demo: ['The lyrics show up right here', 'Each word lights up on time', 'And the next line is already waiting'] },
     es: { nowPlaying: 'Sonando ahora', listening: 'Escuchando {app}', notListening: 'Sin música', upNext: 'A continuación',
-          via: 'vía', untitled: 'Sin título', idleTitle: 'Nada sonando', idleArtist: 'Dale play', music: 'música', browser: 'navegador' },
+          via: 'vía', untitled: 'Sin título', idleTitle: 'Nada sonando', idleArtist: 'Dale play', music: 'música', browser: 'navegador',
+          demo: ['La letra de la canción aparece aquí', 'Cada palabra se enciende a tiempo', 'Y la próxima línea ya está esperando'] },
   };
   const L = () => STR[(S && S.lang) || 'pt'] || STR.pt;
 
@@ -299,13 +431,13 @@
     } else {
       card.style.removeProperty('--card-rgb');
     }
-    root.classList.toggle('light', bg ? lum(s.bgColor) > .18 : s.theme === 'light');
+    root.classList.toggle('light', bg ? lum(s.bgColor) > .18 : (OWN_THEME[s.skin] || s.theme) === 'light');
     root.style.setProperty('--scale', s.scale || 1);
     root.style.setProperty('--round', s.round ?? 1);
     root.style.setProperty('--bga', s.bga ?? .85);
     const fam = s.font || 'Poppins';
     root.style.setProperty('--font', `"${fam}", Inter, system-ui, "Segoe UI", sans-serif`);
-    $('fontlink').href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(fam).replace(/%20/g, '+') + ':wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap';
+    $('fontlink').href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(fam).replace(/%20/g, '+') + ':wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600' + ({ polaroid: '&family=Caveat:wght@500;700', pixel: '&family=Press+Start+2P' }[s.skin] || '') + '&display=swap';
     root.style.setProperty('--in', (s.reveal || 'fade') + '-in');
     root.style.setProperty('--out', (s.exit || 'fade') + '-out');
     const cl = card.classList;
@@ -323,8 +455,15 @@
     root.lang = { pt: 'pt-BR', en: 'en', es: 'es' }[s.lang] || 'pt-BR';
     $('label').textContent = (s.label || '').trim();
     $('tkLabel').textContent = (s.label || '').trim() || L().nowPlaying;
+    $('tickLabel').textContent = $('tkLabel').textContent;
     $('macTitle').textContent = L().nowPlaying;
     (BARS_IN_BODY[s.skin] ? $('body') : $('progress')).appendChild($('bars'));
+    const inLine = !!LYRICS_IN_LINE[s.skin];
+    cl.toggle('ly-line', inLine);
+    cl.toggle('ly-one', s.lyricsNext === false);
+    inLine ? $('artistLine').after($('lyr')) : card.appendChild($('lyr'));
+    cutLyrics();
+    openIsland();
     setupLevel(s.bars !== false && s.barsReactive !== false);
     applyTint();
     requestAnimationFrame(fitAll);
@@ -354,7 +493,89 @@
     root.style.setProperty('--fit', Math.min(1, (innerHeight - 58) / (card.offsetHeight * k), (innerWidth - 48) / (card.offsetWidth * k)));
   }
   if (PREVIEW) { new ResizeObserver(fitPreview).observe(card); addEventListener('resize', fitPreview); }
-  const fitAll = () => { fitPreview(); fitMarquee('titleLine', 'title'); fitMarquee('artistLine', 'artist'); fitMarquee('nextLine', 'next'); };
+  const fitAll = () => { fitPreview(); fitMarquee('titleLine', 'title'); fitMarquee('artistLine', 'artist'); fitMarquee('nextLine', 'next'); if (lyLine !== null) fitLyrics(); };
+
+  // Island: opens for a new song, and stays open while there are lyrics
+  let islandTimer = null;
+  function openIsland() {
+    card.classList.add('open'); clearTimeout(islandTimer);
+    islandTimer = setTimeout(() => { if (!card.classList.contains('lyrics')) card.classList.remove('open'); }, 7000);
+  }
+
+  // ---------- lyrics ----------
+  let LY = { v: 0, lines: [], show: [] }, lyLine = null, lyWord = -1, lySpans = [], lyAsked = 0;
+  const demoLyrics = () => L().demo.map((x, i) => {
+    let t = i * 3;
+    const w = x.split(/(?<= )/).map(s => { const a = [t, s]; t += .34; return a; });
+    return { t: i * 3, e: i * 3 + 2.8, x, w };
+  });
+  function inParts(lines, max) {
+    return lines.flatMap(l => {
+      if (l.x.length <= max) return [l];
+      const size = l.x.length / Math.ceil(l.x.length / max), chars = l.x.length;
+      let at = 0;
+      const words = l.w || l.x.split(/(?<= )/).map(s => { const a = [l.t + (l.e - l.t) * at / chars, s]; at += s.length; return a; });
+      const parts = [[]];
+      let n = 0;
+      for (const w of words) {
+        if (n && n + w[1].trim().length > size + 4) { parts.push([]); n = 0; }
+        parts[parts.length - 1].push(w); n += w[1].length;
+      }
+      return parts.map((p, i) => ({ t: i ? p[0][0] : l.t, e: parts[i + 1] ? parts[i + 1][0][0] : l.e, x: p.map(w => w[1]).join('').trim(), w: l.w && p }));
+    });
+  }
+  async function syncLyrics(d) {
+    const v = !(S.showLyrics || S.skin === 'lyrics') || !d.active ? 0 : d.demo ? 'demo-' + S.lang : d.lyr || 0;
+    if (v === LY.v || v === lyAsked) return;
+    lyAsked = v;
+    let got = { v, lines: v && d.demo ? demoLyrics() : [] };
+    if (v && !d.demo) {
+      try { got = await (await fetch('/api/lyrics', { cache: 'no-store' })).json(); } catch { lyAsked = -1; return; }
+      if (lyAsked !== v) return;  // the song changed meanwhile
+      got.v = v;
+    }
+    LY = got; cutLyrics();
+    const on = LY.lines.length > 0;
+    if (on !== card.classList.contains('lyrics')) { card.classList.toggle('lyrics', on); openIsland(); requestAnimationFrame(fitAll); }
+  }
+  function cutLyrics() { LY.show = LYRICS_IN_LINE[S.skin] ? inParts(LY.lines, LYRICS_IN_LINE[S.skin]) : LY.lines; lyLine = null; }
+  function lyricsAt(pos) {
+    const ls = LY.show;
+    let i = -1;
+    while (i + 1 < ls.length && ls[i + 1].t <= pos) i++;
+    const cur = ls[i], next = ls[i + 1];
+    const rest = !cur || (pos > cur.e + 1 && (!next || next.t - cur.e > 5));  // an instrumental part
+    const id = i + (rest ? 'r' : '');
+    if (id !== lyLine) {
+      lyLine = id; lyWord = -1; lySpans = [];
+      const box = $('lyNow').firstChild;
+      box.textContent = '';
+      if (rest) box.textContent = '♪';
+      else if (cur.w && S.lyricsWords !== false) {
+        for (const [, text] of cur.w) { const s = document.createElement('span'); s.textContent = text; box.append(s); lySpans.push(s); }
+      } else box.textContent = cur.x;
+      const before = rest ? cur : ls[i - 1];
+      $('lyPrev').textContent = before ? before.x : '';
+      $('lyNext').textContent = next ? next.x : '';
+      fitLyrics();
+      const l = $('lyr'); l.classList.remove('in'); void l.offsetWidth; l.classList.add('in');
+    }
+    if (lySpans.length) {
+      let n = lyWord;
+      while (n + 1 < cur.w.length && cur.w[n + 1][0] <= pos) n++;
+      while (n >= 0 && cur.w[n][0] > pos) n--;
+      if (n !== lyWord) { lySpans.forEach((s, k) => s.classList.toggle('on', k <= n)); lyWord = n; }
+    }
+  }
+  function fitLyrics() {  // a long line gets smaller instead of cut
+    const box = $('lyNow'), text = box.firstChild;
+    for (const k of [1, .88, .76, .66, .56]) {
+      box.style.setProperty('--fit-ly', k);
+      if (text.offsetHeight <= box.clientHeight + 1 && text.offsetWidth <= box.clientWidth + 1) break;
+    }
+  }
+
+  document.fonts.addEventListener('loadingdone', () => requestAnimationFrame(fitAll));  // widths change with the real typeface
 
   function setArt(url) {
     const v = url ? `url("${url}")` : 'none';
@@ -454,8 +675,10 @@
       $('artist').textContent = idle ? (S.idleArtist || L().idleArtist) : (d.artist || '');
       $('dcHead').textContent = idle ? L().notListening : L().listening.replace('{app}', appName(d.app));
       if (idle) { setArt(S.hasIdleCover ? '/idle-cover?v=' + sv : ''); lastArt = null; }
+      openIsland();
       requestAnimationFrame(fitAll);
     }
+    syncLyrics(d);
     const album = !idle && d.album && d.album !== d.title && d.album.toLowerCase() !== 'liner' ? d.album : '';
     $('album').textContent = album;
     card.classList.toggle('show-album', !!(S.showAlbum && album));
@@ -481,6 +704,7 @@
       if (S && S.remaining && base.dur) put($('dur'), '-' + fmt(base.dur - pos));
       const w = base.dur ? (100 * pos / base.dur).toFixed(1) + '%' : '0%';
       if (w !== fillW) $('fill').style.width = fillW = w;
+      if (LY.lines.length) lyricsAt(D.demo ? performance.now() / 1000 % 9 : pos - (S.lyricsShift || 0) + .12);
     }
     if (levelSrc && shown && D && !D.demo) {  // bars follow the real audio level
       const t = now / 1000;

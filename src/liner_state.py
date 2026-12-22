@@ -214,6 +214,11 @@ def _next_of(key, title):
     return None
 
 
+def track_id(title):
+    """Liner's id of the song being shown, for its lyrics."""
+    return _cur["key"] if _cur["title"].lower() == (title or "").lower() and _cur["key"] != _cur["title"] else None
+
+
 def next_after(title, artist):
     """Next track after the one Windows reports (for the "A seguir" line)."""
     _idb.refresh()
