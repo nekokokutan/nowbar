@@ -10,13 +10,14 @@
 
 - **We don't sell your data** and there are no ads in our apps.
 - **Updates:** the Windows apps ask GitHub if there's a new version, and download it from there. GitHub sees your IP address, like any site you open. Turning automatic updates off stops the install, not that check.
-- **Your data in the apps stays when you uninstall,** unless you tick the box to delete it (Rittomi doesn't have that box yet). To remove everything by hand, delete the folders listed below.
+- **Your data in the apps stays when you uninstall,** unless you tick the box to delete it. To remove everything by hand, delete the folders listed below.
 - **Other sites have their own rules.** When an app opens or talks to GitHub, Google, Discord, Twitch and so on, their policies apply there.
 
 ### Rittomi and Rittomi Studio
 
-- **On your PC:** your characters, settings and voice and expression calibration (saved as numbers, never as audio or photos). Folders: `%APPDATA%\7live` and `%APPDATA%\7live-cliente`.
-- **Webcam and mic:** processed on your PC. We don't upload or record them.
+- **On your PC:** your characters, settings and voice and expression calibration (saved as numbers, never as audio or photos). Folders: `%APPDATA%\7live` and `%APPDATA%\7live-cliente`. One of the files is a copy of the last character you opened, with its name and folder.
+- **Clean install or uninstall:** you can erase settings, the Twitch and YouTube login, the OBS link and temporary files. Your work always stays: characters, Auto-Save, recovery files, sounds, accessories and that last-character copy. Delete the folders by hand if you want them gone. With both apps installed, the settings they share stay too.
+- **Webcam and mic:** processed on your PC. We don't upload or record them. Rittomi turns the camera on by itself the first time, and you can turn it off in the app.
 - **Google:** with the webcam on, the face tracking library (Google's MediaPipe) downloads its model from Google and sends Google usage numbers, such as frame counts and your system. We found no image or face data in what it sends. The only way to stop those numbers is to keep the webcam off in the app.
 - **Chat:** Twitch and YouTube chat connect to those sites. Logging in there is optional and happens on their own page.
 
@@ -80,13 +81,14 @@ The [7ZONE policy](https://7zone.com.br/privacidade) also covers our sites. If t
 
 - **Não vendemos seus dados** e nossos apps não têm anúncios.
 - **Atualizações:** os apps de Windows perguntam ao GitHub se existe versão nova e baixam de lá. O GitHub vê seu endereço IP, como qualquer site que você abre. Desligar a atualização automática para a instalação, não essa consulta.
-- **Seus dados ficam no PC quando você desinstala,** a não ser que marque a caixa para apagar (o Rittomi ainda não tem essa caixa). Para tirar tudo à mão, apague as pastas indicadas abaixo.
+- **Seus dados ficam no PC quando você desinstala,** a não ser que marque a caixa para apagar. Para tirar tudo à mão, apague as pastas indicadas abaixo.
 - **Outros sites têm as próprias regras.** Quando um app abre ou fala com GitHub, Google, Discord, Twitch e outros, vale a política deles.
 
 ### Rittomi e Rittomi Studio
 
-- **No seu PC:** personagens, ajustes e a calibração de voz e de expressões (salva como números, nunca como áudio ou foto). Pastas: `%APPDATA%\7live` e `%APPDATA%\7live-cliente`.
-- **Webcam e microfone:** processados no seu PC. Não enviamos nem gravamos.
+- **No seu PC:** personagens, ajustes e a calibração de voz e de expressões (salva como números, nunca como áudio ou foto). Pastas: `%APPDATA%\7live` e `%APPDATA%\7live-cliente`. Um dos arquivos é uma cópia do último personagem aberto, com o nome e a pasta dele.
+- **Instalação limpa ou desinstalar:** dá para apagar ajustes, o login da Twitch e do YouTube, o link do OBS e arquivos temporários. Seu trabalho sempre fica: personagens, Auto-Save, arquivos de recuperação, sons, acessórios e essa cópia do último personagem. Se quiser tirar tudo, apague as pastas à mão. Com os dois apps instalados, os ajustes que eles dividem também ficam.
+- **Webcam e microfone:** processados no seu PC. Não enviamos nem gravamos. O Rittomi liga a câmera sozinho na primeira vez, e você pode desligar no app.
 - **Google:** com a webcam ligada, a biblioteca que acompanha o rosto (MediaPipe, do Google) baixa o modelo do Google e envia a ele números de uso, como contagem de quadros e o seu sistema. Não achamos imagem nem dados do rosto no que ela envia. O único jeito de parar esses números é deixar a webcam desligada no app.
 - **Chat:** o chat da Twitch e do YouTube conecta nesses sites. O login lá é opcional e acontece na página deles.
 
