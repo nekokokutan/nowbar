@@ -43,7 +43,7 @@
 
 ### After Effects plug-ins
 
-- **When you activate:** your license key, your PC's name, "Windows", the plug-in version and a code made from your PC go to our server. We also save the date and your IP address, updated at each check, and ask Gumroad if the key is valid.
+- **When you activate:** your license key, your PC's name, "Windows", the plug-in version and a code made from your PC go to our server. We also save the date and your IP address, updated at each check, and ask Gumroad if the key is valid. From Gumroad, we don't read or save your name or email.
 - **While you use them:** about every 6 hours, a scrambled version of the key and the PC code confirm the license. You can work offline for up to 3 days.
 - **What we don't take:** your projects, footage and renders.
 - **How long:** there's no automatic end date. We keep the license record, with your PC's name and last IP address, until you ask us to delete it. Deleting it turns the license off.
@@ -52,10 +52,12 @@
 ### Nexus
 
 - **On your PC:** settings, notes, browser history, time per project (with the project's folder) and your logins. Folder: `%APPDATA%\7ZONE\toolkit`. The browser's cookies are encrypted.
-- **Error reports:** when something breaks, Nexus sends us the error, the last buttons and plug-in actions, app and After Effects versions, language, whether a license is active, your PC's specs and a random code. It removes file paths and emails first. Our server adds the country and a scrambled version of your IP address. A report is deleted 180 days after that error last happened. **There's no off switch.** You can see exactly what is sent in **Settings › Bugs and crashes**.
+- **Error reports:** when something breaks, Nexus sends us the error, the last buttons and plug-in actions, app and After Effects versions, language, whether a license is active, your PC's specs and a random code. It removes file paths and emails first, but an After Effects error message can still mention the name of a comp or layer. Our server adds the country and a scrambled version of your IP address. A report is deleted 180 days after that error last happened. **There's no off switch.** You can see exactly what is sent in **Settings › Bugs and crashes**.
 - **Discord account (optional):** if you log in, we save your Discord ID, name and avatar, and a copy of your Nexus settings with your PC's name. We don't ask for your email. Passwords, cookies, webhooks, notes and history are left out. Game scores and saves also need this login. All of this has no automatic end date, and logging out doesn't delete it: ask us.
 - **Discord status:** if Discord is open, your profile shows your project and comp. It starts on, and you can hide the names or turn it off in the Discord tab.
-- **Only if you use them:** the browser, downloads, render alerts to your own webhook, and the phone panel. Its secure address saves a code for your PC and its address on your home network on our server.
+- **Only if you use them:** the browser, downloads, render alerts to your own webhook, and these two:
+  - **Phone panel (starts off):** with it on and your account connected, our server gets your PC's address on your home network and a random code for that PC. It creates a random web name ending in `n.7zone.com.br` that points there. That name is public but doesn't show who you are. Turning the panel off doesn't delete it: ask us. Phone notifications go straight from your PC to your browser's service (Google, Apple, Mozilla or Microsoft), with the text encrypted.
+  - **Alerts by Discord message (starts off):** the title and text of each alert pass through our server on the way to Discord. We don't save them.
 - **Access records:** our server notes the IP address, date and page of each visit, for about 200 days.
 
 ### Flow, the Discord bot
@@ -111,7 +113,7 @@ The [7ZONE policy](https://7zone.com.br/privacidade) also covers our sites. If t
 
 ### Plug-ins de After Effects
 
-- **Quando você ativa:** sua chave de licença, o nome do PC, "Windows", a versão do plug-in e um código feito a partir do seu PC vão para o nosso servidor. Também guardamos a data e o seu endereço IP, atualizados a cada conferência, e perguntamos ao Gumroad se a chave é válida.
+- **Quando você ativa:** sua chave de licença, o nome do PC, "Windows", a versão do plug-in e um código feito a partir do seu PC vão para o nosso servidor. Também guardamos a data e o seu endereço IP, atualizados a cada conferência, e perguntamos ao Gumroad se a chave é válida. Do Gumroad, não lemos nem guardamos seu nome ou e-mail.
 - **Durante o uso:** mais ou menos a cada 6 horas, uma versão embaralhada da chave e o código do PC confirmam a licença. Dá para trabalhar até 3 dias sem internet.
 - **O que não pegamos:** seus projetos, vídeos e renders.
 - **Por quanto tempo:** não tem prazo automático. Guardamos o registro da licença, com o nome do PC e o último endereço IP, até você pedir para apagar. Apagar desativa a licença.
@@ -120,10 +122,12 @@ The [7ZONE policy](https://7zone.com.br/privacidade) also covers our sites. If t
 ### Nexus
 
 - **No seu PC:** ajustes, notas, histórico do navegador, tempo por projeto (com a pasta do projeto) e seus logins. Pasta: `%APPDATA%\7ZONE\toolkit`. Os cookies do navegador são criptografados.
-- **Relatos de erro:** quando algo quebra, o Nexus nos envia o erro, os últimos botões e ações nos plug-ins, as versões do app e do After Effects, o idioma, se há licença ativa, a configuração do PC e um código aleatório. Antes, ele tira caminhos de arquivos e e-mails. Nosso servidor acrescenta o país e uma versão embaralhada do seu endereço IP. O relato é apagado 180 dias depois da última vez que aquele erro aconteceu. **Não há opção de desligar.** Dá para ver exatamente o que é enviado em **Configurações › Bugs e travamentos**.
+- **Relatos de erro:** quando algo quebra, o Nexus nos envia o erro, os últimos botões e ações nos plug-ins, as versões do app e do After Effects, o idioma, se há licença ativa, a configuração do PC e um código aleatório. Antes, ele tira caminhos de arquivos e e-mails, mas uma mensagem de erro do After Effects ainda pode citar o nome de uma composição ou camada. Nosso servidor acrescenta o país e uma versão embaralhada do seu endereço IP. O relato é apagado 180 dias depois da última vez que aquele erro aconteceu. **Não há opção de desligar.** Dá para ver exatamente o que é enviado em **Configurações › Bugs e travamentos**.
 - **Conta do Discord (opcional):** se você entrar, guardamos seu ID, nome e foto do Discord e uma cópia dos ajustes do Nexus, com o nome do PC. Não pedimos seu e-mail. Senhas, cookies, webhooks, notas e histórico ficam de fora. A pontuação e o progresso dos jogos também dependem desse login. Nada disso tem prazo automático, e sair da conta não apaga: peça para nós.
 - **Status do Discord:** com o Discord aberto, seu perfil mostra o projeto e a composição. Vem ligado, e dá para esconder os nomes ou desligar na aba Discord.
-- **Só se você usar:** o navegador, os downloads, os avisos de render no seu próprio webhook e o painel no celular. O endereço seguro dele guarda no nosso servidor um código do seu PC e o endereço dele na rede da sua casa.
+- **Só se você usar:** o navegador, os downloads, os avisos de render no seu próprio webhook e estes dois:
+  - **Painel no celular (vem desligado):** com ele ligado e a conta conectada, nosso servidor recebe o endereço do PC na rede da sua casa e um código aleatório desse PC. Ele cria um nome aleatório na internet, terminado em `n.7zone.com.br`, que aponta para lá. Esse nome é público, mas não mostra quem você é. Desligar o painel não apaga o nome: peça para nós. As notificações vão direto do PC para o serviço do seu navegador (Google, Apple, Mozilla ou Microsoft), com o texto criptografado.
+  - **Avisos por mensagem no Discord (vêm desligados):** o título e o texto de cada aviso passam pelo nosso servidor a caminho do Discord. Não guardamos.
 - **Registros de acesso:** nosso servidor anota o endereço IP, a data e a página de cada visita, por cerca de 200 dias.
 
 ### Flow, o bot do Discord
