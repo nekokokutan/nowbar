@@ -4,7 +4,7 @@
 // pic: '' = letter of the email. onName(text) and onPic(letter) return (or promise) { name } or { pic } already clean, or { error }. Without an email it shows "Sign in".
 (function (root) {
   const NS = 'http://www.w3.org/2000/svg';
-  // First letter before the @ (ana.1: A, 7lony: L). With none from A to Z, uses the @ drawing.
+  // First letter before the @ (ana.1: A, 7zone: Z). With none from A to Z, uses the @ drawing.
   function letraDe(email) { const m = /[A-Z]/.exec(String(email).split('@')[0].normalize('NFD').toUpperCase()); return m ? m[0] : '@'; }
   function avatar(letras, letra, size) {
     const d = letras[letra] || letras['@'], s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 100 100'); s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('aria-hidden', 'true'); s.style.cssText = 'display:block;flex:none;border-radius:50%';
