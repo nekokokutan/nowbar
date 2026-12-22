@@ -11,8 +11,8 @@
     ['M0 0h100v100H0z', d.a, d.b].forEach((p, i) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', p); e.setAttribute('fill', d.c[i]); e.setAttribute('fill-rule', 'evenodd'); s.append(e); }); return s;
   }
   const TX = {
-    pt: { title: 'Minha conta', enter: 'Entrar', sub: 'Guarde seus ajustes', again: 'Entrar de novo', edit: 'Trocar nome', ph: 'Seu nome', hello: 'Bem-vindo de volta', figure: 'Trocar figura', mine: 'Usar a letra do e-mail', none: 'Arroba' },
-    en: { title: 'My account', enter: 'Sign in', sub: 'Keep your settings safe', again: 'Sign in again', edit: 'Change name', ph: 'Your name', hello: 'Welcome back', figure: 'Change picture', mine: 'Use my email letter', none: 'At sign' },
+    pt: { title: 'Minha conta', enter: 'Entrar ou criar conta', sub: 'Guarde seus ajustes', again: 'Entrar de novo', edit: 'Trocar nome', ph: 'Seu nome', hello: 'Bem-vindo de volta', figure: 'Trocar figura', mine: 'Usar a letra do e-mail', none: 'Arroba' },
+    en: { title: 'My account', enter: 'Sign in or sign up', sub: 'Keep your settings safe', again: 'Sign in again', edit: 'Change name', ph: 'Your name', hello: 'Welcome back', figure: 'Change picture', mine: 'Use my email letter', none: 'At sign' },
   };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; if (tag === 'button') e.type = 'button'; return e; };
   // Own balloon, never the Windows one: rest the mouse for 0.5 s or reach the button with the keyboard. text() returning '' shows nothing.

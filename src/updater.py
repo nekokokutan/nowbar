@@ -36,6 +36,7 @@ REPO = "https://github.com/nekokokutan/nowbar"
 RELEASES = REPO + "/releases/latest"
 KEY = "widget"
 SITE = "https://github.com/nekokokutan/"  # updates only come from here
+APPS_PAGE = "https://7zone.com.br/apps/"  # our other apps, in About
 # public keys that sign the version file (k2 is the spare one); the private ones never leave the author
 SIGN_KEYS = {"k1": "inTpGmg9rQP+2O+AoIX9WtU2bKcjnwO3d91axZ9A6YA=", "k2": "6D69UcqIODrF/dZGx6svUwrwQWH7P3/gP+YPQqWX/qI="}
 log = print  # app.py points this to the log file

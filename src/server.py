@@ -185,7 +185,7 @@ def other_apps():
     """Our other apps, for About: [{"id", "name", "url", "pt", "en"}], packed with Nowbar (icon in apps/<id>.png)."""
     try:
         with open(os.path.join(ASSETS, "apps", "apps.json"), encoding="utf-8") as f:
-            return [a for a in json.load(f) if a["url"].startswith(updater.SITE) and a["id"] != "nowbar"]
+            return [a for a in json.load(f) if a["url"].startswith(updater.APPS_PAGE) and a["id"] != "nowbar"]
     except (OSError, ValueError, KeyError):
         return []
 
@@ -961,6 +961,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/open-github":
             body = self.read_body()
             app = next((a["url"] for a in other_apps() if a["id"] == body.get("app")), None)
+            if app and body.get("lang") == "en":
+                app += "?lang=en"
             webbrowser.open(app or updater.REPO + ("/blob/main/CHANGELOG.md" if body.get("page") == "changes" else ""))
             return self.send_json({"ok": True})
         if path == "/api/idle-cover":

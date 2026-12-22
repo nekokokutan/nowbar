@@ -1211,7 +1211,7 @@
     for (const e of ['#othersT', '#others']) $(e).style.display = OTHERS.length ? '' : 'none';
     $('#others').replaceChildren(...OTHERS.map(a => {
       const b = document.createElement('button'), i = new Image(); b.dataset.app = a.id; b.ariaLabel = a.name + '. ' + a[LANG]; i.src = '/apps/' + a.id + '.png'; i.alt = ''; i.draggable = false; b.append(i);
-      b.addEventListener('click', () => post('/api/open-github', { app: a.id })); return b;
+      b.addEventListener('click', () => post('/api/open-github', { app: a.id, lang: LANG })); return b;
     }));
   }
   fetch('/api/apps').then(r => r.json()).then(l => { OTHERS = l; paintOthers(); }).catch(() => paintOthers());
