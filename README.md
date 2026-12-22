@@ -27,12 +27,12 @@
 <p align="center"><img src="media/anim.gif" alt="Slides in, slides out" width="100%"></p>
 <p align="center"><img src="media/panel.gif" alt="Set up in seconds" width="100%"></p>
 
-<p align="center"><sub>Recorded from the real widget and panel. Songs and covers are made up for the demo.</sub></p>
+<p align="center"><sub>Recorded from the real widget and panel. Songs are made up for the demo.</sub></p>
 
 ## ✦ Get it into OBS
 
-1. Download the `Nowbar-….exe` file from [Releases](../../releases/latest) and open it. Choose **Install** or **Use without installing**. (The "Source code" files there are for developers, skip them.)
-2. Pick a layout and a cover style in the panel. The preview updates as you click.
+1. Download the `Nowbar-….exe` file from [Releases](../../releases/latest) and open it. Pick your language, then **Install** or **Use without installing**. Installing doesn't need an administrator. (The "Source code" files there are for developers, skip them.)
+2. Pick a layout and a cover style in the panel. The preview updates as you click. Not sure what an option does? Rest the mouse on it.
 3. Click **Copy link for OBS**. The panel shows the next steps.
 4. In OBS: **Sources → + → Browser**, paste the link in **URL** and set it to **800 × 600**. If you raise **Size** in the panel, make the source bigger too.
 
@@ -51,8 +51,8 @@ That's it. Keep Nowbar open while you stream, it can sit in the tray. Play a son
 - **Liner** (a music app): if it doesn't show up in Windows' list, Nowbar reads Liner's own files to keep up. It only reads them, it never changes them.
 - **Profiles:** each profile has its own look and its own link, so a "Just chatting" scene and a "Gaming" scene can have different cards.
 - **Tray:** the X closes just the window. Nowbar stays in the tray and OBS keeps showing the music. To quit for good, use the tray icon or **Settings**. It can also start with Windows.
-- **Updates:** it checks GitHub every few hours. When a new version is out, a window shows what changed, and you pick **Update now**, **Later** or **Skip this version**. It never interrupts a live or a recording. Want it to install on its own? Turn on **Update without asking** in **Settings**. You keep using it while it downloads. You can also check from the tray icon. What changed in each version is in the [changelog](CHANGELOG.md).
-- **Repair or uninstall:** in **Settings**, or in Windows' **Installed apps**. Uninstalling keeps your profiles, unless you choose to delete them too.
+- **Updates:** it checks GitHub every few hours. When a new version is out, a window shows what changed, and you pick **Update now**, **Later** or **Skip this version**. It never interrupts a live or a recording. Want it to install on its own? Turn on **Update without asking** in **Settings**. The button fills up while it downloads, you keep using Nowbar, and it reopens on its own. You can also check from the tray icon. What changed in each version is in the [changelog](CHANGELOG.md).
+- **Repair, clean install or uninstall:** in **Settings**, or in Windows' **Installed apps**. Uninstalling keeps your profiles, unless you choose to delete them too.
 - **Coming from 7-Widget?** That was the old name. Version 1.0.0 doesn't update itself, so download Nowbar once by hand.
 
 </details>
