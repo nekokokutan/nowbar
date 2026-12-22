@@ -110,6 +110,7 @@ def start(window, prepare):
     def write_and_tell():
         write()
         settings.changed()
+        threading.Thread(target=account.follow, daemon=True).start()
     server._write_store = write_and_tell
     account.start()
     settings.start()

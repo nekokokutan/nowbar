@@ -167,7 +167,19 @@ class Account:
         except Exception as e:
             self.log("account corner:", repr(e))
 
+    def follow(self):
+        """The app's language changed with the sign-in window open."""
+        box, lang = self._box, self.lang()
+        if not (box and box._window) or box._lang == lang:
+            return
+        box._lang = lang
+        try:
+            box._window.run_js("setLang(%s)" % _js(lang))
+        except Exception as e:
+            self.log("sign-in language:", repr(e))
+
     def push(self, hello=False):
+        self.follow()
         self.send("canto", {**self.state(), "hello": hello})
 
     def _tell(self, _status=None):

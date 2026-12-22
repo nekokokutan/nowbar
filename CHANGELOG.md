@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.1 (2026-12-22)
+
+- Signing out, deleting the account or starting over now asks for a real confirmation. It expires in 5 seconds, and a double click doesn't count.
+- Signing out tells you that coming back needs your recovery code.
+- Lost your recovery code? The sign-in window now sends you to the right place.
+- The account window follows when you change the language.
+- No more question about bringing settings back when there was nothing to bring.
+
 ## 1.9.0 (2026-12-22)
 
 - New installer screens, the same in all our apps: install, repair, clean install and uninstall.

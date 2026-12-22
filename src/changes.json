@@ -1,20 +1,16 @@
 {
  "en": [
-  "New installer screens, the same in all our apps: install, repair, clean install and uninstall.",
-  "The installer shows how far along it is, step by step.",
-  "Opened an old installer? It tells you there is a newer version and downloads it, after checking our signature.",
-  "Before deleting anything, it shows what goes and what stays.",
-  "If something goes wrong, it says why: a file in use, no disk space, or a live in progress.",
-  "What's new always opens inside Nowbar, even without internet.",
-  "The Minimal layout with the light theme is easy to read now."
+  "Signing out, deleting the account or starting over now asks for a real confirmation. It expires in 5 seconds, and a double click doesn't count.",
+  "Signing out tells you that coming back needs your recovery code.",
+  "Lost your recovery code? The sign-in window now sends you to the right place.",
+  "The account window follows when you change the language.",
+  "No more question about bringing settings back when there was nothing to bring."
  ],
  "pt": [
-  "Telas novas no instalador, iguais em todos os nossos apps: instalar, reparar, instalação limpa e desinstalar.",
-  "O instalador mostra quanto falta, passo a passo.",
-  "Abriu um instalador antigo? Ele avisa que saiu versão nova e baixa, depois de conferir a nossa assinatura.",
-  "Antes de apagar qualquer coisa, ele mostra o que sai e o que fica.",
-  "Se algo der errado, ele diz o motivo: arquivo em uso, falta de espaço ou live no ar.",
-  "O que mudou sempre abre dentro do Nowbar, mesmo sem internet.",
-  "O modelo Mínimo com o tema claro agora dá para ler bem."
+  "Sair, apagar a conta ou começar do zero agora pede uma confirmação de verdade. Ela vence em 5 segundos, e clique duplo não conta.",
+  "Sair avisa que a volta pede o seu código de recuperação.",
+  "Perdeu o código de recuperação? A janela de entrar agora manda você ao lugar certo.",
+  "A janela da conta acompanha quando você troca o idioma.",
+  "Chega de perguntar se quer trazer ajustes quando não havia nada para trazer."
  ]
 }

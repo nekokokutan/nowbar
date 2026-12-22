@@ -35,7 +35,7 @@ class Settings:
         waiting = self.step in ("choose", "arrive")
         if not waiting:
             self._set("saving")
-        r = self.client.sync(now, keep=keep, careful=self._lost)
+        r = self.client.sync(now, keep=keep, careful=self._lost, bare=self.empty())
         act = r["action"]
         if act == "off":
             return self._set("off")
@@ -57,7 +57,7 @@ class Settings:
         if stable(self.read()) != sent and keep != "there":
             return True
         mine = self.apply(r["data"])  # taken inside apply: a change made while it saves still counts as new
-        r["applied"](mine)
+        r["applied"](mine, self.empty())
         self._sent, self._lost = stable(mine), False
         self._set("same")
         return stable(self.read()) != self._sent

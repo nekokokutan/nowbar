@@ -623,10 +623,10 @@ class Client:
     def _mark(self, a, text):
         return hmac.new(derive(base64.b64decode(a["key"]), a["keyId"], "marca"), (self.app + "|" + text).encode("utf-8"), hashlib.sha256).hexdigest()
 
-    def _note(self, a, rev, mark):
+    def _note(self, a, rev, mark, bare=False):
         tmp = "%s.%d.tmp" % (self._sync_file, os.getpid())
         with open(tmp, "w", encoding="utf-8") as h:
-            json.dump({"keyId": a["keyId"], "rev": rev, "mark": mark}, h)
+            json.dump({"keyId": a["keyId"], "rev": rev, "mark": mark, **({"bare": True} if bare else {})}, h)
         os.replace(tmp, self._sync_file)
 
     def _known(self, a):
@@ -637,7 +637,8 @@ class Client:
         except (OSError, ValueError, KeyError, TypeError):
             return None
 
-    def sync(self, settings, fresh=False, keep="", careful=False):
+    # "bare": nothing set up here yet. Kept with the mark, so an empty copy is not taken for lost settings later.
+    def sync(self, settings, fresh=False, keep="", careful=False, bare=False):
         a = self._ready()
         if not a:
             return {"action": "off", "state": self.status()["state"]}
@@ -649,7 +650,7 @@ class Client:
             x = self._api("PUT", path, {"base": base, "keyId": a["keyId"], "blob": seal(key, aad % (a["keyId"], self.app, base + 1), text.encode("utf-8"))})
             if x.get("error"):
                 return {"action": "later", "error": x["error"]}
-            self._note(a, x["rev"], mine)
+            self._note(a, x["rev"], mine, bare)
             return {"action": "pushed"}
         r = self._api("GET", path)
         if r.get("error"):
@@ -660,21 +661,25 @@ class Client:
             self.refresh()
             return {"action": "later", "error": "key-changed"}
         here, there = not k or k["mark"] != mine, not k or k["rev"] != r["rev"]
+        if not there and k.get("bare"):
+            careful = False  # the copy was already empty when both agreed: nothing there to protect
         if not there and not here:
+            if bare and not k.get("bare"):
+                self._note(a, r["rev"], mine, bare)
             return {"action": "same"}
         try:
             theirs = unseal(key, aad % (a["keyId"], self.app, r["rev"]), r["blob"]).decode("utf-8")
         except ValueError:
             return {"action": "later", "error": "damaged"}
         if there and theirs == text:
-            self._note(a, r["rev"], mine)
+            self._note(a, r["rev"], mine, bare)
             return {"action": "same"}
         if (not there and not careful) or keep == "here":
             return push(r["rev"])
         out = {"data": json.loads(theirs), "at": r["at"], "first": not k}
         older = k and r["rev"] < k["rev"]  # the server went back in time: ask instead of applying
         if keep == "there" or (not older and not careful and ((not here and k) or (fresh and not k))):
-            return {"action": "pulled", **out, "applied": lambda now=None: self._note(a, r["rev"], self._mark(a, theirs if now is None else stable(now)))}
+            return {"action": "pulled", **out, "applied": lambda now=None, bare=False: self._note(a, r["rev"], self._mark(a, theirs if now is None else stable(now)), bare)}
         return {"action": "conflict", **out}
 
     def remove_copy(self):
