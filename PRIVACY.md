@@ -23,9 +23,9 @@
 
 ### Flare
 
-- **On your PC:** your alerts, Discord webhooks, alert history (with parts of messages) and the logins of the networks you connect. Folder: `%APPDATA%\VGen Notifier`. In version 2.15, webhooks and login cookies are **not encrypted**: someone using your Windows account could copy them.
+- **On your PC:** your alerts, Discord webhooks, alert history (with parts of messages) and the logins of the networks you connect. Folder: `%APPDATA%\VGen Notifier`. Since version 2.16, webhooks are encrypted. Login cookies are **not**: someone using your Windows account could copy them. Updated from 2.15? The safety copy from that update still has your old webhooks readable, until two newer copies replace it.
 - **What goes out:** Flare opens the networks you added, with your own login, to read what's new. If you use Discord, each alert goes to the webhook you chose, including parts of private messages if you turned those alerts on.
-- **Delete it all:** log out of the networks in the app, uninstall, then delete the folder by hand. The uninstaller leaves a `backup` folder with old logins inside it.
+- **Delete it all:** uninstall and tick **Also delete my settings and login**. Since version 2.16 that includes the safety copies.
 
 ### Nowbar
 
@@ -94,9 +94,9 @@ The [7ZONE policy](https://7zone.com.br/privacidade) also covers our sites. If t
 
 ### Flare
 
-- **No seu PC:** seus avisos, webhooks do Discord, histórico de avisos (com trechos de mensagens) e os logins das redes que você conecta. Pasta: `%APPDATA%\VGen Notifier`. Na versão 2.15, webhooks e cookies de login **não são criptografados**: quem usar a sua conta do Windows pode copiá-los.
+- **No seu PC:** seus avisos, webhooks do Discord, histórico de avisos (com trechos de mensagens) e os logins das redes que você conecta. Pasta: `%APPDATA%\VGen Notifier`. Desde a versão 2.16, os webhooks são criptografados. Os cookies de login **não são**: quem usar a sua conta do Windows pode copiá-los. Atualizou da 2.15? A cópia de segurança feita nessa atualização ainda tem os webhooks antigos legíveis, até duas cópias mais novas a substituírem.
 - **O que sai:** o Flare abre as redes que você adicionou, com o seu próprio login, para ler as novidades. Se você usa o Discord, cada aviso vai para o webhook que você escolheu, com trechos de mensagens privadas se você ligou esses avisos.
-- **Apagar tudo:** saia das redes no app, desinstale e depois apague a pasta à mão. O desinstalador deixa dentro dela uma pasta `backup` com logins antigos.
+- **Apagar tudo:** desinstale e marque **Apagar também meus ajustes e login**. Desde a versão 2.16, isso inclui as cópias de segurança.
 
 ### Nowbar
 
