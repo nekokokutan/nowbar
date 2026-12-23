@@ -173,6 +173,7 @@
 
   /* picture choices */
   .pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .pics h4 { grid-column: 1 / -1; margin: 8px 2px 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--text-2); } .pics h4:first-child { margin-top: 0; }
   .pics button { display: grid; gap: 7px; padding: 6px 6px 8px; border-radius: 13px; text-align: center; background: var(--card); font-size: 12px; line-height: 15px; }
   .pics button > span { display: block; }
   .pics .art { height: 58px; border-radius: 8px; background: rgba(0,0,0,.28); display: grid; place-items: center; overflow: hidden; }
@@ -740,6 +741,28 @@
       'tip.lyricsNext': 'Nos modelos baixos aparece só a linha atual.',
       'tip.lyricsShift': 'Para a direita, a letra aparece mais tarde.',
       'skin.vertical': 'Vertical', 'tip.skin.vertical': 'Capa e letras bem grandes, para lives em pé no TikTok e no Shorts.',
+      'skin.player': 'Vinil', 'skin.radio': 'Rádio', 'skin.tape': 'Toca-fitas', 'skin.jukebox': 'Jukebox', 'skin.instant': 'Revelando', 'skin.lock': 'Bloqueio', 'skin.handheld': 'Portátil', 'skin.toast': 'Aviso', 'skin.car': 'Som do carro', 'skin.led': 'Letreiro', 'skin.wave': 'Onda', 'skin.manga': 'Anime', 'skin.graffiti': 'Grafite', 'skin.glitch': 'Glitch', 'skin.paper': 'Recorte', 'skin.y2k': 'Y2K', 'skin.ring': 'Círculo', 'skin.slim': 'Fino', 'skin.solo': 'Só capa', 'skin.big': 'Letrão',
+      'tip.skin.player': 'Um toca-discos: a capa gira no meio do disco e a agulha anda com a música.',
+      'tip.skin.radio': 'Um rádio antigo: o nome passa no visor e o ponteiro mostra onde a música está.',
+      'tip.skin.tape': 'Um toca-fitas de bolso, com a fita girando atrás da janelinha.',
+      'tip.skin.jukebox': 'Uma máquina de música com luzes, e a capa na vitrine.',
+      'tip.skin.instant': 'A cada música, a foto sai da câmera e a capa vai aparecendo aos poucos.',
+      'tip.skin.lock': 'Como a tela de bloqueio de um celular, com a capa grande. Os botões são só enfeite.',
+      'tip.skin.handheld': 'Um videogame de mão com tela verde. A capa também fica verde.',
+      'tip.skin.toast': 'Um aviso de computador, que sobe a cada música nova.',
+      'tip.skin.car': 'O som de um carro, com letras acesas num visor preto.',
+      'tip.skin.led': 'Um letreiro de luzes: o nome corre de um lado ao outro.',
+      'tip.skin.wave': 'Uma onda de som que mexe com a música e se enche até o fim dela.',
+      'tip.skin.manga': 'Um balão de fala com linhas de ação, como num quadrinho.',
+      'tip.skin.graffiti': 'O nome pintado num muro de tijolos, e a capa colada como cartaz.',
+      'tip.skin.glitch': 'O nome falha e se conserta de tempos em tempos.',
+      'tip.skin.paper': 'Papel recortado e colado com fita, como numa revista feita à mão.',
+      'tip.skin.y2k': 'Metal brilhante e estrelinhas, no estilo dos anos 2000.',
+      'tip.skin.ring': 'Capa redonda, com o nome girando em volta dela.',
+      'tip.skin.slim': 'Uma tira em pé, com o nome de lado. Boa para um canto da tela.',
+      'tip.skin.solo': 'Fica só a capa. O nome aparece por 7 segundos a cada música nova.',
+      'tip.skin.big': 'Nome e artista bem grandes, para ler de longe.',
+      'skins.0': 'Básicos', 'skins.1': 'Objetos', 'skins.2': 'Telas', 'skins.3': 'Estilos', 'skins.4': 'Formatos',
       'vertNote': 'Para lives em pé (1080 × 1920): use {w} × {h} na fonte do OBS. Deixe o cartão longe da direita e de baixo, onde ficam os botões e o chat do TikTok.',
       'edit.move': 'Mover as peças', 'edit.noteSkin': 'Quer a capa do outro lado? Use “Mover as peças”, embaixo do cartão.', 'edit.noteBar': 'Para encurtar ou esticar a barra, use “Mover as peças”, embaixo do cartão, e puxe a ponta dela.', 'edit.hint': 'Arraste cada peça para onde quiser', 'edit.std': 'Voltar ao padrão', 'edit.undo': 'Desfazer', 'edit.ok': 'Pronto',
       'piece.cover': 'Capa', 'piece.text': 'Título e artista', 'piece.bar': 'Barra e tempo', 'piece.sound': 'Barrinhas de som', 'piece.lyrics': 'Letra',
@@ -972,6 +995,28 @@
       'tip.lyricsNext': 'The low layouts show just the current line.',
       'tip.lyricsShift': 'To the right, the lyrics come later.',
       'skin.vertical': 'Vertical', 'tip.skin.vertical': 'Very big cover and text, for upright lives on TikTok and Shorts.',
+      'skin.player': 'Turntable', 'skin.radio': 'Radio', 'skin.tape': 'Tape player', 'skin.jukebox': 'Jukebox', 'skin.instant': 'Developing', 'skin.lock': 'Lock screen', 'skin.handheld': 'Handheld', 'skin.toast': 'Notification', 'skin.car': 'Car stereo', 'skin.led': 'LED sign', 'skin.wave': 'Sound wave', 'skin.manga': 'Anime', 'skin.graffiti': 'Graffiti', 'skin.glitch': 'Glitch', 'skin.paper': 'Cutout', 'skin.y2k': 'Y2K', 'skin.ring': 'Circle', 'skin.slim': 'Slim', 'skin.solo': 'Cover only', 'skin.big': 'Big text',
+      'tip.skin.player': 'A record player: the cover spins on the record and the needle moves with the song.',
+      'tip.skin.radio': 'An old radio: the name runs on the dial and the needle shows where the song is.',
+      'tip.skin.tape': 'A pocket tape player, with the tape turning behind its window.',
+      'tip.skin.jukebox': 'A music machine full of lights, with the cover in its window.',
+      'tip.skin.instant': 'For each song, the photo comes out of the camera and the cover slowly shows up.',
+      'tip.skin.lock': 'Like the lock screen of a phone, with a big cover. The buttons are just for show.',
+      'tip.skin.handheld': 'A handheld console with a green screen. The cover turns green too.',
+      'tip.skin.toast': 'A computer notification that slides up for each new song.',
+      'tip.skin.car': 'A car stereo, with glowing letters on a black display.',
+      'tip.skin.led': 'A sign made of lights: the name runs from side to side.',
+      'tip.skin.wave': 'A sound wave that moves with the music and fills up until it ends.',
+      'tip.skin.manga': 'A speech bubble with action lines, like in a comic.',
+      'tip.skin.graffiti': 'The name painted on a brick wall, and the cover glued on as a poster.',
+      'tip.skin.glitch': 'The name breaks and fixes itself now and then.',
+      'tip.skin.paper': 'Cut paper held with tape, like a handmade magazine.',
+      'tip.skin.y2k': 'Shiny metal and little stars, 2000s style.',
+      'tip.skin.ring': 'A round cover, with the name turning around it.',
+      'tip.skin.slim': 'A standing strip, with the name on its side. Good for a corner of the screen.',
+      'tip.skin.solo': 'Just the cover. The name shows for 7 seconds with each new song.',
+      'tip.skin.big': 'Very big title and artist, to read from far away.',
+      'skins.0': 'Basic', 'skins.1': 'Objects', 'skins.2': 'Screens', 'skins.3': 'Styles', 'skins.4': 'Shapes',
       'vertNote': 'For upright lives (1080 × 1920): set the OBS source to {w} × {h}. Keep the card away from the right and the bottom, where TikTok puts its buttons and chat.',
       'edit.move': 'Move the pieces', 'edit.noteSkin': 'Want the cover on the other side? Use “Move the pieces”, under the card.', 'edit.noteBar': 'To make the bar shorter or longer, use “Move the pieces”, under the card, and pull its end.', 'edit.hint': 'Drag each piece where you want it', 'edit.std': 'Back to default', 'edit.undo': 'Undo', 'edit.ok': 'Done',
       'piece.cover': 'Cover', 'piece.text': 'Title and artist', 'piece.bar': 'Bar and time', 'piece.sound': 'Sound bars', 'piece.lyrics': 'Lyrics',
@@ -1070,6 +1115,26 @@
     neon: '<rect x="8" y="11" width="72" height="28" rx="7" fill="none" stroke="#ff8fc0" stroke-width="5" opacity=".28"/><rect class="k" x="8" y="11" width="72" height="28" rx="7" stroke="#ff8fc0" stroke-width="1.6"/>' + r('c', 14, 17, 16, 16, 3) + r('l', 35, 19, 28, 4) + r('m', 35, 27, 36, 2.5, 1.2),
     pixel: '<path class="c" d="M8 9h72v3h3v26h-3v3H8v-3H5V12h3Z"/><path class="k" d="M9 13h70v24H9Z"/>' + r('c', 13, 17, 16, 16, 0) + r('l', 34, 18, 12, 4, 0) + r('l', 48, 18, 16, 4, 0) + r('m', 34, 28, 5, 4, 0) + r('m', 41, 28, 5, 4, 0) + r('m', 48, 28, 5, 4, 0) + r('m', 55, 28, 5, 4, 0),
     vertical: r('b', 30, 1, 28, 48, 4) + r('c', 33, 4, 22, 22, 2.5) + r('l', 33, 30, 22, 5.5, 2) + r('m', 33, 38, 15, 3.5, 1.5) + r('m', 33, 44, 22, 2, 1),
+    player: r('b', 4, 8, 80, 34, 5) + r('k', 8, 12, 34, 26, 3) + '<circle cx="23" cy="25" r="11" fill="#111"/><circle class="c" cx="23" cy="25" r="5"/><path d="M38 15l-4 14-4 2" fill="none" stroke="#fff" stroke-width="1.600"/>' + r('l', 48, 18, 28, 4) + r('m', 48, 27, 20, 2.5, 1.2),
+    radio: r('b', 4, 10, 80, 30, 7) + '<circle class="c" cx="19" cy="25" r="10"/>' + r('k', 33, 15, 36, 20, 2) + r('l', 37, 19, 22, 3.500) + '<path d="M37 31h28M41 28v3M45 28v3M49 28v3M57 28v3M61 28v3" stroke="#fff" stroke-opacity=".5"/><path d="M53 25.500v7" stroke="#ff8fc0" stroke-width="1.600"/><circle class="l" cx="76.500" cy="19" r="3.200"/><circle class="l" cx="76.500" cy="31" r="3.200"/>',
+    tape: r('b', 26, 1, 36, 48, 5) + r('c', 30, 5, 20, 27, 3) + r('k', 36, 9, 8, 19, 4) + '<circle class="l" cx="40" cy="13" r="2.400"/><circle class="l" cx="40" cy="24" r="2.400"/>' + r('l', 53, 5, 5, 5, 1) + r('m', 53, 12, 5, 5, 1) + r('m', 53, 19, 5, 5, 1) + r('l', 30, 36, 20, 3.500) + r('m', 30, 42, 14, 2.500, 1.200),
+    jukebox: '<path class="b" d="M26 48V19a18 18 0 0 1 36 0v29Z"/><path d="M29 46V19a15 15 0 0 1 30 0v27Z" fill="none" stroke="#ff8fc0" stroke-width="2.400"/><path class="c" d="M34 30V19a10 10 0 0 1 20 0v11Z"/>' + r('l', 35, 34, 18, 3.500) + r('m', 38, 40, 12, 2.500, 1.200),
+    instant: r('l', 31, 12, 26, 37, 1) + r('c', 34, 16, 20, 19, 1) + r('b', 34, 39, 16, 3, 1.500) + r('b', 34, 44, 10, 2, 1) + r('b', 25, 1, 38, 13, 4) + '<circle class="k" cx="44" cy="7.500" r="5"/><circle class="m" cx="44" cy="7.500" r="2"/>' + r('l', 29, 5, 6, 4, 1),
+    lock: '<rect class="c" x="29" y="1" width="30" height="48" rx="6" opacity=".4"/>' + r('c', 33, 7, 22, 21, 2.500) + r('l', 33, 31, 16, 3) + '<path class="l" d="M38 38v6l-4-3zM50 38v6l4-3zM42 38h1.500v6H42zM45 38h1.500v6H45z"/>' + '<path d="M42 4.500h4" stroke="#fff" stroke-width="2"/>',
+    handheld: '<path class="b" d="M30 1h28a3 3 0 0 1 3 3v36a9 9 0 0 1-9 9H30a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3Z"/>' + r('k', 30, 4, 28, 25, 2) + '<path fill="#a5ba39" d="M33 7h22v19H33z"/><path fill="#2f4d17" d="M39 9h10v9H39zM35 20h14v2H35z"/><path class="k" d="M34 33h3v3h3v3h-3v3h-3v-3h-3v-3h3z"/><circle class="c" cx="55" cy="35" r="2.600"/><circle class="c" cx="48" cy="38" r="2.600"/>',
+    toast: r('b', 6, 9, 76, 32, 4) + r('c', 10, 13, 5, 5, 1.500) + r('m', 18, 14.500, 20, 2.500, 1.200) + '<path d="M74 13.500l4 4m0-4l-4 4" stroke="#fff" stroke-opacity=".6" stroke-width="1.200"/>' + r('c', 10, 21, 16, 16, 2) + r('l', 31, 23, 28, 4) + r('m', 31, 31, 38, 2.500, 1.200),
+    car: r('b', 2, 9, 84, 32, 4) + '<circle class="k" cx="14" cy="25" r="8.500" stroke="#4cc3ff" stroke-width="1.400"/>' + r('k', 27, 13, 55, 18, 2) + '<path fill="#4cc3ff" d="M31 17h26v3.500H31zM31 24h38v2.500H31z"/>' + r('m', 27, 34, 11, 3.500, 1) + r('m', 41.500, 34, 11, 3.500, 1) + r('m', 56, 34, 11, 3.500, 1) + r('m', 70.500, 34, 11, 3.500, 1),
+    led: r('b', 1, 13, 86, 24, 2) + '<path fill="#111" d="M4 16h80v18H4z"/><path d="M9 21.500h22M36 21.500h30M71 21.500h13M9 28.500h40" stroke="#ffa21f" stroke-width="4" stroke-dasharray="2 1"/>',
+    wave: r('b', 6, 5, 76, 40, 6) + r('c', 11, 10, 10, 10, 2.500) + r('l', 25, 11, 26, 3.500) + r('m', 25, 17, 18, 2.500, 1.200) + [5, 9, 6, 13, 16, 10, 15, 8, 14, 17, 11, 7, 12, 9, 5, 4].map((h, i) => r(i < 7 ? 'c' : 'm', 11 + i * 4.2, 33 - h / 2, 2.4, h, 1.2)).join(''),
+    manga: '<path d="M12 6h64a7 7 0 0 1 7 7v18a7 7 0 0 1-7 7H29l-10 9 2-9h-9a7 7 0 0 1-7-7V13a7 7 0 0 1 7-7Z" fill="#fff" stroke="#111" stroke-width="2"/><path d="M83 13l-12 5M83 22H73M83 31l-12-4" stroke="#111" stroke-opacity=".4"/><rect class="c" x="12" y="13" width="17" height="17" rx="1" stroke="#111" stroke-width="1.500" transform="rotate(-5 20 21)"/>' + r('k', 35, 15, 28, 5, 1) + r('b', 35, 25, 20, 3, 1.500),
+    graffiti: '<path fill="#7b4034" d="M4 8h80v34H4z"/><path d="M4 16.500h80M4 25h80M4 33.500h80M20 8v8.500M46 8v8.500M72 8v8.500M33 16.500V25M59 16.500V25M20 25v8.500M46 25v8.500M72 25v8.500M33 33.500V42M59 33.500V42" stroke="#000" stroke-opacity=".35"/><rect x="9" y="15" width="19" height="19" fill="#ff8fc0" stroke="#fff" stroke-width="2" transform="rotate(-5 18 24)"/><path d="M36 25l6-8 1 9 7-9 0 9 8-8-1 8 9-7 3 5" fill="none" stroke="#ff4f9a" stroke-width="3.200" stroke-linejoin="round" stroke-linecap="round"/><path d="M57 26v8M42 26v5" stroke="#ff4f9a" stroke-width="1.800" stroke-linecap="round"/>',
+    glitch: r('k', 5, 10, 78, 30, 1) + '<path fill="#ff2a6d" d="M9 15h20v20H9zM35 18h30v4H35z"/><path fill="#05d9e8" d="M13 15h20v20H13zM39 18h30v4H39z"/>' + r('c', 11, 15, 20, 20, 0) + r('l', 37, 18, 30, 4, 0) + r('m', 41, 27, 22, 3, 0) + '<path fill="#28262a" d="M9 24h26v1.500H9z"/>',
+    paper: '<path fill="#e2d3b2" d="M5 10l14-2 20 2 22-2 22 2-1 14 1 16-20 2-22-2-20 2-16-2 1-15Z"/><rect class="c" x="11" y="14" width="20" height="21" transform="rotate(-4 21 24)"/><path fill="#fff8d6" d="M15 11l11 1-.4 4-11-1z"/><path fill="#17140f" d="M37 17l36-1v7l-36 1z"/><path fill="#ff6a3d" d="M37 27h22v5H37z"/>',
+    y2k: '<defs><linearGradient id="y2kG" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#a9b5d2"/><stop offset=".5" stop-color="#e9eefb"/><stop offset="1" stop-color="#8f9cbd"/></linearGradient></defs><rect x="6" y="10" width="76" height="30" rx="12" fill="url(#y2kG)" stroke="#fff"/>' + r('c', 13, 16, 18, 18, 6) + r('b', 37, 19, 26, 4) + r('b', 37, 28, 18, 2.500, 1.200) + '<path fill="#7657ff" d="M72 12l1 5 5 1-5 1-1 5-1-5-5-1 5-1z"/>',
+    ring: '<circle class="b" cx="44" cy="25" r="24"/><circle class="c" cx="44" cy="25" r="13"/><circle cx="44" cy="25" r="18.500" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="3 1.500 6 1.500 4 3 8 1.500 3 1.500"/>',
+    slim: r('b', 36, 1, 16, 48, 5) + r('c', 38.500, 3.500, 11, 11, 3) + r('l', 45, 18, 3.500, 24, 1.700) + r('m', 40, 18, 2.500, 16, 1.200),
+    solo: r('c', 21, 2, 46, 46, 7) + '<path d="M40 33V17l12-3v15" fill="none" stroke="#fff" stroke-width="2.200"/><circle class="l" cx="37.500" cy="33" r="3.200"/><circle class="l" cx="49.500" cy="29.500" r="3.200"/>',
+    big: r('b', 1, 9, 86, 32, 4) + r('c', 5, 13, 24, 24, 3) + r('l', 34, 14, 48, 11, 2) + r('m', 34, 29, 36, 7, 2),
   };
   const COVERS = {
     square: r('c', 29, 10, 30, 30, 5), circle: '<circle class="c" cx="44" cy="25" r="16"/>',
@@ -1099,7 +1164,9 @@
   $('#bar').classList.add('pywebview-drag-region');
   $$('#bar button, #bar select').forEach(b => b.addEventListener('mousedown', e => e.stopPropagation()));
 
-  $('#skins').innerHTML = Object.entries(SKINS).map(([v, d]) => `<button data-v="${v}"><span class="art"><svg viewBox="0 0 88 50">${d}</svg></span><span data-t="skin.${v}"></span></button>`).join('');
+  // five groups, so forty layouts are easy to look through
+  const SKIN_GROUPS = ['compact boxy gallery minimal pill glass ticker spotlight lyrics', 'player turntable cassette tape radio jukebox instant polaroid ticket', 'macos shell discord toast lock island handheld car led', 'wave neon glitch pixel manga graffiti paper y2k', 'ring solo big slim vertical'].map(g => g.split(' '));
+  $('#skins').innerHTML = SKIN_GROUPS.map((g, i) => `<h4 data-t="skins.${i}"></h4>` + g.map(v => [v, SKINS[v]]).map(([v, d]) => `<button data-v="${v}"><span class="art"><svg viewBox="0 0 88 50">${d}</svg></span><span data-t="skin.${v}"></span></button>`).join('')).join('');
   $('#covers').innerHTML = Object.entries(COVERS).map(([v, d]) => `<button data-v="${v}"><span class="art"><svg viewBox="0 0 88 50">${d}</svg></span><span data-t="cover.${v}"></span></button>`).join('');
   $('#font').innerHTML = FONTS.map(f => `<option>${f}</option>`).join('');
   const swatch = c => `<button class="sw" data-v="${c}" style="background:${c}" aria-label="${c}"></button>`;
@@ -1168,7 +1235,7 @@
       $(input).classList.toggle('on', !hit);
       $(input).value = /^#[0-9a-f]{6}$/i.test(val) ? val : fallback;
     };
-    pickOn('#tints', '#tintPick', S.tint, '#ffffff');
+    pickOn('#tints', '#tintPick', S.tint === '#fffffe' ? '#ffffff' : S.tint, '#ffffff');
     pickOn('#bgs', '#bgPick', S.bgColor, '#161616');
     $('#tints').style.opacity = S.magicColors ? .45 : '';
     const idle = WIDGET_IDLE[S.lang] || WIDGET_IDLE.pt;
@@ -1210,8 +1277,9 @@
     if (i.classList.contains('anims')) setTimeout(replay, 900);  // show the new one right away
   }));
   $$('input[type=range][data-key]').forEach(i => i.addEventListener('input', () => set(i.dataset.key, Number(i.value))));
-  $('#tints').addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t) set('tint', t.dataset.v); });
-  $('#tintPick').addEventListener('input', e => set('tint', e.target.value));
+  // #ffffff is "not chosen": some layouts then use a color of their own. White picked by hand is saved as #fffffe
+  $('#tints').addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t) set('tint', t.dataset.v === '#ffffff' ? '#fffffe' : t.dataset.v); });
+  $('#tintPick').addEventListener('input', e => set('tint', e.target.value === '#ffffff' ? '#fffffe' : e.target.value));
   $('#bgs').addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t) set('bgColor', t.dataset.v); });
   $('#bgPick').addEventListener('input', e => set('bgColor', e.target.value));
   $('#sources').addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (t) { set('source', t.dataset.v); fillDynamic(); } });
@@ -1600,7 +1668,7 @@
   const divider = $('#divider');
   const clampH = h => Math.max(120, Math.min(document.body.clientHeight - 300, h));
   let previewH = 220;
-  const TALL = ['gallery', 'spotlight', 'polaroid', 'vertical'];  // while moving the pieces, the preview grows to show them well
+  const TALL = ['gallery', 'spotlight', 'polaroid', 'vertical', 'tape', 'jukebox', 'instant', 'lock', 'handheld', 'ring', 'slim', 'solo'];  // while moving the pieces, the preview grows to show them well
   const setH = h => { previewH = h; root.style.setProperty('--ph', clampH(editing ? Math.max(h, TALL.includes(S.skin) ? 520 : 340) : h) + 'px'); };
   window.addEventListener('resize', () => setH(previewH));
   divider.addEventListener('mousedown', e => {

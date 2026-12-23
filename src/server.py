@@ -107,7 +107,8 @@ MAIN_PROFILE = "Principal"
 PROFILE_DEFAULTS = {
     # visual
     "skin": "compact",      # compact boxy gallery minimal macos shell discord pill glass ticker spotlight
-                            # lyrics island cassette turntable polaroid ticket neon pixel vertical
+                            # lyrics island cassette turntable polaroid ticket neon pixel vertical player radio tape
+                            # jukebox instant lock handheld toast car led wave manga graffiti glitch paper y2k ring slim solo big
     "layout": {},           # pieces moved by hand: {skin: {piece: {x, y, w, a}}}, only for edited skins
     "cover": "square",      # square circle vinyl canvas none
     "round": 1.0,           # corner roundness multiplier (0..2)

@@ -306,6 +306,315 @@
   .skin-vertical #lyr { --ly: 36px; margin-top: 18px; } .skin-vertical #lyNext { font-size: 26px; }
   body.skin-vertical:not(.preview) #stage { transform: scale(calc(var(--scale) * var(--fit, 1))); }  /* a small OBS source shrinks it instead of cutting it */
 
+  /* ---------- 1.12: twenty more. #frame is scenery drawn behind the pieces: it never moves with them ---------- */
+  #frame { display: none; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit; }
+  #frame > * { position: absolute; box-sizing: border-box; }
+  :is(.skin-player, .skin-radio, .skin-tape, .skin-jukebox, .skin-lock, .skin-handheld, .skin-car, .skin-led, .skin-manga, .skin-graffiti, .skin-glitch, .skin-paper, .skin-y2k, .skin-ring) #frame { display: block; }
+  #card.paused #frame *, #card.idle #frame * { animation-play-state: paused !important; }
+  /* cards that aren't a box: the shadow follows the drawing */
+  :is(.skin-instant, .skin-manga, .skin-paper, .skin-ring) #card { background: none; box-shadow: none; outline: none !important; }
+  body:is(.skin-instant, .skin-manga, .skin-paper, .skin-ring):not(.noshadow) #stage { filter: drop-shadow(0 8px 14px rgba(0,0,0,.38)); }
+  :is(.skin-instant, .skin-manga, .skin-paper, .skin-ring) :is(#glow, #halo) { visibility: hidden; }
+  .skin-instant #bg { display: none !important; } .skin-instant #card.canvas #cover { display: block; }
+  :is(.skin-manga, .skin-paper) #card:is(.blur, .canvas) { --bga: .3; } .skin-ring #card:is(.blur, .canvas) { --bga: .45; }
+  .line.run > span { animation: run var(--dur, 12s) linear infinite; animation-delay: var(--ahead, 0s); }  /* it starts in place, not outside */
+  @keyframes run { from { transform: translateX(var(--box)) } to { transform: translateX(-100%) } }
+
+  /* record player seen from above: the arm follows the song and leaves the record when paused */
+  .skin-player #card { width: 480px; padding: 14px 18px 14px 14px; border-radius: calc(16px * var(--round)); }
+  .skin-player #body { gap: 18px; min-height: 150px; }
+  .skin-player #deco { display: block; position: relative; width: 178px; height: 150px; border-radius: calc(10px * var(--round)); background: linear-gradient(150deg, rgba(255,255,255,.17), rgba(255,255,255,.05)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 4px 12px rgba(0,0,0,.25); }
+  html.light .skin-player #deco { background: linear-gradient(150deg, rgba(0,0,0,.05), rgba(0,0,0,.14)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+  .skin-player #deco b { position: absolute; left: 8px; top: 8px; width: 134px; height: 134px; border-radius: 50%; background: radial-gradient(#111 0 3%, var(--fill) 4% 33%, transparent 34%), conic-gradient(from 20deg, transparent 0 10%, rgba(255,255,255,.2) 14%, transparent 20% 60%, rgba(255,255,255,.16) 65%, transparent 71%), repeating-radial-gradient(#0b0b0c 0 1.5px, #1b1b1e 1.5px 3px); box-shadow: 0 3px 12px rgba(0,0,0,.5); animation: spin 4s linear infinite; }
+  .skin-player #deco i:nth-of-type(1) { position: absolute; z-index: 3; left: 154px; top: 24px; width: 4px; height: 92px; margin-left: -2px; border-radius: 3px; background: linear-gradient(90deg, #f4f4f6, #a9a9b2); box-shadow: 2px 3px 5px rgba(0,0,0,.4); transform-origin: 50% 0; transform: rotate(calc(17deg + 14deg * var(--p, 0))); transition: transform .8s cubic-bezier(.4,0,.2,1); }
+  .skin-player #deco i:nth-of-type(1)::after { content: ""; position: absolute; left: -4px; bottom: -4px; width: 12px; height: 18px; border-radius: 3px; background: #e9e9ee; border-bottom: 4px solid var(--fill); box-sizing: border-box; }
+  .skin-player #deco i:nth-of-type(2) { position: absolute; z-index: 4; left: 143px; top: 13px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(#fafafc 0 28%, #9d9da7 30% 60%, #d8d8df 62%); box-shadow: 0 2px 5px rgba(0,0,0,.4); }
+  .skin-player #card:is(.paused, .idle) #deco i:nth-of-type(1) { transform: rotate(0); }
+  .skin-player #cover { position: absolute; z-index: 2; left: 45px; top: 50%; width: 60px; height: 60px; margin-top: -30px; border-radius: 50% !important; box-shadow: 0 0 0 2px rgba(0,0,0,.5); animation: spin 4s linear infinite !important; }
+  .skin-player #cover::after { content: "" !important; position: absolute; inset: 44% !important; border-radius: 50%; background: #111 !important; box-shadow: 0 0 0 1px rgba(255,255,255,.5) !important; }
+  .skin-player #card:is(.paused, .idle) #cover { animation-play-state: paused !important; }
+  .skin-player #pauseIco { display: none; }
+  .skin-player #title { font-size: 19px; } .skin-player #artist { font-size: 14px; }
+
+  /* old radio: cover under the speaker mesh, name on the lit dial, and the needle is the song's progress */
+  .skin-radio #card { width: 500px; padding: 18px 68px 18px 18px; border-radius: calc(26px * var(--round)); --card-rgb: 96,40,30; }
+  .skin-radio #frame { background: linear-gradient(rgba(255,255,255,.16), transparent 22% 80%, rgba(0,0,0,.24)); box-shadow: inset 0 0 0 3px rgba(255,236,200,.28), inset 0 0 0 5px rgba(0,0,0,.18); }
+  .skin-radio #frame i { right: 18px; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(#3a2a1c, #3a2a1c) 50% 4px / 3px 10px no-repeat, radial-gradient(circle at 40% 32%, #fff3d8, #d9bd8c 60%, #a88552); box-shadow: 0 3px 7px rgba(0,0,0,.45), 0 0 0 3px rgba(0,0,0,.22); }
+  .skin-radio #frame i:nth-of-type(1) { top: calc(50% - 45px); } .skin-radio #frame i:nth-of-type(2) { top: calc(50% + 11px); rotate: calc(-130deg + 260deg * var(--p, 0)); } .skin-radio #frame i:nth-of-type(3) { display: none; }
+  .skin-radio #body { gap: 16px; }
+  .skin-radio #cover { width: 108px; height: 108px; border-radius: 50% !important; box-shadow: 0 0 0 4px #d9bd8c, 0 0 0 7px rgba(0,0,0,.3); }
+  .skin-radio #card:is(.nocover, .canvas) #cover { display: block; background-image: none !important; background-color: #2b1c14; }
+  .skin-radio #cover::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 50%; background: radial-gradient(circle, rgba(12,7,4,.8) 0 1.3px, transparent 1.7px) 0 0 / 6px 6px; }
+  .skin-radio #meta { padding: 11px 14px 10px; border-radius: calc(10px * var(--round)); --fg: #ffeccb; --muted: rgba(255,236,203,.72); --track: rgba(255,236,203,.4); color: var(--fg); position: relative; background: radial-gradient(120% 130% at 50% 0, #4a2d0c, #1d1106 75%); box-shadow: inset 0 2px 9px rgba(0,0,0,.75), 0 0 0 3px rgba(217,189,140,.75); }
+  .skin-radio #title { font-size: 20px; color: var(--fill); text-shadow: 0 0 10px var(--fill); } .skin-radio .line { margin: -4px 0; padding: 4px 0; }
+  .skin-radio #artist { font-size: 14px; }
+  .skin-radio #track { height: 14px; border-radius: 0; overflow: visible; background: repeating-linear-gradient(90deg, var(--track) 0 1px, transparent 1px 9px) 0 100% / 100% 6px no-repeat, linear-gradient(var(--track), var(--track)) 0 100% / 100% 1px no-repeat; }
+  .skin-radio #fill { background: none; border-right: 2px solid var(--fill); border-radius: 0; box-shadow: 3px 0 5px -2px var(--fill); box-sizing: border-box; }
+
+  /* portable tape player: the cover is the tape's label, seen through the window */
+  .skin-tape #card { width: 244px; padding: 16px; border-radius: calc(20px * var(--round)); --card-rgb: 38,62,104; }
+  html.light .skin-tape #card { --card-rgb: 214,222,236; }
+  .skin-tape #frame { background: linear-gradient(100deg, rgba(255,255,255,.2), transparent 30% 78%, rgba(0,0,0,.2)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+  .skin-tape #frame b:nth-of-type(1) { right: 16px; top: 16px; width: 44px; height: 172px; border-radius: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 172'%3E%3Cg fill='%23dfe3ea'%3E%3Crect width='44' height='38' rx='7'/%3E%3Crect y='44' width='44' height='38' rx='7'/%3E%3Crect y='88' width='44' height='38' rx='7'/%3E%3Crect y='132' width='44' height='38' rx='7'/%3E%3C/g%3E%3Cg fill='%23333843'%3E%3Cpath d='M17 11l13 8-13 8z'/%3E%3Cpath d='M16 57h12v12H16z'/%3E%3Cpath d='M22 100v14l-9-7zM32 100v14l-9-7zM12 144l9 7-9 7zM22 144l9 7-9 7z'/%3E%3C/g%3E%3C/svg%3E"); filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+  .skin-tape #frame i:nth-of-type(1) { right: 16px; top: 16px; width: 44px; height: 38px; border-radius: 7px; background: var(--fill); clip-path: polygon(39% 29%, 39% 71%, 68% 50%); } .skin-tape #frame i:nth-of-type(n+2) { display: none; }
+  .skin-tape #body { flex-direction: column; align-items: stretch; gap: 12px; }
+  .skin-tape #deco { display: block; position: relative; z-index: 2; width: 156px; height: 200px; border-radius: 18px; background: linear-gradient(115deg, rgba(255,255,255,.22) 0 22%, transparent 22.5% 40%, rgba(255,255,255,.1) 40.5% 46%, transparent 46.5%); box-shadow: inset 0 0 0 3px rgba(0,0,0,.55), inset 0 0 0 4px rgba(255,255,255,.25); }
+  .skin-tape #deco b { position: absolute; left: 57px; top: 38px; width: 42px; height: 124px; border-radius: 21px; background: linear-gradient(#4a332a, #4a332a) 50% 50% / 18px 34px no-repeat, rgba(12,12,14,.9); box-shadow: 0 0 0 3px rgba(255,255,255,.85); }
+  .skin-tape #deco i { position: absolute; left: 63px; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(#0c0c0e 0 27%, transparent 28%), repeating-conic-gradient(#0c0c0e 0 14deg, #f2f2f2 14deg 60deg); box-shadow: inset 0 0 0 4px #f2f2f2; animation: spin 4s linear infinite; }
+  .skin-tape #deco i:nth-of-type(1) { top: 45px; } .skin-tape #deco i:nth-of-type(2) { top: 125px; }
+  .skin-tape #card #cover { position: absolute; left: 14px; top: 14px; width: 128px; height: 172px; border-radius: 7px !important; animation: none; box-shadow: 0 0 0 11px #101116; }
+  .skin-tape #card #cover::after { content: none !important; }
+  .skin-tape #card:is(.nocover, .canvas) #cover { display: block; background: linear-gradient(var(--fill) 0 72%, #ece7db 72%) !important; }
+  .skin-tape #pauseIco { display: none; }
+  .skin-tape #title { font-size: 17px; } .skin-tape #artist { font-size: 13px; }
+
+  /* jukebox: lit tubes around an arched window */
+  .skin-jukebox #card { width: 290px; padding: 40px 34px 36px; border-radius: 145px 145px calc(22px * var(--round)) calc(22px * var(--round)); --card-rgb: 58,18,22; }
+  html.light .skin-jukebox #card { --card-rgb: 246,226,200; }
+  .skin-jukebox #frame b { border-radius: inherit; }
+  .skin-jukebox #frame { overflow: hidden; }
+  .skin-jukebox #frame b:nth-of-type(1) { inset: 7px; border: 7px solid var(--fill); border-radius: 138px 138px calc(16px * var(--round)) calc(16px * var(--round)); box-shadow: 0 0 14px var(--fill), inset 0 0 14px var(--fill); }
+  .skin-jukebox #frame b:nth-of-type(2) { inset: 8px; border: 2px solid rgba(255,255,255,.75); border-radius: 137px 137px calc(15px * var(--round)) calc(15px * var(--round)); filter: blur(1px); }
+  .skin-jukebox #frame b:nth-of-type(3) { inset: 20px; border: 3px solid #ffd873; border-radius: 125px 125px calc(8px * var(--round)) calc(8px * var(--round)); box-shadow: 0 0 9px rgba(255,200,90,.7), inset 0 0 9px rgba(255,200,90,.35); }
+  .skin-jukebox #frame i { bottom: 24px; top: 150px; width: 5px; background: radial-gradient(circle, rgba(255,255,255,.95) 0 1.6px, transparent 2.2px) 0 0 / 5px 26px; animation: bubbles 1.6s linear infinite; }
+  .skin-jukebox #frame i:nth-of-type(1) { left: 8px; } .skin-jukebox #frame i:nth-of-type(2) { right: 8px; } .skin-jukebox #frame i:nth-of-type(3) { display: none; }
+  @keyframes bubbles { to { background-position: 0 -26px } }
+  .skin-jukebox #body { flex-direction: column; align-items: stretch; gap: 14px; }
+  .skin-jukebox #cover { align-self: center; width: 190px; height: 178px; border-radius: 95px 95px 10px 10px; box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 0 22px rgba(255,214,140,.55); }
+  .skin-jukebox #card:is(.vinyl, .circle) #cover { width: 180px; height: 180px; }
+  .skin-jukebox #card:is(.nocover, .canvas) #body { padding-top: 74px; }
+  .skin-jukebox #meta { text-align: center; }
+  .skin-jukebox #brandLine { justify-content: center; }
+  .skin-jukebox #title { font-size: 18px; } .skin-jukebox #artist { font-size: 13.5px; }
+  .skin-jukebox #bars { align-self: center; height: 20px; gap: 4px; } .skin-jukebox #bars i { width: 14px; }
+
+  .skin-jukebox #card.free-bars #body { padding-bottom: 34px; }  /* moved bars leave their room behind, so the card keeps its size */
+
+  /* instant photo: it comes out of the camera for each new song and develops slowly */
+  .skin-instant #card { width: 268px; --card-rgb: 250,249,245; }
+  .skin-instant .chrome.cam { display: block; z-index: 3; height: 84px; border-radius: calc(22px * var(--round)) calc(22px * var(--round)) 10px 10px; background: linear-gradient(var(--fill), var(--fill)) 50% 100% / 34px 100% no-repeat, linear-gradient(#f1efe9, #d9d6cd); box-shadow: inset 0 -13px 0 #26262b, inset 0 -16px 0 rgba(0,0,0,.18); }
+  .cam b { position: absolute; left: 50%; top: 7px; width: 58px; height: 58px; margin-left: -29px; border-radius: 50%; background: radial-gradient(circle at 36% 32%, rgba(255,255,255,.75) 0 7%, transparent 9%), radial-gradient(#10131c 0 30%, #2f3a58 31% 46%, #15161b 47% 66%, #3d3d44 67%); box-shadow: 0 0 0 3px #fff, 0 2px 7px rgba(0,0,0,.45); }
+  .cam i { position: absolute; top: 16px; height: 24px; border-radius: 5px; background: #26262b; } .cam i:nth-of-type(1) { left: 24px; width: 40px; background: repeating-linear-gradient(90deg, #fff 0 3px, #cfd6e2 3px 6px); box-shadow: 0 0 0 3px #26262b; } .cam i:nth-of-type(2) { right: 26px; width: 24px; height: 24px; box-shadow: inset 0 0 0 5px #26262b, inset 0 0 0 20px #6b7690; }
+  .skin-instant #body { flex-direction: column; align-items: stretch; gap: 8px; margin: -8px 16px 0; padding: 22px 12px 13px; background: rgba(var(--card-rgb), calc(var(--bga) + .15)); border-radius: 0 0 calc(4px * var(--round)) calc(4px * var(--round)); }
+  .skin-instant #card.fresh #body { animation: eject 1.5s cubic-bezier(.3,.1,.3,1) both; }
+  @keyframes eject { from { transform: translateY(-102%) } }
+  .skin-instant #cover { width: 212px; height: 212px; border-radius: calc(2px * var(--round)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.14); }
+  .skin-instant #cover.swap { animation: develop 9s ease-out both; }
+  @keyframes develop { 0%, 14% { filter: brightness(.32) sepia(.9) blur(5px) contrast(.5) } 45% { filter: brightness(.85) sepia(.75) blur(2px) contrast(.6) } 100% { filter: none } }
+  .skin-instant #meta { gap: 0; } .skin-instant #track { height: 2px; }
+  .skin-instant #title { font-family: "Gochi Hand", var(--font); font-weight: 400; font-size: 25px; line-height: 29px; } .skin-instant #artist { font-family: "Gochi Hand", var(--font); font-weight: 400; font-size: 17px; line-height: 21px; }
+  .skin-instant #lyr { margin: 0 16px; padding: 4px 12px 12px; background: rgba(var(--card-rgb), calc(var(--bga) + .15)); }
+
+  /* lock screen of a phone */
+  .skin-lock #card { width: 304px; padding: 46px 20px 74px; border-radius: calc(38px * var(--round)); outline: 1px solid rgba(255,255,255,.2); outline-offset: -1px; }
+  .skin-lock #bg { display: block; filter: blur(30px) brightness(.55) saturate(150%); transform: scale(1.5); opacity: var(--bga); }
+  html.light .skin-lock #bg { filter: blur(30px) brightness(1.2) saturate(140%); opacity: calc(.55 * var(--bga)); }
+  .skin-lock #frame b:nth-of-type(1) { left: 50%; top: 14px; width: 18px; height: 22px; margin-left: -9px; background: var(--fg); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 22'%3E%3Crect x='1' y='9' width='16' height='12' rx='3'/%3E%3Cpath d='M5 10V6.500a4 4 0 0 1 8 0V10' fill='none' stroke='%23000' stroke-width='2.200'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .skin-lock #frame b:nth-of-type(2) { left: 50%; bottom: 28px; width: 176px; height: 32px; margin-left: -88px; background: var(--fg); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 176 32'%3E%3Cpath d='M22 7v18L8 16zM37 7v18l-14-9zM139 7v18l14-9zM154 7v18l14-9zM76 4h8v24h-8zM92 4h8v24h-8z'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .skin-lock #card:is(.paused, .idle) #frame b:nth-of-type(2) { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 176 32'%3E%3Cpath d='M22 7v18L8 16zM37 7v18l-14-9zM139 7v18l14-9zM154 7v18l14-9zM77 3l24 13-24 13z'/%3E%3C/svg%3E"); }
+  .skin-lock #frame b:nth-of-type(3) { left: 50%; bottom: 10px; width: 96px; height: 4px; margin-left: -48px; border-radius: 4px; background: var(--fg); opacity: .8; }
+  .skin-lock #frame i { display: none; }
+  .skin-lock #body { flex-direction: column; align-items: stretch; gap: 14px; }
+  .skin-lock #cover { width: 264px; height: 264px; border-radius: calc(16px * var(--round)); box-shadow: 0 14px 34px rgba(0,0,0,.45); }
+  .skin-lock #title { font-size: 20px; } .skin-lock #artist { font-size: 15px; }
+  .skin-lock #track { height: 6px; }
+
+  /* handheld console: green screen, everything inside in four greens */
+  .skin-handheld #card { width: 260px; padding: 30px 30px 128px; border-radius: calc(14px * var(--round)) calc(14px * var(--round)) calc(46px * var(--round)) calc(14px * var(--round)); --card-rgb: 118,176,178; }
+  .skin-handheld #frame { box-shadow: inset 0 0 0 2px rgba(255,255,255,.35), inset 0 -10px 18px -8px rgba(0,0,0,.3); }
+  .skin-handheld #frame b:nth-of-type(1) { left: 24px; bottom: 34px; width: 70px; height: 70px; background: radial-gradient(#45454f 0 12%, #2b2b32 13%); clip-path: polygon(34% 0, 66% 0, 66% 34%, 100% 34%, 100% 66%, 66% 66%, 66% 100%, 34% 100%, 34% 66%, 0 66%, 0 34%, 34% 34%); }
+  .skin-handheld #frame b:nth-of-type(2) { left: 104px; bottom: 16px; width: 54px; height: 9px; background: linear-gradient(90deg, #7b7b87 0 22px, transparent 22px 32px, #7b7b87 32px); border-radius: 5px; }
+  .skin-handheld #frame b:nth-of-type(3) { right: 22px; bottom: 20px; width: 48px; height: 24px; background: radial-gradient(circle, rgba(0,0,0,.42) 0 1.8px, transparent 2.3px) 0 0 / 8px 8px; }
+  .skin-handheld #frame i { width: 32px; height: 32px; border-radius: 50%; background: var(--fill); box-shadow: inset 0 -3px 5px rgba(0,0,0,.35), inset 0 2px 3px rgba(255,255,255,.4), 0 2px 4px rgba(0,0,0,.35); }
+  .skin-handheld #frame i:nth-of-type(1) { right: 22px; bottom: 76px; } .skin-handheld #frame i:nth-of-type(2) { right: 64px; bottom: 58px; } .skin-handheld #frame i:nth-of-type(3) { left: 50%; top: 8px; width: 6px; height: 6px; margin-left: -3px; z-index: 2; box-shadow: 0 0 6px var(--fill); }
+  .skin-handheld #body { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 10px; font-family: "Press Start 2P", monospace; --fg: #17300f; --muted: #2f4d17; --track: rgba(23,48,15,.28); color: var(--fg); background: repeating-linear-gradient(rgba(23,48,15,.07) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(23,48,15,.07) 0 1px, transparent 1px 3px), linear-gradient(150deg, #b4c83e, #93ab2e); box-shadow: inset 0 0 10px rgba(23,48,15,.35), 0 0 0 14px #4d4d5a; border-radius: 3px; }
+  .skin-handheld #cover { align-self: center; width: 116px; height: 116px; border-radius: 0; background-color: #8fa62c; background-blend-mode: luminosity; box-shadow: 0 0 0 3px #17300f; }
+  .skin-handheld #cover::before { content: ""; position: absolute; inset: 0; z-index: 1; background: repeating-linear-gradient(rgba(23,48,15,.28) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(23,48,15,.28) 0 1px, transparent 1px 4px); }
+  .skin-handheld #meta { gap: 6px; } .skin-handheld #title { font-size: 11px; line-height: 16px; font-weight: 400; } .skin-handheld #artist { font-size: 8px; line-height: 12px; font-weight: 400; }
+  .skin-handheld :is(#fill, #bars i) { background: #17300f; border-radius: 0; } .skin-handheld #track { height: 6px; border-radius: 0; }
+  .skin-handheld #progress { font-size: 7px; gap: 5px; } .skin-handheld :is(#albumLine, #nextLine, #sourceLine, #brandLine, #label) { font-size: 7px; line-height: 11px; font-weight: 400; }
+  .skin-handheld #meta #lyr { --ly: 8px; line-height: 1.7; } .skin-handheld #meta #lyNow { height: 1.7em; font-weight: 400; }
+
+  /* notification: it rises for each new song */
+  .skin-toast #card { width: 390px; padding: 11px 14px 14px; border-radius: calc(10px * var(--round)); outline: 1px solid rgba(128,128,128,.35); outline-offset: -1px; }
+  .skin-toast .chrome.tb { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+  .tb i { width: 18px; height: 18px; border-radius: 5px; background: var(--fill); position: relative; flex: none; } .tb i::after { content: ""; position: absolute; inset: 4px; background: var(--tint-ink); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3 1.500 9 0v7.500a1.700 1.500 0 1 1-1.200-1.400V2.800L4.200 3.700v5a1.700 1.500 0 1 1-1.200-1.400z'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .tb b { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tb u { width: 11px; height: 11px; opacity: .8; background: linear-gradient(45deg, transparent 45%, currentColor 45% 55%, transparent 55%), linear-gradient(-45deg, transparent 45%, currentColor 45% 55%, transparent 55%); }
+  .skin-toast #card.fresh :is(.chrome.tb, #body) { animation: rise .55s cubic-bezier(.15,.9,.25,1) both; } .skin-toast #card.fresh #body { animation-delay: .07s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(46px) } }
+  .skin-toast #card.has-label #label { display: none; }
+  .skin-toast #cover { width: 68px; height: 68px; border-radius: calc(6px * var(--round)); box-shadow: none; }
+  .skin-toast #title { font-size: 15.5px; } .skin-toast #artist { font-size: 13px; }
+
+  /* car stereo: glowing letters on black glass */
+  .skin-car #card { width: 580px; padding: 16px 16px 46px 112px; border-radius: calc(12px * var(--round)); }
+  html:not(.light) .skin-car #card { --card-rgb: 24,25,28; }
+  .skin-car #frame { background: linear-gradient(rgba(255,255,255,.13), transparent 30%, rgba(0,0,0,.25)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+  .skin-car #frame b:nth-of-type(1) { left: 16px; top: 50%; width: 80px; height: 80px; margin-top: -40px; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #55565e, #1b1c20 62%); box-shadow: 0 0 0 3px #0a0a0c, 0 0 0 5px var(--fill), 0 0 14px var(--fill), 0 6px 12px rgba(0,0,0,.5); }
+  .skin-car #frame i:nth-of-type(1) { left: 54px; top: 50%; width: 4px; height: 36px; margin-top: -36px; background: linear-gradient(var(--fill) 12px, transparent 12px); border-radius: 3px; transform-origin: 50% 100%; rotate: calc(-130deg + 260deg * var(--p, 0)); } .skin-car #frame i:nth-of-type(n+2) { display: none; }
+  .skin-car #frame b:nth-of-type(2) { left: 112px; right: 16px; bottom: 12px; height: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 452 24'%3E%3Cg fill='%23101114' stroke='%23585a63'%3E%3Crect x='.5' y='.5' width='70' height='23' rx='4'/%3E%3Crect x='76.700' y='.5' width='70' height='23' rx='4'/%3E%3Crect x='152.900' y='.5' width='70' height='23' rx='4'/%3E%3Crect x='229.100' y='.5' width='70' height='23' rx='4'/%3E%3Crect x='305.300' y='.5' width='70' height='23' rx='4'/%3E%3Crect x='381.500' y='.5' width='70' height='23' rx='4'/%3E%3C/g%3E%3Cg fill='%23e8eaf0' font-family='Segoe UI,Arial' font-weight='700' font-size='12' text-anchor='middle'%3E%3Ctext x='35.500' y='16'%3E1%3C/text%3E%3Ctext x='111.700' y='16'%3E2%3C/text%3E%3Ctext x='187.900' y='16'%3E3%3C/text%3E%3Ctext x='264.100' y='16'%3E4%3C/text%3E%3Ctext x='340.300' y='16'%3E5%3C/text%3E%3Ctext x='416.500' y='16'%3E6%3C/text%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat; }
+  .skin-car #body { padding: 10px 14px; border-radius: 6px; font-family: VT323, monospace; --fg: var(--fill); --muted: var(--fill); --track: rgba(255,255,255,.13); color: var(--fg); background: repeating-linear-gradient(rgba(255,255,255,.035) 0 1px, transparent 1px 3px), #05080d; box-shadow: inset 0 0 12px #000, 0 0 0 2px #0a0a0c, 0 0 0 3px rgba(255,255,255,.16); text-shadow: 0 0 8px var(--fill); }
+  .skin-car #cover { width: 74px; height: 74px; border-radius: 3px; background-color: var(--fill); background-blend-mode: luminosity; box-shadow: 0 0 9px -2px var(--fill); }
+  .skin-car #title { font-size: 31px; line-height: 30px; font-weight: 400; } .skin-car #artist { font-size: 21px; line-height: 21px; font-weight: 400; opacity: .85; }
+  .skin-car :is(#progress, #albumLine, #nextLine, #sourceLine, #brandLine, #label) { font-size: 17px; line-height: 17px; font-weight: 400; } .skin-car #label { letter-spacing: .06em; }
+  .skin-car #track { height: 7px; border-radius: 0; -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px); } .skin-car #fill { border-radius: 0; } .skin-car #bars { height: 18px; } .skin-car #bars i { width: 4px; border-radius: 0; }
+  .skin-car #meta #lyr { --ly: 21px; line-height: 1; } .skin-car #meta #lyNow { height: 1em; font-weight: 400; }
+
+  /* LED sign: the letters run */
+  .skin-led #card { width: 660px; padding: 18px; border-radius: calc(8px * var(--round)); --card-rgb: 10,10,11; }
+  .skin-led #frame { box-shadow: inset 0 0 0 7px #2a2a2f, inset 0 0 0 8px rgba(255,255,255,.2); }
+  .skin-led #frame b:nth-of-type(1) { inset: 8px; background: radial-gradient(circle, rgba(255,255,255,.085) 0 1px, transparent 1.4px) 0 0 / 3px 3px; } 
+  .skin-led #body { gap: 16px; }
+  .skin-led #cover { width: 96px; height: 96px; border-radius: 0; box-shadow: none; }
+  .skin-led :is(#cover, #meta) { -webkit-mask: radial-gradient(circle, #000 0 1.25px, rgba(0,0,0,.24) 1.6px) 0 0 / 3px 3px; }
+  .skin-led #meta { color: var(--fill); --muted: var(--fill); filter: drop-shadow(0 0 5px var(--fill)); gap: 1px; }
+  .skin-led #title { font-size: 47px; line-height: 52px; font-weight: 700; } .skin-led #artist { font-size: 25px; line-height: 29px; font-weight: 700; }
+  .skin-led :is(#progress, #albumLine, #nextLine, #sourceLine, #brandLine, #label) { font-size: 18px; line-height: 21px; font-weight: 700; }
+  .skin-led #track { height: 6px; border-radius: 0; } .skin-led #fill { border-radius: 0; } .skin-led #bars { height: 18px; gap: 3px; } .skin-led #bars i { width: 6px; border-radius: 0; }
+  .skin-led #meta #lyr { --ly: 25px; line-height: 1.16; } .skin-led #meta #lyNow { height: 1.16em; font-weight: 700; }
+
+  /* sound wave: the wave itself is the progress */
+  .skin-wave #card { width: 440px; padding: 16px; border-radius: calc(20px * var(--round)); }
+  .skin-wave #body { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px 14px; }
+  .skin-wave #card:is(.nocover, .canvas) #body { grid-template-columns: minmax(0, 1fr); }
+  .skin-wave #cover { width: 52px; height: 52px; border-radius: calc(12px * var(--round)); }
+  .skin-wave #title { font-size: 19px; } .skin-wave #artist { font-size: 13.5px; }
+  .skin-wave #bars { grid-column: 1 / -1; width: 408px; height: 74px; gap: 3px; align-items: center; }
+  .skin-wave #bars i { flex: 1; width: auto; height: 100% !important; border-radius: 4px; transform: scaleY(.08); opacity: .34; }
+  .skin-wave #bars i.done, .skin-wave #card.noprogress #bars i { opacity: 1; }
+  .skin-wave #card.anim-bars #bars i { animation-name: wave; animation-duration: 1.1s; } @keyframes wave { 0%, 100% { transform: scaleY(.14) } 50% { transform: scaleY(var(--h, 1)) } }
+  .skin-wave #card:is(.paused, .idle) #bars i { transform: scaleY(.08) !important; }
+  .skin-wave #card:not(.nobars) #track { visibility: hidden; }
+
+  .skin-wave #card.free-bars #body { padding-bottom: 86px; }
+
+  /* anime: speech bubble with action lines */
+  .skin-manga #card { width: 470px; padding: 24px 30px 50px 28px; --ink: #141414; --card-rgb: 255,255,255; }
+  .skin-manga #frame b:nth-of-type(1) { inset: 4px 4px 28px; border: 4px solid var(--ink); border-radius: calc(34px * var(--round)); overflow: hidden; background: rgba(var(--card-rgb), calc(var(--bga) + .15)); }
+  .skin-manga #frame b:nth-of-type(1)::before { content: ""; position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg at 62% 46%, rgba(0,0,0,.2) 0 .9deg, transparent 1.1deg 4.2deg, rgba(0,0,0,.13) 4.2deg 4.8deg, transparent 5deg 7deg); -webkit-mask: radial-gradient(ellipse 58% 74% at 54% 48%, transparent 62%, #000); }
+  .skin-manga #frame b:nth-of-type(2) { left: 66px; bottom: 2px; width: 46px; height: 34px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 4% 100%); }
+  .skin-manga #frame b:nth-of-type(3) { left: 72px; bottom: 11px; width: 33px; height: 26px; background: rgb(var(--card-rgb)); clip-path: polygon(0 0, 100% 0, 6% 88%); }
+  .skin-manga #frame i { display: none; }
+  .skin-manga #bg { inset: 8px 8px 32px; clip-path: inset(0 round calc(30px * var(--round))); transform: none !important; }
+  .skin-manga #cover { width: 92px; height: 92px; border: 4px solid var(--ink); box-sizing: border-box; border-radius: calc(4px * var(--round)); rotate: -4deg; box-shadow: 6px 6px 0 var(--fill); }
+  .skin-manga #body { gap: 20px; }
+  .skin-manga #title { font-family: Bangers, var(--font); font-weight: 400; font-size: 31px; line-height: 35px; letter-spacing: .03em; padding-right: 4px; } .skin-manga #artist { font-size: 15px; font-weight: 700; }
+  .skin-manga #bars i { background: var(--ink); }
+  .skin-manga #track { height: 8px; border-radius: 0; box-shadow: inset 0 0 0 2px var(--ink); } .skin-manga #fill { border-radius: 0; box-shadow: inset 0 0 0 2px var(--ink); box-sizing: border-box; }
+
+  /* graffiti: spray on a brick wall, the cover is a poster glued on it */
+  .skin-graffiti #card { width: 470px; padding: 24px 22px 18px; border-radius: calc(6px * var(--round)); --card-rgb: 104,54,42; }
+  html.light .skin-graffiti #card { --card-rgb: 216,196,182; }
+  .skin-graffiti #frame { overflow: hidden; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='40'%3E%3Cpath d='M0 1h64M0 21h64M1 0v20M33 20v20' stroke='%23000' stroke-opacity='.38' stroke-width='2.500'/%3E%3Cpath d='M3 3.500h28M35 23.500h28' stroke='%23fff' stroke-opacity='.1' stroke-width='1.500'/%3E%3Cpath fill='%23000' fill-opacity='.13' d='M35 3h28v17H35zM3 23h29v16H3z'/%3E%3C/svg%3E"); box-shadow: inset 0 0 40px rgba(0,0,0,.4); }
+  .skin-graffiti #frame b:nth-of-type(1) { left: 26%; right: 4%; top: 4%; height: 74%; border-radius: 50%; background: radial-gradient(closest-side, var(--fill), transparent); opacity: .34; }
+  .skin-graffiti #frame i { top: -6px; width: 6px; border-radius: 6px; background: var(--fill); } .skin-graffiti #frame i:nth-of-type(1) { right: 54px; height: 34px; } .skin-graffiti #frame i:nth-of-type(2) { right: 40px; height: 20px; width: 5px; } .skin-graffiti #frame i:nth-of-type(3) { right: 26px; height: 46px; }
+  .skin-graffiti #frame b:nth-of-type(2) { right: 14px; top: -9px; width: 60px; height: 17px; border-radius: 9px; background: var(--fill); }
+  .skin-graffiti #body { gap: 20px; }
+  .skin-graffiti #cover { width: 98px; height: 98px; box-sizing: border-box; border: 6px solid #f3efe6; rotate: -4deg; border-radius: 1px; box-shadow: 2px 4px 9px rgba(0,0,0,.5); }
+  .skin-graffiti #title { font-family: "Sedgwick Ave Display", var(--font); font-weight: 400; font-size: 36px; line-height: 44px; color: var(--fill); padding: 0 8px 0 2px; text-shadow: 0 0 1px #fff, 2px 2px 0 rgba(0,0,0,.7), 0 0 12px rgba(0,0,0,.35); }
+  html.light .skin-graffiti #title { text-shadow: 1px 2px 0 rgba(255,255,255,.7); }
+  .skin-graffiti #artist { font-family: "Sedgwick Ave Display", var(--font); font-weight: 400; font-size: 21px; line-height: 26px; color: var(--fg); padding-right: 5px; }
+  .skin-graffiti { --muted: rgba(255,255,255,.8); } html.light .skin-graffiti { --muted: rgba(0,0,0,.72); }
+  .skin-graffiti #track { height: 6px; }
+
+  /* glitch: the name breaks and fixes itself */
+  .skin-glitch #card { width: 440px; padding: 16px; border-radius: calc(4px * var(--round)); }
+  html:not(.light) .skin-glitch #card { --card-rgb: 10,10,16; }
+  .skin-glitch #frame { background: repeating-linear-gradient(rgba(128,128,160,.13) 0 1px, transparent 1px 4px); box-shadow: inset 3px 0 0 #ff2a6d, inset -3px 0 0 #05d9e8; }
+  .skin-glitch #frame b:nth-of-type(1) { left: 0; right: 0; top: 0; height: 22px; background: linear-gradient(transparent, rgba(128,220,255,.16), transparent); animation: sweep 5s linear infinite; } @keyframes sweep { from { top: -10% } to { top: 105% } }
+  .skin-glitch #frame { overflow: hidden; }
+  .skin-glitch #cover { width: 88px; height: 88px; border-radius: 0; box-shadow: -3px 0 0 #ff2a6d, 3px 0 0 #05d9e8; }
+  .skin-glitch #cover::before { content: ""; position: absolute; inset: 0; background: inherit; opacity: 0; filter: hue-rotate(120deg) saturate(2); animation: tear 6s steps(1) infinite; }
+  .skin-glitch #title { font-size: 21px; } .skin-glitch #artist { font-size: 14px; } .skin-glitch .line { margin: -3px 0; padding: 3px 4px; }
+  .skin-glitch #titleLine { text-shadow: -1.5px 0 #ff2a6d, 1.5px 0 #05d9e8; animation: glitch 6s steps(1) infinite; }
+  .skin-glitch #card.fresh #titleLine { animation: glitch-now .9s steps(1) 1, glitch 6s steps(1) .9s infinite; }
+  .skin-glitch #card:is(.paused, .idle) #titleLine, .skin-glitch #card:is(.paused, .idle) #cover::before { animation: none; }
+  @keyframes glitch { 0%, 91%, 100% { transform: none; clip-path: none; text-shadow: -1.5px 0 #ff2a6d, 1.5px 0 #05d9e8 } 92% { transform: translateX(-6px) skewX(-14deg); clip-path: inset(0 0 52% 0); text-shadow: -5px 0 #ff2a6d, 5px 0 #05d9e8 } 94% { transform: translateX(7px); clip-path: inset(38% 0 0 0); text-shadow: 6px 0 #ff2a6d, -6px 0 #05d9e8 } 96% { transform: translateX(-3px) skewX(9deg); clip-path: inset(22% 0 30% 0); text-shadow: -4px 0 #ff2a6d, 4px 0 #05d9e8 } 98% { transform: translateX(3px); clip-path: none; text-shadow: 3px 0 #ff2a6d, -3px 0 #05d9e8 } }
+  @keyframes glitch-now { 0% { transform: translateX(-9px) skewX(-18deg); clip-path: inset(0 0 60% 0); text-shadow: -8px 0 #ff2a6d, 8px 0 #05d9e8 } 20% { transform: translateX(8px); clip-path: inset(55% 0 0 0); text-shadow: 7px 0 #ff2a6d, -7px 0 #05d9e8 } 40% { transform: translateX(-5px) skewX(12deg); clip-path: inset(20% 0 40% 0); text-shadow: -6px 0 #ff2a6d, 6px 0 #05d9e8 } 60% { transform: translateX(6px); clip-path: inset(0 0 25% 0); text-shadow: 5px 0 #ff2a6d, -5px 0 #05d9e8 } 80% { transform: translateX(-2px); clip-path: none; text-shadow: -3px 0 #ff2a6d, 3px 0 #05d9e8 } 100% { transform: none; clip-path: none; text-shadow: -1.5px 0 #ff2a6d, 1.5px 0 #05d9e8 } }
+  @keyframes tear { 0%, 91%, 100% { opacity: 0 } 92% { opacity: .9; transform: translateX(-9px); clip-path: inset(18% 0 58% 0) } 95% { opacity: .9; transform: translateX(8px); clip-path: inset(56% 0 20% 0) } 98% { opacity: 0 } }
+  .skin-glitch #track { height: 5px; border-radius: 0; } .skin-glitch #fill { border-radius: 0; box-shadow: -2px 0 0 #ff2a6d, 2px 0 0 #05d9e8; }
+
+  /* cut paper, like a zine */
+  .skin-paper #card { width: 460px; padding: 24px 26px 22px 24px; --card-rgb: 226,211,178; }
+  .skin-paper #frame b:nth-of-type(1) { inset: 3px; background: radial-gradient(circle, rgba(80,50,10,.13) 0 1px, transparent 1.4px) 0 0 / 7px 7px, rgba(var(--card-rgb), calc(var(--bga) + .15)); clip-path: polygon(0 5%, 7% 1%, 21% 4%, 38% 0, 55% 3%, 73% 0, 90% 4%, 100% 1%, 99% 26%, 100% 52%, 98.5% 78%, 100% 97%, 84% 100%, 66% 97%, 47% 100%, 29% 97%, 12% 100%, 1% 96%, 1.5% 70%, 0 44%, 1.2% 22%); }
+  .skin-paper #frame b:nth-of-type(2) { right: 14px; bottom: 12px; width: 120px; height: 84px; background: radial-gradient(circle, var(--fill) 0 2.4px, transparent 2.9px) 0 0 / 9px 9px; -webkit-mask: radial-gradient(circle at 100% 100%, #000, transparent 74%); opacity: .75; }
+  .skin-paper #frame b:nth-of-type(3) { right: 34px; top: 14px; width: 58px; height: 8px; background: repeating-linear-gradient(90deg, #17140f 0 8px, transparent 8px 13px); opacity: .7; rotate: 2deg; }
+  .skin-paper #frame i { display: none; } .skin-paper #bg { inset: 11px; clip-path: inset(0); transform: none !important; }
+  .skin-paper #body { gap: 22px; }
+  .skin-paper #cover { width: 112px; height: 112px; border-radius: 0; rotate: -3deg; box-shadow: none; clip-path: polygon(0 3%, 26% 0, 52% 3%, 79% 0, 100% 4%, 97% 30%, 100% 58%, 98% 100%, 70% 97%, 41% 100%, 13% 97%, 2% 100%, 3% 68%, 0 36%); }
+  .skin-paper #card:is(.vinyl, .circle) #cover { clip-path: none; }
+  .skin-paper #deco { display: block; position: absolute; z-index: 2; left: 26px; top: -9px; width: 62px; height: 22px; background: rgba(255,248,214,.78); box-shadow: 0 1px 3px rgba(0,0,0,.22); rotate: 5deg; clip-path: polygon(0 0, 100% 0, 97% 25%, 100% 50%, 97% 75%, 100% 100%, 0 100%, 3% 75%, 0 50%, 3% 25%); } .skin-paper #deco > * { display: none; }
+  .skin-paper #card:is(.nocover, .canvas) #deco { display: none; }
+  .skin-paper #meta { gap: 5px; }
+  .skin-paper #titleLine { rotate: -1.2deg; } .skin-paper #artistLine { rotate: .8deg; }
+  .skin-paper #title { font-family: "Alfa Slab One", var(--font); font-weight: 400; font-size: 21px; line-height: 32px; padding: 0 12px; background: #17140f; color: #fff9ea; }
+  .skin-paper #artist { font-family: "Special Elite", monospace; font-size: 15px; line-height: 25px; padding: 0 10px; background: var(--fill); color: var(--tint-ink); }
+  .skin-paper .line.marquee > span { padding-right: 24px; } .skin-paper #track { height: 6px; border-radius: 0; } .skin-paper #fill { border-radius: 0; }
+
+  /* Y2K: chrome and sparkles */
+  .skin-y2k #card { width: 440px; padding: 17px 20px 17px 18px; border-radius: calc(32px * var(--round)); --card-rgb: 188,199,222; }
+  .skin-y2k #frame { overflow: hidden; background: linear-gradient(180deg, rgba(255,255,255,.95) 0, rgba(255,255,255,.45) 26%, rgba(40,52,96,.22) 49%, rgba(255,255,255,.62) 51%, rgba(255,255,255,.15) 76%, rgba(40,52,96,.32) 100%); box-shadow: inset 0 0 0 2px rgba(255,255,255,.95), inset 0 0 0 4px rgba(60,72,120,.38), inset 0 0 0 5px rgba(255,255,255,.7); }
+  .skin-y2k #frame b:nth-of-type(1) { top: -20%; bottom: -20%; left: 0; width: 60px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent); animation: shine 6s ease-in-out infinite; } @keyframes shine { 0%, 55% { transform: translateX(-140px) rotate(18deg) } 85%, 100% { transform: translateX(560px) rotate(18deg) } }
+  .skin-y2k #frame i { width: 26px; height: 26px; background: #fff; clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%); animation: twinkle 2.6s ease-in-out infinite; } @keyframes twinkle { 0%, 100% { transform: scale(.4) } 50% { transform: scale(1) } }
+  .skin-y2k #frame i:nth-of-type(1) { right: 22px; top: 8px; background: var(--fill); } .skin-y2k #frame i:nth-of-type(2) { right: 52px; top: 20px; width: 15px; height: 15px; animation-delay: .8s; background: var(--fill); } .skin-y2k #frame i:nth-of-type(3) { left: 94px; top: 8px; z-index: 3; animation-delay: 1.5s; }
+  .skin-y2k #body { gap: 17px; }
+  .skin-y2k #cover { width: 86px; height: 86px; border-radius: calc(24px * var(--round)); box-shadow: 0 0 0 3px #f4f7ff, 0 0 0 5px rgba(60,72,120,.6), 0 5px 12px rgba(30,40,80,.4); }
+  .skin-y2k #cover::before { content: ""; position: absolute; z-index: 1; left: 5%; right: 5%; top: 4%; height: 42%; border-radius: inherit; background: linear-gradient(rgba(255,255,255,.62), rgba(255,255,255,.05)); }
+  .skin-y2k #title { font-family: Audiowide, var(--font); font-weight: 400; font-size: 19px; line-height: 25px; } .skin-y2k #artist { font-size: 14px; font-weight: 600; }
+  html.light .skin-y2k { --muted: rgba(20,26,56,.78); --track: rgba(20,26,56,.2); --fg: #161c3c; } html.light .skin-y2k #titleLine { text-shadow: 0 1px 0 rgba(255,255,255,.9); }
+  .skin-y2k #track { height: 8px; border-radius: 8px; box-shadow: inset 0 1px 3px rgba(20,26,56,.35); } .skin-y2k #fill { border-radius: 8px; box-shadow: inset 0 3px 2px rgba(255,255,255,.55); }
+
+  /* circle: the name goes around the cover. What doesn't fit there stays below */
+  #ring { display: none; position: absolute; left: 0; top: 0; width: 320px; height: 320px; pointer-events: none; }
+  .skin-ring #ring { display: block; }
+  #ring svg { display: block; width: 320px; height: 320px; overflow: visible; animation: spin 26s linear infinite; } #card.paused #ring svg { animation-play-state: paused; }
+  #ring text { fill: var(--fg); font-family: var(--font); font-weight: 700; } body.upper #ring text { text-transform: uppercase; } body.outline #ring text { paint-order: stroke; stroke: #000; stroke-width: 3px; }
+  .skin-ring #card { width: 320px; overflow: visible; }
+  .skin-ring #body { flex-direction: column; gap: 0; min-height: 320px; padding-top: 62px; box-sizing: border-box; }
+  .skin-ring #frame b:nth-of-type(1) { left: 0; top: 0; width: 320px; height: 320px; border-radius: 50%; background: rgba(var(--card-rgb), var(--bga)); }
+  .skin-ring #frame b:nth-of-type(2) { left: 51px; top: 51px; width: 218px; height: 218px; border-radius: 50%; background: conic-gradient(var(--fill) calc(360deg * var(--p, 0)), var(--track) 0); -webkit-mask: radial-gradient(closest-side, transparent 104px, #000 105px); }
+  .skin-ring #card:is(.noprogress, .idle) #frame b:nth-of-type(2) { display: none; }
+  body.border.skin-ring #frame b:nth-of-type(1) { box-shadow: inset 0 0 0 1px var(--border-c); }
+  .skin-ring #bg { inset: 0 0 auto; height: 320px; clip-path: circle(50%); transform: none !important; }
+  .skin-ring #cover { width: 196px; height: 196px; border-radius: 50% !important; box-shadow: none; }
+  .skin-ring #bars { position: absolute; z-index: 3; left: 50%; top: 228px; margin-left: -18px; height: 18px; gap: 4px; } .skin-ring #bars i { width: 4px; background: #fff; box-shadow: 0 0 4px rgba(0,0,0,.7); }
+  .skin-ring #card:is(.nocover, .canvas) #bars i { background: var(--fill); box-shadow: none; }
+  .skin-ring :is(#titleLine, #artistLine, #progress) { display: none !important; }
+  .skin-ring #meta { flex: none; box-sizing: border-box; max-width: 100%; margin-top: 74px; padding: 7px 16px; text-align: center; background: rgba(var(--card-rgb), var(--bga)); border-radius: calc(16px * var(--round)); }
+  .skin-ring #card.nocover #meta, .skin-ring #card.canvas #meta { margin-top: 270px; }
+  .skin-ring #card:not(.has-label):not(.show-album):not(.show-next):not(.show-source):not(.has-brand) #meta { display: none; }
+  .skin-ring #lyr { margin-top: 10px; padding: 8px 14px; background: rgba(var(--card-rgb), var(--bga)); border-radius: calc(16px * var(--round)); }
+
+  /* slim: a strip standing on its side, for a corner. The card is laid out lying down and turned */
+  .skin-slim #stage { width: var(--sh, 66px); height: 400px; }
+  .skin-slim #card { width: 400px; min-height: 66px; padding: 8px 16px 8px 8px; left: calc((var(--sh, 66px) - 400px) / 2); top: calc((400px - var(--sh, 66px)) / 2); rotate: 90deg; border-radius: calc(22px * var(--round)); justify-content: center; }
+  .skin-slim #body { position: static; }
+  .skin-slim #cover { width: 50px; height: 50px; rotate: -90deg; border-radius: calc(15px * var(--round)); }
+  .skin-slim #meta { gap: 0; } .skin-slim #title { font-size: 17px; line-height: 23px; } .skin-slim #artist { font-size: 13px; line-height: 17px; }
+  .skin-slim #progress { position: absolute; left: 20px; right: 20px; bottom: 0; margin: 0; } .skin-slim #track { height: 3px; } .skin-slim :is(#cur, #dur) { display: none; }
+
+  /* cover only: the name shows up for each new song and leaves */
+  .skin-solo #card { width: 290px; border-radius: calc(24px * var(--round)); }
+  .skin-solo #body { display: block; }
+  .skin-solo #cover { width: 290px; height: 290px; border-radius: 0; box-shadow: none; }
+  .skin-solo #card:is(.vinyl, .circle) { background: none; box-shadow: none; overflow: visible; } .skin-solo #card:is(.vinyl, .circle) :is(#bg, #glow) { display: none; }
+  .skin-solo #card.nocover #body, .skin-solo #card.canvas #body { height: 150px; }
+  .skin-solo #meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 18px 16px; color: #fff; --muted: rgba(255,255,255,.8); --track: rgba(255,255,255,.26); background: linear-gradient(to top, rgba(0,0,0,.9), rgba(0,0,0,.55) 55%, transparent); opacity: 0; transform: translateY(14px); transition: opacity .6s, transform .6s cubic-bezier(.2,.8,.2,1); }
+  .skin-solo #card:is(.vinyl, .circle) #meta { border-radius: 18px; background: rgba(0,0,0,.72); padding: 14px 18px; }
+  .skin-solo #card:is(.open, .idle, .nocover, .canvas) #meta { opacity: 1; transform: none; }
+  .skin-solo #title { font-size: 21px; } .skin-solo #artist { font-size: 15px; }
+  .skin-solo #lyr { margin: 12px 14px 14px; }
+
+  /* two big lines, to read from far away */
+  .skin-big #card { width: 732px; padding: 20px 28px 20px 20px; border-radius: calc(20px * var(--round)); }
+  .skin-big #body { gap: 24px; }
+  .skin-big #cover { width: 134px; height: 134px; border-radius: calc(14px * var(--round)); }
+  .skin-big #meta { gap: 2px; }
+  .skin-big #title { font-size: 54px; line-height: 64px; font-weight: 800; } .skin-big #artist { font-size: 36px; line-height: 44px; font-weight: 600; }
+  .skin-big :is(#label, #albumLine, #nextLine, #sourceLine, #brandLine) { font-size: 20px; line-height: 26px; } .skin-big #brandLogo { height: 26px; }
+  .skin-big #progress { font-size: 18px; gap: 12px; } .skin-big #track { height: 7px; } .skin-big #bars { height: 24px; gap: 4px; } .skin-big #bars i { width: 6px; }
+  .skin-big #lyr { --ly: 32px; } .skin-big #lyNext { font-size: 22px; }
+
   /* ---------- pieces moved by the user ---------- */
   #card.free-bars #bars { position: absolute; left: 0; top: 0; right: auto; }
   #card.free-bars.bars-line.idle #bars { visibility: hidden; }
@@ -392,14 +701,18 @@
   <div id="halo"></div>
   <div id="card">
     <div id="bg"></div><div id="glow"></div>
+    <div id="frame"><b></b><b></b><b></b><i></i><i></i><i></i></div>
     <div class="chrome mac"><i></i><i></i><i></i><b id="macTitle">Tocando agora</b></div>
     <div class="chrome sh"><b>$</b> now-playing --watch</div>
     <div class="chrome dc" id="dcHead">Ouvindo música</div>
     <div class="chrome tk" id="tkLabel">Tocando agora</div>
     <div class="chrome tick"><b id="tickLabel">Tocando agora</b><i></i></div>
+    <div class="chrome cam"><b></b><i></i><i></i></div>
+    <div class="chrome tb"><i></i><b id="tbLabel">Tocando agora</b><u></u></div>
     <div id="body">
       <div id="deco"><b></b><i></i><i></i></div>
       <div id="cover"><div id="pauseIco"><i></i><i></i></div></div>
+      <div id="ring"><svg viewBox="0 0 320 320"><path id="ringPath" fill="none" d="M160 37a123 123 0 1 1-.01 0"/><text><textPath href="#ringPath"></textPath></text></svg></div>
       <div id="meta">
         <div id="label"></div>
         <div class="line" id="titleLine"><span id="title">—</span></div>
@@ -427,10 +740,16 @@
   const $ = id => document.getElementById(id);
   const card = $('card'), cover = $('cover'), glow = $('glow'), bg = $('bg');
   const root = document.documentElement;
-  const BARS = [...document.querySelectorAll('#bars i')];
-  const BARS_IN_BODY = { pill: 1, ticker: 1, spotlight: 1, lyrics: 1, island: 1 };
-  const LYRICS_IN_LINE = { pill: 30, ticker: 40, island: 34, ticket: 34 };  // letters that fit; longer lines come in parts
-  const OWN_THEME = { polaroid: 'light', island: 'dark', neon: 'dark' };
+  let BARS = [...document.querySelectorAll('#bars i')];
+  const BARS_IN_BODY = { pill: 1, ticker: 1, spotlight: 1, lyrics: 1, island: 1, jukebox: 1, wave: 1, ring: 1, slim: 1 };
+  const LYRICS_IN_LINE = { pill: 30, ticker: 40, island: 34, ticket: 34, radio: 30, handheld: 18, toast: 34, car: 34, led: 34, slim: 34 };  // letters that fit; longer lines come in parts
+  const OWN_THEME = { polaroid: 'light', island: 'dark', neon: 'dark', radio: 'dark', instant: 'light', handheld: 'light', led: 'dark', manga: 'light', paper: 'light', y2k: 'light' };
+  // the color these looks start with, while the person hasn't picked one (the panel saves a picked white as #fffffe)
+  const OWN_TINT = { radio: '#ffb648', tape: '#ff8a3d', jukebox: '#ff5a36', instant: '#ff7a59', handheld: '#ff6b57', car: '#4cc3ff', led: '#ffa21f', manga: '#ffd21f', graffiti: '#ff4f9a', paper: '#ff6a3d', y2k: '#7657ff' };
+  const ON_DARK = { spotlight: 1, solo: 1, car: 1, radio: 1 };  // the text sits on something dark even in the light theme
+  const RUNS = { radio: 45, led: 90 };  // the name always runs: pixels per second
+  const USES_P = { player: 1, radio: 1, car: 1, ring: 1 };  // drawings that follow the song's progress
+  const WAVE = 45;
   // Widget language (chosen per profile in the panel). Custom texts typed by the user win.
   const STR = {
     pt: { nowPlaying: 'Tocando agora', listening: 'Ouvindo {app}', notListening: 'Sem música', upNext: 'A seguir',
@@ -453,7 +772,17 @@
   let S = null, D = null, sv = -1, version = '', lastKey = '', lastArt = null, base = null;
   let shown = false, obsVisible = true, outTimer = null, hideTimer = null, changeTimer = null;
   let levelSrc = null, level = 0;
-  const barH = BARS.map(() => .25), barTxt = [];
+  let barH = BARS.map(() => .25), barTxt = [];
+  function setBars(n) {
+    if (BARS.length === n) return;
+    $('bars').replaceChildren(...Array.from({ length: n }, (_, i) => {
+      const b = document.createElement('i');
+      if (n > 5) { const k = i / (n - 1); b.style.animationDelay = -((i * 7) % 11) / 10 + 's'; b.style.setProperty('--h', (.35 + .65 * Math.sin(Math.PI * k) * (.55 + .45 * Math.abs(Math.sin(i * 1.7)))).toFixed(2)); }
+      return b;
+    }));
+    BARS = [...$('bars').children]; barH = BARS.map(() => .1); barTxt = []; waveAt = -1;
+  }
+  let waveAt = -1, shownP = '';
   let fillW = '', frameAt = 0, asleep = false;
 
   const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -464,8 +793,8 @@
   }
 
   function applyTint() {
-    const t = (S.magicColors && D && D.color) ? D.color : (S.tint || '#ffffff');
-    const fill = (root.classList.contains('light') && lum(t) > .8) ? '#141414' : t;  // white on a light card would vanish
+    const t = (S.magicColors && D && D.color) ? D.color : (S.tint && S.tint !== '#ffffff' ? S.tint : OWN_TINT[S.skin] || '#ffffff');
+    const fill = (root.classList.contains('light') && !ON_DARK[S.skin] && lum(t) > .8) ? '#141414' : t;  // white on a light card would vanish
     root.style.setProperty('--tint', t);
     root.style.setProperty('--fill', fill);
     root.style.setProperty('--tint-ink', lum(fill) > .45 ? '#111' : '#fff');
@@ -489,9 +818,12 @@
     root.style.setProperty('--bga', s.bga ?? .85);
     const fam = s.font || 'Poppins';
     root.style.setProperty('--font', `"${fam}", Inter, system-ui, "Segoe UI", sans-serif`);
-    $('fontlink').href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(fam).replace(/%20/g, '+') + ':wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600' + ({ polaroid: '&family=Caveat:wght@500;700', pixel: '&family=Press+Start+2P' }[s.skin] || '') + '&display=swap';
-    root.style.setProperty('--in', (s.reveal || 'fade') + '-in');
-    root.style.setProperty('--out', (s.exit || 'fade') + '-out');
+    $('fontlink').href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(fam).replace(/%20/g, '+') + ':wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600' + ({ polaroid: '&family=Caveat:wght@500;700', pixel: '&family=Press+Start+2P', instant: '&family=Gochi+Hand', handheld: '&family=Press+Start+2P', car: '&family=VT323', manga: '&family=Bangers', graffiti: '&family=Sedgwick+Ave+Display', paper: '&family=Alfa+Slab+One&family=Special+Elite', y2k: '&family=Audiowide' }[s.skin] || '') + '&display=swap';
+    // the slim card is turned: left on the screen is its bottom
+    const way = a => s.skin === 'slim' ? { 'slide-left': 'slide-bottom', 'slide-right': 'slide-top', 'slide-top': 'slide-left', 'slide-bottom': 'slide-right' }[a] || a : a;
+    root.style.setProperty('--in', way(s.reveal || 'fade') + '-in');
+    root.style.setProperty('--out', way(s.exit || 'fade') + '-out');
+    setBars(s.skin === 'wave' ? WAVE : 5);
     const cl = card.classList;
     cl.toggle('glow', !!s.coverGlow && s.cover !== 'canvas');
     cl.toggle('blur', !!s.coverBlur);
@@ -511,7 +843,7 @@
     root.lang = { pt: 'pt-BR', en: 'en', es: 'es' }[s.lang] || 'pt-BR';
     $('label').textContent = (s.label || '').trim();
     $('tkLabel').textContent = (s.label || '').trim() || L().nowPlaying;
-    $('tickLabel').textContent = $('tkLabel').textContent;
+    $('tickLabel').textContent = $('tbLabel').textContent = $('tkLabel').textContent;
     $('macTitle').textContent = L().nowPlaying;
     (BARS_IN_BODY[s.skin] ? $('body') : $('progress')).appendChild($('bars'));
     const inLine = !!LYRICS_IN_LINE[s.skin];
@@ -532,7 +864,7 @@
   // The server sends only the rises; each one plays a short fall drawn by the compositor (opacity and scale only),
   // so nothing is repainted and no script runs between beats.
   let beatSrc = null, beatFake = null, pulses = [];
-  const COVER_STILL = { cassette: 1 };  // the cover is the label under the reels
+  const COVER_STILL = { cassette: 1, tape: 1 };  // the cover is the label under the reels
   const CALM = matchMedia('(prefers-reduced-motion: reduce)');  // the person asked Windows for less motion
   CALM.addEventListener && CALM.addEventListener('change', () => setupBeat());
   function setupBeat() {
@@ -567,7 +899,7 @@
     if (!(S && S.beat)) return;
     const w = card.offsetWidth, h = card.offsetHeight; if (!w) return;
     const look = getComputedStyle(card), r = Math.min(parseFloat(look.borderTopRightRadius) || 0, w / 2, h / 2);
-    Object.assign($('halo').style, { left: card.offsetLeft + 'px', top: card.offsetTop + 'px', width: w + 'px', height: h + 'px', borderRadius: r + 'px', rotate: look.rotate });
+    Object.assign($('halo').style, { left: card.offsetLeft + 'px', top: card.offsetTop + 'px', width: w + 'px', height: h + 'px', borderRadius: S.skin === 'jukebox' ? look.borderRadius : r + 'px', rotate: look.rotate });
   }
 
   new ResizeObserver(followCard).observe(card);
@@ -583,8 +915,15 @@
   }
 
   function fitMarquee(lineId, textId) {
-    const line = $(lineId), span = $(textId);
-    line.classList.remove('marquee');
+    const line = $(lineId), span = $(textId), speed = lineId === 'titleLine' && S && !edit && D && D.status === 'playing' && RUNS[S.skin];
+    line.classList.remove('marquee', 'run');
+    if (speed && line.clientWidth) {
+      line.style.setProperty('--box', line.clientWidth + 'px');
+      const all = line.clientWidth + span.offsetWidth, dur = Math.max(4, all / speed);
+      line.style.setProperty('--dur', dur + 's'); line.style.setProperty('--ahead', -dur * line.clientWidth / all + 's');
+      line.classList.add('run');
+      return;
+    }
     if (span.scrollWidth > line.clientWidth + 2) {
       line.style.setProperty('--box', line.clientWidth + 'px');
       line.style.setProperty('--dur', Math.max(8, span.scrollWidth / 30) + 's');
@@ -592,12 +931,32 @@
     }
   }
   function fitPreview() {
+    if (S && S.skin === 'slim' && card.offsetHeight) root.style.setProperty('--sh', card.offsetHeight + 'px');  // turned: its height is the width it takes
     if (!(PREVIEW || (S && S.skin === 'vertical')) || !card.offsetHeight) return;
-    const k = (S && S.scale) || 1;
-    root.style.setProperty('--fit', Math.min(edit ? Math.max(1, 1.7 / k) : 1, (innerHeight - (PREVIEW ? 76 : 48)) / (card.offsetHeight * k), (innerWidth - 48) / (card.offsetWidth * k)));
+    const k = (S && S.scale) || 1, [w, h] = S && S.skin === 'slim' ? [card.offsetHeight, card.offsetWidth] : [card.offsetWidth, card.offsetHeight];
+    root.style.setProperty('--fit', Math.min(edit ? Math.max(1, 1.7 / k) : 1, (innerHeight - (PREVIEW ? 76 : 48)) / (h * k), (innerWidth - 48) / (w * k)));
   }
   new ResizeObserver(() => { fitPreview(); if (placed || edit) requestAnimationFrame(fitAll); }).observe(card); addEventListener('resize', () => { fitPreview(); if (edit) drawPieces(); followCard(); });
-  const fitAll = () => { fitPreview(); place(); if (edit) drawPieces(); fitMarquee('titleLine', 'title'); fitMarquee('artistLine', 'artist'); fitMarquee('nextLine', 'next'); if (lyLine !== null) fitLyrics(); followCard(); };
+  const fitAll = () => { fitPreview(); place(); if (edit) drawPieces(); fitMarquee('titleLine', 'title'); fitMarquee('artistLine', 'artist'); fitMarquee('nextLine', 'next'); drawRing(); if (lyLine !== null) fitLyrics(); followCard(); };
+
+  // Circle: title and artist repeat until they close the turn; a long name gets smaller, then is cut
+  let ringOf = '';
+  function drawRing() {
+    if (!S || S.skin !== 'ring' || !card.offsetWidth) return;
+    const name = [$('title').textContent, $('artist').textContent].filter(Boolean).join(' – '), of = [name, S.font, S.uppercase, document.fonts.status].join('|');
+    if (of === ringOf) return;
+    ringOf = of;
+    const text = $('ring').querySelector('text'), path = text.firstElementChild, turn = 2 * Math.PI * 123, gap = '\u2002•\u2002';
+    const size = (t, px) => { text.style.fontSize = px + 'px'; path.removeAttribute('textLength'); path.textContent = t.replace(/ /g, '\u00a0'); return path.getComputedTextLength() || 1; };
+    text.style.fontSize = '';
+    let px = 23, one = name + gap;
+    // measured off the circle: what doesn't fit on a path isn't counted
+    const wide = t => { const c = drawRing.c || (drawRing.c = document.createElement('canvas').getContext('2d')); c.font = `700 100px "${S.font || 'Poppins'}", Inter, "Segoe UI", sans-serif`; return c.measureText(S.uppercase ? t.toUpperCase() : t).width / 100; };
+    if (wide(one) * px > turn) px = Math.max(16, turn / wide(one));
+    if (wide(one) * px > turn) { let n = name; while (n.length > 4 && wide(n + '…' + gap) * px > turn) n = n.slice(0, -1); one = n.trim() + '…' + gap; }
+    size(one.repeat(Math.max(1, Math.floor(turn / (wide(one) * px)))), px);
+    path.setAttribute('textLength', (turn - 1).toFixed(1));
+  }
 
   // Island: opens for a new song, and stays open while there are lyrics
   let islandTimer = null;
@@ -612,7 +971,7 @@
   // A skin nobody edited never gets here: place() returns at once.
   let moved = {}, placed = false, edit = null;
   const PARTS = {
-    cover: () => [cover, $('deco')],
+    cover: () => S.skin === 'ring' ? [cover, $('ring')] : [cover, $('deco')],
     text: () => [...$('meta').children].filter(e => e.id !== 'progress' && e.id !== 'bars'),
     bar: () => [$('progress')],
     sound: () => [$('bars')],
@@ -651,6 +1010,7 @@
     return r;
   }
   const EDGE = 10;
+  const turned = (x, y) => S.skin === 'slim' ? [y, -x] : [x, y];  // a move on the screen, on the card's own axes
   function least(k) {  // the narrowest a wide piece gets: its times and sound bars still fit
     const fixed = k === 'bar' ? [...$('progress').children].filter(e => e.id !== 'track' && getComputedStyle(e).position !== 'absolute') : [];
     return Math.min(room().w, fixed.reduce((n, e) => n + (e.offsetWidth ? e.offsetWidth + 16 : 0), 40));
@@ -703,7 +1063,7 @@
     if (!els.length) return null;
     const b = around(els), full = Math.max(...els.map(e => {
       if (e.id === 'lyr') return $('lyNow').firstChild.offsetWidth;
-      if (e.classList.contains('line')) { e.classList.remove('marquee'); return e.firstChild.offsetWidth; }
+      if (e.classList.contains('line')) { e.classList.remove('marquee', 'run'); return e.firstChild.offsetWidth; }
       const old = e.style.width; e.style.width = 'max-content'; const w = e.offsetWidth; e.style.width = old; return w;
     }));
     const r = placedText(), w = Math.min(full, r ? r.w : b.w), a = getComputedStyle(els[0]).textAlign;
@@ -807,7 +1167,7 @@
       if (k === 'text') { const t = moved.text; if (t && t.a === 'r') r0.x = edit.r[k].x + edit.r[k].w - r0.w; else if (t && t.a === 'c') r0.x = edit.r[k].x + edit.r[k].w / 2 - r0.w / 2; }
       let went = false;
       const go = ev => {
-        const dx = (ev.clientX - e.clientX) / k0, dy = (ev.clientY - e.clientY) / k0;
+        const [dx, dy] = turned((ev.clientX - e.clientX) / k0, (ev.clientY - e.clientY) / k0);
         if (!edit || (!went && Math.hypot(dx, dy) * k0 < 3)) return;
         went = true; box.classList.add('busy'); drag(k, r0, dx, dy, mode, 6 / k0);
       };
@@ -827,7 +1187,7 @@
     if (!d || !el || !el.classList.contains('piece')) return;
     e.preventDefault();
     const n = e.shiftKey ? 10 : 1, k = el.dataset.k;
-    drag(k, { ...edit.r[k] }, d[0] * n, d[1] * n, '', 0);
+    drag(k, { ...edit.r[k] }, ...turned(d[0] * n, d[1] * n), '', 0);
     tellLayout();
   }
   function stopEdit() {
@@ -998,7 +1358,9 @@
     if (!S) return;
     const idle = !d.active;
     card.classList.toggle('idle', idle);
-    card.classList.toggle('paused', !idle && d.status === 'paused');
+    const paused = !idle && d.status === 'paused';
+    if (RUNS[S.skin] && paused !== card.classList.contains('paused')) requestAnimationFrame(fitAll);  // paused, the name stands still
+    card.classList.toggle('paused', paused);
     card.classList.toggle('anim-bars', !levelSrc || !!d.demo);
     applyTint();
 
@@ -1011,6 +1373,7 @@
       $('artist').textContent = idle ? (S.idleArtist || L().idleArtist) : (d.artist || '');
       $('dcHead').textContent = idle ? L().notListening : L().listening.replace('{app}', appName(d.app));
       if (idle) { setArt(S.hasIdleCover ? '/idle-cover?v=' + sv : ''); lastArt = null; }
+      card.classList.remove('fresh'); void card.offsetWidth; card.classList.add('fresh');
       openIsland();
       requestAnimationFrame(fitAll);
     }
@@ -1041,11 +1404,18 @@
       if (S && S.remaining && base.dur) put($('dur'), '-' + fmt(base.dur - pos));
       const w = base.dur ? (100 * pos / base.dur).toFixed(1) + '%' : '0%';
       if (w !== fillW) $('fill').style.width = fillW = w;
+      if (S && USES_P[S.skin]) { const p = base.dur ? (pos / base.dur).toFixed(3) : '0'; if (p !== shownP) card.style.setProperty('--p', shownP = p); }
+      if (BARS.length > 5) { const n = base.dur ? Math.round(BARS.length * pos / base.dur) : 0; if (n !== waveAt) { waveAt = n; BARS.forEach((b, i) => b.classList.toggle('done', i < n)); } }
       if (LY.lines.length) lyricsAt(D.demo ? performance.now() / 1000 % 9 : pos - (S.lyricsShift || 0) + .12);
     }
     if (levelSrc && shown && D && !D.demo) {  // bars follow the real audio level
       const t = now / 1000;
-      BARS.forEach((b, i) => {
+      if (BARS.length > 5) BARS.forEach((b, i) => {  // the wave: taller in the middle, drawn without layout
+        const k = .5 + .5 * Math.sin(t * (4.1 + i % 7 * .9) + i * 2.3), top = .45 + .55 * Math.sin(Math.PI * i / (BARS.length - 1));
+        barH[i] += (Math.max(.08, Math.min(1, level * top * (.4 + .8 * k))) - barH[i]) * .35;
+        const h = barH[i].toFixed(2);
+        if (h !== barTxt[i]) b.style.transform = `scaleY(${barTxt[i] = h})`;
+      }); else BARS.forEach((b, i) => {
         const wobble = .5 + .5 * Math.sin(t * (5.3 + i * 1.7) + i * 1.9);
         const target = Math.max(.18, Math.min(1, level * (.45 + .75 * wobble)));
         barH[i] += (target - barH[i]) * .35;

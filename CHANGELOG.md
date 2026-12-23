@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.12.0 (2026-12-23)
+
+- 20 new layouts: turntable, radio, tape player, jukebox, developing photo, lock screen, handheld, notification, car stereo, LED sign, sound wave, anime, graffiti, glitch, cutout, Y2K, circle, slim, cover only and big text.
+- Layouts are now in five groups, so it is easier to find one.
+- Poster layout: the bar shows again with the light theme.
+
 ## 1.11.1 (2026-12-23)
 
 - When nothing is playing, the panel now says right away that the card is hidden in OBS and that what you see is an example.
