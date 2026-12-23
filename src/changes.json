@@ -1,20 +1,12 @@
 {
  "en": [
-  "Visual editor: drag the pieces of the card where you want them, and make the bar longer or shorter.",
-  "New Vertical layout, tall and narrow, for the side of the screen or a phone live. Now there are 20 layouts.",
-  "Pulse with the beat: the cover and the glow move with the bass of the song.",
-  "Hidden songs: the cover of a hidden song can't show up for a moment on the next one.",
-  "The live summary no longer loses songs when the card is in another scene for up to 10 minutes.",
-  "Only when the song changes: the card leaves right away when you choose it, and stays out after an update.",
-  "Uninstalling tries again by itself when Windows is holding a file."
+  "When nothing is playing, the panel now says right away that the card is hidden in OBS and that what you see is an example.",
+  "The card in the panel is always fully visible, also with the song paused.",
+  "The example no longer shows a real song's name."
  ],
  "pt": [
-  "Editor de visual: arraste as peças do cartão para onde quiser e estique ou encurte a barra.",
-  "Modelo novo Vertical, alto e estreito, para o canto da tela ou live no celular. Agora são 20 modelos.",
-  "Pulsar com a batida: a capa e a luz se mexem com o grave da música.",
-  "Músicas escondidas: a capa de uma música escondida não aparece mais por um instante na música seguinte.",
-  "O resumo da live não perde mais músicas quando o cartão fica em outra cena por até 10 minutos.",
-  "Só quando a música troca: o cartão sai na hora em que você escolhe isso, e não volta depois de uma atualização.",
-  "Desinstalar tenta de novo sozinho quando o Windows está segurando um arquivo."
+  "Quando nada está tocando, o painel agora diz de cara que o cartão está escondido no OBS e que aquilo é um exemplo.",
+  "O cartão no painel fica sempre bem visível, também com a música pausada.",
+  "O exemplo não usa mais o nome de uma música de verdade."
  ]
 }

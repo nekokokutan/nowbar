@@ -30,7 +30,7 @@ import ed25519
 
 # Windows tools by full path: never a file with the same name next to the .exe
 SYS32 = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32")
-VERSION = "1.11.0"
+VERSION = "1.11.1"
 MANIFEST = os.environ.get("NPW_UPDATE_MANIFEST") or "https://raw.githubusercontent.com/nekokokutan/ae-plugins/main/version.json"
 REPO = "https://github.com/nekokokutan/nowbar"
 RELEASES = REPO + "/releases/latest"
@@ -198,6 +198,17 @@ def cleanup():
     if getattr(sys, "frozen", False):
         _discard(sys.executable + ".old")
         _discard(os.path.join(os.path.dirname(sys.executable), "Nowbar.update.tmp"))
+    # Installers the setup downloaded into %TEMP% (installer.download): they stay there after installing.
+    # Only folders older than an hour, so a setup still running is never touched.
+    import glob
+    import shutil
+    import tempfile
+    for d in glob.glob(os.path.join(tempfile.gettempdir(), "nowbar-setup-*")):
+        try:
+            if time.time() - os.path.getmtime(d) > 3600:
+                shutil.rmtree(d, ignore_errors=True)
+        except OSError:
+            pass
 
 
 def refresh():

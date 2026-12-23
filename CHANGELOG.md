@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.1 (2026-12-23)
+
+- When nothing is playing, the panel now says right away that the card is hidden in OBS and that what you see is an example.
+- The card in the panel is always fully visible, also with the song paused.
+- The example no longer shows a real song's name.
+
 ## 1.11.0 (2026-12-23)
 
 - Visual editor: drag the pieces of the card where you want them, and make the bar longer or shorter.

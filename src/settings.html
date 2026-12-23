@@ -84,7 +84,13 @@
   button.pill:hover { background: rgba(70,67,73,.92); }
   button.pill:active { background: rgba(92,88,96,.92); }
   button.pill { flex: none; }
-  #chipText { pointer-events: none; margin-right: auto; }
+  /* what the card is doing in OBS: yellow while the audience doesn't see it */
+  #chip { align-items: flex-end; }
+  #chipText { margin-right: auto; display: flex; align-items: center; gap: 9px; height: auto; min-height: 28px; line-height: 15px; }
+  #chipText svg { width: 18px; height: 18px; flex: none; } #chipText b { display: block; font-weight: 600; } #chipText div { min-width: 0; padding: 5px 0; }
+  #chipText span { display: block; font-size: 11px; line-height: 14px; } #chipText span:empty, #chipText .cut, #chipText.edit-hint svg, #chipText.edit-hint b { display: none; }
+  #chipText.edit-hint span { font-size: 12px; line-height: 18px; }
+  #chipText.off { background: #ffd05c; color: #241a00; box-shadow: 0 2px 10px rgba(0,0,0,.35); } #chipText.off .cut { display: inline; }
   #chip .edit, body.editing #chip .look { display: none; } body.editing #chip .edit { display: block; }
   #chip .edit.main { background: var(--acc); font-weight: 600; } #chip .edit.main:hover { background: var(--acc-hi); } #chip button:disabled { opacity: .45; pointer-events: none; }
   body.editing #stage { box-shadow: inset 0 0 0 2px var(--acc-hi); }
@@ -343,7 +349,7 @@
   </div>
   <div id="stage">
     <iframe id="preview" tabindex="-1" aria-label="Nowbar"></iframe>
-    <div id="chip"><span class="pill one" id="chipText"></span><button class="pill look" id="replay" data-t="chip.replay" data-tt="chip.replayTip"></button><button class="pill look" id="move" data-t="edit.move"></button><button class="pill edit" id="moveStd"></button><button class="pill edit main" id="moveOk" data-t="edit.ok"></button></div>
+    <div id="chip"><div class="pill" id="chipText" role="status"><svg class="ic" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="2.800"/><path class="cut" d="M4 4l16 16"/></svg><div><b></b><span></span></div></div><button class="pill look" id="replay" data-t="chip.replay" data-tt="chip.replayTip"></button><button class="pill look" id="move" data-t="edit.move"></button><button class="pill edit" id="moveStd"></button><button class="pill edit main" id="moveOk" data-t="edit.ok"></button></div>
   </div>
   <div id="divider" data-tt="divider"></div>
   <div id="form">
@@ -624,9 +630,9 @@
       'mk.sample': 'Nome da música', 'mk.sampleA': 'Artista', 'mk.noApps': 'Os programas aparecem aqui depois de tocar uma música.',
       'h.live': 'Depois da live', 'live.row': 'Resumo da live', 'live.pill': 'Resumo da live', 'live.kept': 'O resumo fica guardado na aba Música', 'live.none': 'Aparece aqui quando uma live ou gravação no OBS terminar.', 'live.on': 'Contando as músicas desta live.', 'live.mute': 'O OBS não conta ao Nowbar quando você está ao vivo. Na fonte do OBS, em Permissões da página, escolha “Acesso de leitura às informações de status do OBS”.',
       'live.last': 'Última: {d}, {n}', 'live.t': 'Resumo da live', 'live.tRec': 'Resumo da gravação', 'live.when': '{d}, das {a} às {b}', 'live.music': 'de música', 'live.count': 'músicas diferentes', 'live.top': 'Mais tocadas', 'live.top5': 'As 5 mais tocadas', 'live.songs': '{n} músicas', 'live.song1': '1 música', 'live.hid': 'Outras {n} tocadas estavam escondidas. O nome delas não foi guardado.', 'live.hid1': 'Outra tocada estava escondida. O nome dela não foi guardado.', 'live.less': 'menos de 1 min', 'live.delT': 'Apagar este resumo?', 'live.delD': 'Não dá para trazer de volta.',
-      'vis.playing': 'No OBS: aparecendo', 'vis.paused-shown': 'No OBS: aparecendo, pausado', 'vis.paused-wait': 'Pausado: some do OBS em {n} s',
-      'vis.paused-hidden': 'Pausado: escondido no OBS', 'vis.idle-hidden': 'Nada tocando: escondido no OBS', 'vis.idle-shown': 'Nada tocando: mostrando o texto de espera',
-      'vis.change': 'Música nova: na tela por {n} s', 'vis.change-hidden': 'Escondido até a música mudar', 'vis.demo': 'Exemplo. No OBS, aparece quando uma música tocar',
+      'air.on': 'Aparecendo no OBS', 'air.off': 'Escondido no OBS', 'vis.playing': '', 'vis.paused-shown': 'Música pausada.', 'vis.paused-wait': 'Pausada: some em {n} s.',
+      'vis.paused-hidden': 'Música pausada. Volta no play.', 'vis.change': 'Música nova: some em {n} s.', 'vis.change-hidden': 'Volta quando a música trocar.',
+      'vis.demo': 'Nada tocando. Isto é só um exemplo.', 'vis.demo-idle': 'Com o texto de espera. Isto é um exemplo.',
       'an.fade': 'Suave', 'an.slide-left': 'Desliza da esquerda', 'an.slide-right': 'Desliza da direita', 'an.slide-top': 'Desliza de cima', 'an.slide-bottom': 'Desliza de baixo',
       'an.grow': 'Cresce', 'an.shrink': 'Encolhe', 'an.swing-left': 'Balança à esquerda', 'an.swing-right': 'Balança à direita', 'an.tilt-left': 'Gira à esquerda',
       'an.tilt-right': 'Gira à direita', 'an.blur': 'Desfoque', 'an.flip': 'Vira', 'an.pop': 'Salta',
@@ -856,9 +862,9 @@
       'mk.sample': 'Song name', 'mk.sampleA': 'Artist', 'mk.noApps': 'Apps show up here after they play a song.',
       'h.live': 'After the live', 'live.row': 'Live summary', 'live.pill': 'Live summary', 'live.kept': 'The summary stays in the Music tab', 'live.none': 'Shows up here when a live or recording in OBS ends.', 'live.on': 'Counting the songs of this live.', 'live.mute': 'OBS doesn\'t tell Nowbar when you are live. In the OBS source, under Page permissions, pick “Read access to OBS status information”.',
       'live.last': 'Latest: {d}, {n}', 'live.t': 'Live summary', 'live.tRec': 'Recording summary', 'live.when': '{d}, {a} to {b}', 'live.music': 'of music', 'live.count': 'different songs', 'live.top': 'Most played', 'live.top5': 'Top 5 most played', 'live.songs': '{n} songs', 'live.song1': '1 song', 'live.hid': 'Another {n} plays were hidden songs. Their names were not kept.', 'live.hid1': 'Another play was a hidden song. Its name was not kept.', 'live.less': 'under 1 min', 'live.delT': 'Delete this summary?', 'live.delD': 'It can\'t be brought back.',
-      'vis.playing': 'In OBS: showing', 'vis.paused-shown': 'In OBS: showing, paused', 'vis.paused-wait': 'Paused: leaves OBS in {n} s',
-      'vis.paused-hidden': 'Paused: hidden in OBS', 'vis.idle-hidden': 'Nothing playing: hidden in OBS', 'vis.idle-shown': 'Nothing playing: showing the idle text',
-      'vis.change': 'New song: on screen for {n} s', 'vis.change-hidden': 'Hidden until the song changes', 'vis.demo': 'Example. In OBS, it shows when a song plays',
+      'air.on': 'Showing in OBS', 'air.off': 'Hidden in OBS', 'vis.playing': '', 'vis.paused-shown': 'Song paused.', 'vis.paused-wait': 'Paused: hides in {n} s.',
+      'vis.paused-hidden': 'Song paused. It comes back on play.', 'vis.change': 'New song: hides in {n} s.', 'vis.change-hidden': 'It comes back when the song changes.',
+      'vis.demo': 'Nothing playing. This is just an example.', 'vis.demo-idle': 'With the idle text. This is an example.',
       'an.fade': 'Smooth', 'an.slide-left': 'Slide from left', 'an.slide-right': 'Slide from right', 'an.slide-top': 'Slide from top', 'an.slide-bottom': 'Slide from bottom',
       'an.grow': 'Grow', 'an.shrink': 'Shrink', 'an.swing-left': 'Swing left', 'an.swing-right': 'Swing right', 'an.tilt-left': 'Tilt left',
       'an.tilt-right': 'Tilt right', 'an.blur': 'Blur', 'an.flip': 'Flip', 'an.pop': 'Pop',
@@ -1547,7 +1553,9 @@
   for (const el of [$('#bar'), $('#brand')]) el.addEventListener('dblclick', e => { if (!e.target.closest('button, select')) toggleMax(); });
 
   // preview: what OBS shows right now, and why
-  function showVis(v) { lastVis = v; $('#chipText').textContent = editing ? T('edit.hint') : T('vis.' + v.reason, { n: v.extra }); }
+  function showVis(v) { lastVis = v; const c = $('#chipText'), put = (e, x) => { if (e.textContent !== x) e.textContent = x; };
+    c.classList.toggle('edit-hint', !!editing); c.classList.toggle('off', !editing && !v.visible);
+    put(c.querySelector('b'), T(v.visible ? 'air.on' : 'air.off')); put(c.querySelector('span'), editing ? T('edit.hint') : T('vis.' + v.reason, { n: v.extra })); }
   window.addEventListener('message', e => { if (e.data && e.data.type === 'np-vis') showVis(e.data); });
   $('#replay').addEventListener('click', replay);
 

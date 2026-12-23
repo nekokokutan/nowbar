@@ -38,7 +38,6 @@
   #card.visible { display: flex; }
   body.noshadow #card { box-shadow: none !important; }
   body.border #card { outline: 1px solid var(--border-c); outline-offset: -1px; }
-  #card.ghost { opacity: .5 !important; }
   #bg { position: absolute; inset: 0; background: center/cover no-repeat; z-index: 0; display: none; pointer-events: none; }
   #glow { position: absolute; inset: -40%; background: center/cover no-repeat; filter: blur(42px) saturate(160%); opacity: 0; z-index: 0; transition: opacity .6s; pointer-events: none; }
   #card.glow #glow { opacity: .5; }
@@ -436,12 +435,15 @@
   const STR = {
     pt: { nowPlaying: 'Tocando agora', listening: 'Ouvindo {app}', notListening: 'Sem música', upNext: 'A seguir',
           via: 'via', untitled: 'Sem título', hidden: 'Música escondida', idleTitle: 'Nada tocando', idleArtist: 'Dá o play aí', music: 'música', browser: 'navegador',
+          example: { title: 'Nome da música', artist: 'Nome do artista', album: 'Nome do álbum', next: { title: 'Próxima música', artist: '' } },
           demo: ['A letra da música aparece aqui', 'Cada palavra acende na hora certa', 'E a próxima linha já fica esperando'] },
     en: { nowPlaying: 'Now playing', listening: 'Listening to {app}', notListening: 'Not listening', upNext: 'Up next',
           via: 'via', untitled: 'Untitled', hidden: 'Hidden song', idleTitle: 'Nothing playing', idleArtist: 'Get the music started', music: 'music', browser: 'browser',
+          example: { title: 'Song name', artist: 'Artist name', album: 'Album name', next: { title: 'Next song', artist: '' } },
           demo: ['The lyrics show up right here', 'Each word lights up on time', 'And the next line is already waiting'] },
     es: { nowPlaying: 'Sonando ahora', listening: 'Escuchando {app}', notListening: 'Sin música', upNext: 'A continuación',
           via: 'vía', untitled: 'Sin título', hidden: 'Canción oculta', idleTitle: 'Nada sonando', idleArtist: 'Dale play', music: 'música', browser: 'navegador',
+          example: { title: 'Nombre de la canción', artist: 'Nombre del artista', album: 'Nombre del álbum', next: { title: 'Próxima canción', artist: '' } },
           demo: ['La letra de la canción aparece aquí', 'Cada palabra se enciende a tiempo', 'Y la próxima línea ya está esperando'] },
   };
   // cover of a song the user chose to hide
@@ -592,7 +594,7 @@
   function fitPreview() {
     if (!(PREVIEW || (S && S.skin === 'vertical')) || !card.offsetHeight) return;
     const k = (S && S.scale) || 1;
-    root.style.setProperty('--fit', Math.min(edit ? Math.max(1, 1.7 / k) : 1, (innerHeight - (PREVIEW ? 58 : 48)) / (card.offsetHeight * k), (innerWidth - 48) / (card.offsetWidth * k)));
+    root.style.setProperty('--fit', Math.min(edit ? Math.max(1, 1.7 / k) : 1, (innerHeight - (PREVIEW ? 76 : 48)) / (card.offsetHeight * k), (innerWidth - 48) / (card.offsetWidth * k)));
   }
   new ResizeObserver(() => { fitPreview(); if (placed || edit) requestAnimationFrame(fitAll); }).observe(card); addEventListener('resize', () => { fitPreview(); if (edit) drawPieces(); followCard(); });
   const fitAll = () => { fitPreview(); place(); if (edit) drawPieces(); fitMarquee('titleLine', 'title'); fitMarquee('artistLine', 'artist'); fitMarquee('nextLine', 'next'); if (lyLine !== null) fitLyrics(); followCard(); };
@@ -929,15 +931,13 @@
     outTimer = setTimeout(() => { if (!shown) card.classList.remove('visible', 'anim-out'); }, 480);
   }
 
-  // In the preview the card always stays on screen; when OBS would hide it, it's dimmed
-  // and the panel says why.
+  // In the preview the card always stays fully on screen; when OBS would hide it, the panel says so.
   let why = '';
   function setObs(visible, reason, extra) {
     why = reason;
     obsVisible = visible;
     if (PREVIEW) {
       show();
-      card.classList.toggle('ghost', !visible);
       if (parent !== window) parent.postMessage({ type: 'np-vis', visible, reason, extra: extra || 0 }, '*');
     } else {
       visible ? show() : hide();
@@ -949,7 +949,7 @@
   function decideVisibility(d, idle, changed) {
     const first = !decided;
     decided = true;
-    if (PREVIEW && d.demo) return setObs(true, 'demo');
+    if (PREVIEW && d.demo) return setObs(!!S.showIdle, S.showIdle ? 'demo-idle' : 'demo');
     if (first && !idle && d.status === 'paused' && S.hideOnPause && !S.songChangeOnly) {
       return setObs(false, 'paused-hidden');  // opened while already paused: stay hidden
     }
@@ -993,6 +993,7 @@
   }
 
   function render(d) {
+    if (d.demo && S) d = { ...d, ...L().example };  // says what it is, so nobody takes it for a real song
     D = d;
     if (!S) return;
     const idle = !d.active;
@@ -1122,7 +1123,7 @@
   window.addEventListener('message', e => {  // panel: "test animation"
     if (e.data && e.data.type === 'np-replay' && shown) {
       hide();
-      setTimeout(() => { show(); card.classList.toggle('ghost', !obsVisible); }, 650);
+      setTimeout(show, 650);
     }
   });
 

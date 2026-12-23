@@ -839,9 +839,9 @@ def _level_thread():
 
 # ---------------------------------------------------------------- http
 DEMO = {
-    "active": True, "status": "playing", "title": "AWOO (feat. RavePuppy)", "artist": "fur:trash",
-    "album": "AWOO", "app": "demo", "position": 42.0, "duration": 245.0, "has_art": True,
-    "art_version": -1, "color": "#ff4fa3", "demo": True, "next": {"title": "DOGPIT", "artist": "fur:trash"},
+    "active": True, "status": "playing", "title": "Song name", "artist": "Artist name",
+    "album": "Album name", "app": "demo", "position": 42.0, "duration": 245.0, "has_art": True,
+    "art_version": -1, "color": "#ff4fa3", "demo": True, "next": {"title": "Next song", "artist": ""},
 }
 _demo_art = None
 
