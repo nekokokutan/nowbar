@@ -4,7 +4,7 @@
 
 ## English
 
-*Updated December 22, 2026. One page for all our apps. Rittomi, Flare, Nowbar, Whisk and Tikko send us nothing, unless you sign in to the optional 7ZONE account or click Send feedback. The After Effects plug-ins, Nexus and Flow do use our servers, and each one is explained below.*
+*Updated December 23, 2026. One page for all our apps. Rittomi, Flare, Nowbar, Whisk and Tikko send us nothing, unless you sign in to the optional 7ZONE account or click Send feedback. The After Effects plug-ins, Nexus and Flow do use our servers, and each one is explained below.*
 
 ### True for every app here
 
@@ -24,7 +24,7 @@ Every app here works without it. If you never sign in, nothing in this part is s
 - **What goes in the copy:**
   - **Flare:** the networks and alerts you chose, your options and your Discord webhooks. Never the logins of the networks, cookies or the alert history.
   - **Nowbar:** your profiles and options, the songs you marked, and your own cover image and logo if they're up to 120 KB together.
-  - **Whisk:** the language, automatic cleaning and its limit, closing programs together and that list (name and folder of each program), game mode (on or off), the warning when a program stops responding (on or off), the "Never touch" list (name and folder of each program), and automatic updates.
+  - **Whisk:** the language, automatic cleaning and its limit, closing programs together and that list (name and folder of each program), game mode (on or off), the warning when a program stops responding (on or off), the "Never touch" list (name and folder of each program), and automatic updates. Since version 1.4, also the notices for each temperature, and the usage history with the summary: use and temperatures by hour, how much each program freed, with its name and icon, and the PC's name. Program folders in the history stay on your PC. The PC is recognized by a scrambled code made from the motherboard number; the number itself is not sent. Turn the history off in **PC health** and it stops going.
   - **Tikko:** your options, your daily goals, your list of programs (name, folder and color) and the time in each program per day, active and idle. The times of all your PCs are added up. Times from before you signed in go too.
   - **Rittomi and Rittomi Studio:** one copy for both, with the language, preferences, shortcuts, effect presets, recent colors, export format, your choices for the scene, effects, reactions and items that fall on screen, and the names of your Twitch and YouTube channels. Never characters, sounds, accessories, voice and expression calibration, which webcam and mic you use, or the Twitch and YouTube logins.
   - **Nexus:** the panel's layout, your favorites, presets, palettes and options. Never logins, webhooks, notes, game saves or the browser history.
@@ -57,8 +57,9 @@ Every app here works without it. If you never sign in, nothing in this part is s
 
 ### Whisk
 
-- **On your PC:** your settings, your lists of programs to close together and to never touch, your last cleanup and, since version 1.3, a summary of what was freed: the name and folder of each program, how much and when, plus a graph of memory use in the last 24 hours. After about 2 months, the days are joined into totals per month. The summary stays on your PC, even if you sign in to the account. With game mode on, it also keeps the file name of the last game it freed memory for. That name stays on your PC. Folder: `%APPDATA%\Whisk`.
-- **What goes out:** only the update check. With the 7ZONE account, a locked copy of your settings goes to our server, and with Send feedback, your message goes too, both as explained above.
+- **On your PC:** your settings, your lists of programs to close together and to never touch, your last cleanup and a summary of what was freed: the name and folder of each program, how much and when, plus a graph of memory use in the last 24 hours. After about 13 months, the days are joined into totals per month. Since version 1.4, it also keeps a usage history by hour, for up to 1 year: average and peak use of the processor, video card and memory, and the highest temperatures. You can turn the history off or delete it in **PC health**. With game mode on, it also keeps the file name of the last game it freed memory for. Folder: `%APPDATA%\Whisk`.
+- **File search:** it only runs when you click. It reads names, sizes and dates in your folders, compares files of the same size to find copies, and looks at the Windows list of programs to find leftovers. None of it leaves your PC or is kept.
+- **What goes out:** only the update check. With the 7ZONE account, a locked copy of your settings and, since version 1.4, of your usage history goes to our server, and with Send feedback, your message goes too, both as explained above.
 
 ### Tikko
 
@@ -98,7 +99,7 @@ The [7ZONE policy](https://7zone.com.br/privacidade) also covers our sites. If t
 
 ## Português
 
-*Atualizado em 22 de dezembro de 2026. Uma página só para todos os nossos apps. Rittomi, Flare, Nowbar, Whisk e Tikko não enviam nada para nós, a não ser que você entre na conta 7ZONE, que é opcional, ou envie um feedback. Os plug-ins de After Effects, o Nexus e o Flow usam nossos servidores, e cada um está explicado abaixo.*
+*Atualizado em 23 de dezembro de 2026. Uma página só para todos os nossos apps. Rittomi, Flare, Nowbar, Whisk e Tikko não enviam nada para nós, a não ser que você entre na conta 7ZONE, que é opcional, ou envie um feedback. Os plug-ins de After Effects, o Nexus e o Flow usam nossos servidores, e cada um está explicado abaixo.*
 
 ### Vale para todos os apps daqui
 
@@ -118,7 +119,7 @@ Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte �
 - **O que vai na cópia:**
   - **Flare:** as redes e os avisos que você escolheu, suas opções e os webhooks do Discord. Nunca os logins das redes, os cookies nem o histórico de avisos.
   - **Nowbar:** seus perfis e opções, as músicas que você marcou, e a sua própria imagem de capa e a sua logo, se tiverem até 120 KB juntas.
-  - **Whisk:** o idioma, a limpeza automática e o limite dela, fechar programas junto e essa lista (nome e pasta de cada programa), o modo jogo (ligado ou não), o aviso de programa travado (ligado ou não), a lista "Nunca tocar" (nome e pasta de cada programa), e a atualização automática.
+  - **Whisk:** o idioma, a limpeza automática e o limite dela, fechar programas junto e essa lista (nome e pasta de cada programa), o modo jogo (ligado ou não), o aviso de programa travado (ligado ou não), a lista "Nunca tocar" (nome e pasta de cada programa), e a atualização automática. Desde a versão 1.4, também os avisos de cada temperatura e o histórico de uso com o resumo: uso e temperaturas por hora, quanto cada programa liberou, com nome e ícone, e o nome do PC. As pastas dos programas do histórico não saem do PC. O PC é reconhecido por um código embaralhado feito a partir do número da placa-mãe; o número em si não é enviado. Se você desligar o histórico em **Saúde do PC**, ele para de ir.
   - **Tikko:** suas opções, suas metas do dia, sua lista de programas (nome, pasta e cor) e o tempo em cada programa por dia, ativo e parado. Os tempos de todos os seus PCs são somados. Os tempos de antes de você entrar também vão.
   - **Rittomi e Rittomi Studio:** uma cópia só para os dois, com o idioma, as preferências, os atalhos, as predefinições de efeitos, as cores recentes, o formato de exportação, suas escolhas de cena, efeitos, reações e itens que caem na tela, e os nomes dos seus canais da Twitch e do YouTube. Nunca personagens, sons, acessórios, a calibração de voz e de expressões, qual webcam e microfone você usa, nem os logins da Twitch e do YouTube.
   - **Nexus:** o layout do painel, seus favoritos, presets, paletas e opções. Nunca os logins, os webhooks, as notas, o progresso dos jogos nem o histórico do navegador.
@@ -151,8 +152,9 @@ Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte �
 
 ### Whisk
 
-- **No seu PC:** ajustes, suas listas de programas para fechar junto e para nunca tocar, a última limpeza e, desde a versão 1.3, um resumo do que foi liberado: nome e pasta de cada programa, quanto e quando, e um gráfico do uso de memória nas últimas 24 horas. Depois de uns 2 meses, os dias viram totais por mês. O resumo fica no seu PC, mesmo se você entrar na conta. Com o modo jogo ligado, ele também guarda o nome do arquivo do último jogo para o qual liberou memória. Esse nome fica no seu PC. Pasta: `%APPDATA%\Whisk`.
-- **O que sai:** só a consulta de atualização. Com a conta 7ZONE, uma cópia trancada dos seus ajustes vai para o nosso servidor e, com o Enviar feedback, a sua mensagem também, como explicado acima.
+- **No seu PC:** seus ajustes, suas listas de programas para fechar junto e para nunca tocar, a última limpeza e um resumo do que foi liberado: o nome e a pasta de cada programa, quanto e quando, e um gráfico do uso de memória nas últimas 24 horas. Depois de uns 13 meses, os dias viram totais por mês. Desde a versão 1.4, ele também guarda um histórico de uso por hora, por até 1 ano: a média e o pico de uso do processador, da placa de vídeo e da memória, e as temperaturas mais altas. Dá para desligar ou apagar o histórico em **Saúde do PC**. Com o modo jogo ligado, ele guarda também o nome do arquivo do último jogo em que liberou memória. Pasta: `%APPDATA%\Whisk`.
+- **Busca de arquivos:** só roda quando você clica. Ela lê nomes, tamanhos e datas das suas pastas, compara arquivos do mesmo tamanho para achar cópias e consulta a lista de programas do Windows para achar sobras. Nada disso sai do PC nem fica guardado.
+- **O que sai:** só a consulta de atualização. Com a conta 7ZONE, uma cópia trancada dos seus ajustes e, desde a versão 1.4, do histórico de uso vai para o nosso servidor e, com o Enviar feedback, a sua mensagem também, como explicado acima.
 
 ### Tikko
 
