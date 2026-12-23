@@ -9,6 +9,7 @@ YouTube in a browser, etc.) and serves:
   /api/settings?p=    GET/POST settings of a profile (+ global settings)
   /api/profiles       POST create / duplicate / rename / delete a profile
   /api/level          live audio level (Server-Sent Events) for reactive bars
+  /api/beat           the bass of the song (Server-Sent Events) for cards that pulse with it
   /api/info           which copy of the program is running (used to avoid two copies)
   /api/lyrics         lyrics of the current song, when the player has them
   /api/lives          summaries of the last lives and recordings
@@ -23,6 +24,7 @@ import ctypes
 import io
 import json
 import os
+import select
 import shutil
 import socket
 import sys
@@ -34,6 +36,7 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import alert
+import beat
 import lives
 import marks
 import updater
@@ -104,7 +107,8 @@ MAIN_PROFILE = "Principal"
 PROFILE_DEFAULTS = {
     # visual
     "skin": "compact",      # compact boxy gallery minimal macos shell discord pill glass ticker spotlight
-                            # lyrics island cassette turntable polaroid ticket neon pixel
+                            # lyrics island cassette turntable polaroid ticket neon pixel vertical
+    "layout": {},           # pieces moved by hand: {skin: {piece: {x, y, w, a}}}, only for edited skins
     "cover": "square",      # square circle vinyl canvas none
     "round": 1.0,           # corner roundness multiplier (0..2)
     "bga": 0.85,            # background opacity (0..1, 1 = fully opaque)
@@ -143,6 +147,7 @@ PROFILE_DEFAULTS = {
     "remaining": False,
     "bars": True,
     "barsReactive": True,
+    "beat": False,          # light and cover pulse with the bass (see beat.py)
     # animation
     "reveal": "fade",       # fade slide-left slide-right slide-top slide-bottom grow shrink swing-left
     "exit": "fade",         # swing-right tilt-left tilt-right blur flip pop
@@ -222,11 +227,37 @@ def gset(key):
 OLD_IDLE_DEFAULTS = {"Nada tocando", "Nothing Playing", "Dá o play aí", "Get the music started"}
 
 
+PIECES = ("cover", "text", "bar", "sound", "lyrics")
+
+
+def clean_layout(raw):
+    """Only what the card understands: numbers from 0 to 1 for known pieces."""
+    ok = lambda v: type(v) in (int, float) and 0 <= v <= 1  # NaN fails too
+    out = {}
+    for skin, pieces in list(raw.items())[:60] if isinstance(raw, dict) else ():
+        good = {}
+        for k in PIECES:
+            p = pieces.get(k) if isinstance(pieces, dict) else None
+            if not isinstance(p, dict) or not ok(p.get("x")) or not ok(p.get("y")):
+                continue
+            if k in ("bar", "lyrics") and not ok(p.get("w")):
+                continue
+            good[k] = {"x": p["x"], "y": p["y"]}
+            if k in ("bar", "lyrics"):
+                good[k]["w"] = p["w"]
+            if k == "text":
+                good[k]["a"] = p.get("a") if p.get("a") in ("l", "c", "r") else "l"
+        if good:
+            out[str(skin)[:20]] = good
+    return out
+
+
 def _clean_profile(d):
     p = {**PROFILE_DEFAULTS, **{k: v for k, v in (d or {}).items() if k in PROFILE_DEFAULTS}}
     for k in ("idleTitle", "idleArtist"):  # old built-in defaults -> follow the widget language
         if p[k] in OLD_IDLE_DEFAULTS:
             p[k] = ""
+    p["layout"] = clean_layout(p["layout"])
     return p
 
 
@@ -313,7 +344,7 @@ def update_settings(name, new):
         prof = store["profiles"].setdefault(name, dict(PROFILE_DEFAULTS))
         for k, v in new.items():
             if k in PROFILE_DEFAULTS:
-                prof[k] = v
+                prof[k] = clean_layout(v) if k == "layout" else v
             elif k in GLOBAL_DEFAULTS:
                 store["global"][k] = marks.CLEAN[k](v) if k in marks.CLEAN else v
     bump()
@@ -423,6 +454,9 @@ def set_art(key, data):
     with lock:
         if key != art["key"]:
             art["since"] = now
+            art["veil"] = art["bytes"] if state.get("active") and for_card(state).get("hidden") else b""
+        if data and data == art.get("veil") and now - art["since"] < 8:
+            data = b""  # Windows still hands over the cover of the hidden song: not on this one's card
         art["tried"] = now
         if key == art["key"] and data == art["bytes"]:
             return
@@ -594,14 +628,14 @@ def follow_song():
     warner.follow(gset("marks"), s)
     try:
         live_log.follow(s, obs_now["kind"], obs_now["at"], marks.hidden(gset("marks"), gset("hiddenApps"), s))
-    except OSError as e:
+    except Exception as e:  # the summary must never stop the card
         log("live summary error:", repr(e))
 
 
 def on_guard():
     """Something here needs to know the song even with no card on screen."""
     live = obs_now["kind"] and time.time() - obs_now["at"] < lives.QUIET
-    return bool(live) or live_log.cur is not None or any(m["warn"] for m in gset("marks"))
+    return bool(live) or live_log.busy() or any(m["warn"] for m in gset("marks"))
 
 
 # ---------------------------------------------------------------- lyrics
@@ -934,6 +968,35 @@ class Handler(BaseHTTPRequestHandler):
         else:
             obs_now["mute"] = True
 
+    def stream_beat(self):
+        wake(wait=False)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        beat.join(lambda: (state.get("status") == "playing", state.get("app")), _app_exe, log)
+        try:
+            n, sent = beat.state["n"], time.monotonic()
+            while awake.is_set():
+                with beat.news:  # sleeps until a new pulse, so a quiet song costs nothing
+                    if beat.state["n"] == n:
+                        beat.news.wait(1)
+                if select.select([self.connection], [], [], 0)[0] and not self.connection.recv(1, socket.MSG_PEEK):
+                    break  # the card was closed (OBS shut, page gone)
+                if beat.state["n"] != n:  # only the rises: the card falls softly by itself
+                    n = beat.state["n"]
+                    self.wfile.write(f"data: {beat.state['pulse']}\n\n".encode())
+                elif time.monotonic() - sent > 5:
+                    self.wfile.write(b": still here\n\n")
+                else:
+                    continue
+                self.wfile.flush()
+                sent = time.monotonic()
+        except OSError:
+            pass
+        finally:
+            beat.leave()
+
     def do_GET(self):
         if not self.allowed():
             return
@@ -944,6 +1007,7 @@ class Handler(BaseHTTPRequestHandler):
             wake()
             with lock:
                 body = dict(state)
+                body["beat"] = beat.state["from"] if beat.state["on"] else ""  # what it is listening to: app | pc | none
                 body["lyr"] = lyr["version"] if lyr["lines"] and body.get("app") == LINER_APP else 0
             card = for_card(body)
             if "panel=1" in query:  # only the panel, on the user's own screen, gets the real name of a hidden song
@@ -967,6 +1031,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.stream_level()
         if path == "/api/lives":
             return self.send_json({"lives": live_log.listing(), "running": live_log.cur is not None, "mute": obs_now["mute"]})
+        if path == "/api/beat":
+            return self.stream_beat()
         if path == "/api/info":
             return self.send_json({"app": "Nowbar", "exe": INSTANCE_EXE, "pid": os.getpid(), "version": updater.VERSION,
                                    "awake": awake.is_set()})
@@ -977,6 +1043,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, demo_art(), "image/png", cache="max-age=3600")
             with lock:
                 data, mime = art["bytes"], art["mime"]
+                if query != f"v={art['version']}":  # asked for another song's cover: never this one's, it may be hidden
+                    data = b""
             if not data:
                 return self.send(404, b"", "text/plain")
             return self.send(200, data, mime, cache="max-age=3600")

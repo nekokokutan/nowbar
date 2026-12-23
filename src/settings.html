@@ -84,7 +84,10 @@
   button.pill:hover { background: rgba(70,67,73,.92); }
   button.pill:active { background: rgba(92,88,96,.92); }
   button.pill { flex: none; }
-  #chipText { pointer-events: none; }
+  #chipText { pointer-events: none; margin-right: auto; }
+  #chip .edit, body.editing #chip .look { display: none; } body.editing #chip .edit { display: block; }
+  #chip .edit.main { background: var(--acc); font-weight: 600; } #chip .edit.main:hover { background: var(--acc-hi); } #chip button:disabled { opacity: .45; pointer-events: none; }
+  body.editing #stage { box-shadow: inset 0 0 0 2px var(--acc-hi); }
   #divider { cursor: ns-resize; position: relative; margin-right: 10px; }
   #divider::after { content: ""; position: absolute; left: 50%; top: 6px; width: 34px; height: 4px; margin-left: -17px; border-radius: 3px; background: var(--fill-2); transition: background .15s, width .2s var(--spring), margin .2s var(--spring); }
   #divider:hover::after, #divider.on::after { background: var(--text-2); width: 46px; margin-left: -23px; }
@@ -340,7 +343,7 @@
   </div>
   <div id="stage">
     <iframe id="preview" tabindex="-1" aria-label="Nowbar"></iframe>
-    <div id="chip"><span class="pill one" id="chipText"></span><button class="pill" id="replay" data-t="chip.replay" data-tt="chip.replayTip"></button></div>
+    <div id="chip"><span class="pill one" id="chipText"></span><button class="pill look" id="replay" data-t="chip.replay" data-tt="chip.replayTip"></button><button class="pill look" id="move" data-t="edit.move"></button><button class="pill edit" id="moveStd"></button><button class="pill edit main" id="moveOk" data-t="edit.ok"></button></div>
   </div>
   <div id="divider" data-tt="divider"></div>
   <div id="form">
@@ -349,6 +352,7 @@
       <h2 data-t="h.layout"></h2>
       <div class="card" id="skinLiner" style="margin-bottom:12px"><div class="row"><div class="g"><span id="skinLinerT"></span><div class="d" data-t="liner.skin"></div></div><button class="btn" id="skinLinerGo" data-t="liner.go"></button></div></div>
       <div class="pics" id="skins" data-key="skin"></div>
+      <p class="note" data-t="edit.noteSkin"></p>
       <h2 data-t="h.cover"></h2>
       <div class="pics" id="covers" data-key="cover"></div>
       <h2 data-t="h.shape"></h2>
@@ -419,10 +423,15 @@
         <label class="row" data-needs="showProgress"><span class="g" data-t="r.times"></span><span class="switch"><input type="checkbox" data-key="showTimes"><i></i></span></label>
         <label class="row" data-needs="showProgress showTimes"><span class="g"><span data-t="r.remaining"></span><div class="d" data-t="r.remainingD"></div></span><span class="switch"><input type="checkbox" data-key="remaining"><i></i></span></label>
       </div>
+      <p class="note" data-t="edit.noteBar"></p>
       <h2 data-t="h.bars"></h2>
       <div class="card">
         <label class="row"><span class="g" data-t="r.bars"></span><span class="switch"><input type="checkbox" data-key="bars"><i></i></span></label>
         <label class="row" data-needs="bars"><span class="g"><span data-t="r.reactive"></span><div class="d" data-t="r.reactiveD"></div></span><span class="switch"><input type="checkbox" data-key="barsReactive"><i></i></span></label>
+      </div>
+      <h2 data-t="h.beat"></h2>
+      <div class="card">
+        <label class="row"><span class="g"><span data-t="r.beat"></span><div class="d" id="beatState"></div></span><span class="switch"><input type="checkbox" data-key="beat"><i></i></span></label>
       </div>
     </section>
 
@@ -474,7 +483,7 @@
       <div class="card">
         <div class="row"><span class="cov" id="mkArt"></span><div class="g"><b class="one" id="mkT" style="display:block;font-weight:600"></b><div class="d" id="mkA"></div></div></div>
         <label class="row" data-song><span class="g"><span data-t="mk.warn"></span><div class="d" id="mkWarnD"></div></span><span class="switch"><input type="checkbox" id="mkWarn"><i></i></span></label>
-        <label class="row" data-song><span class="g"><span data-t="mk.hide"></span><div class="d" data-t="mk.hideD"></div></span><span class="switch"><input type="checkbox" id="mkHide"><i></i></span></label>
+        <label class="row" data-song><span class="g"><span data-t="mk.hide"></span><div class="d" id="mkHideD"></div></span><span class="switch"><input type="checkbox" id="mkHide"><i></i></span></label>
       </div>
       <h2 data-t="h.marks"></h2>
       <div class="card" id="marks"></div>
@@ -535,7 +544,7 @@
 
 <dialog id="liveModal" aria-labelledby="liveT"><div class="sheet"><div id="liveHead"><h3 id="liveT"></h3><select id="livePick"></select></div><p id="liveWhen"></p>
   <div class="stats"><div><b id="liveMusic"></b><span data-t="live.music"></span></div><div><b id="liveCount"></b><span data-t="live.count"></span></div></div>
-  <b style="font-weight:600" data-t="live.top"></b><ol id="liveTop"></ol><p class="note" id="liveHid" style="margin-left:0"></p>
+  <b style="font-weight:600" id="liveTopT"></b><ol id="liveTop"></ol><p class="note" id="liveHid" style="margin-left:0"></p>
   <div class="foot"><button class="btn left red" id="liveDel" data-t="btn.del"></button><button class="btn main" id="liveOk" data-t="news.ok"></button></div></div></dialog>
 
 <dialog id="guide"><div class="sheet">
@@ -576,12 +585,13 @@
       'h.extra': 'Mostrar também', 'r.album': 'Álbum', 'r.next': 'Próxima música', 'r.nextD': 'Só com o Liner, um programa que toca o YouTube Music.',
       'r.source': 'De onde vem', 'r.sourceD': '“via Spotify”, “via navegador”…',
       'h.brand': 'Sua marca', 'r.brand': 'Mostrar no cartão', 'r.brandText': 'Seu @ ou nome', 'r.brandPh': '@seunome', 'r.brandLogo': 'Sua logo',
-      'brand.none': 'Escreva seu @ ou escolha uma logo. Ela entra no cartão sozinha.', 'brand.on': 'Aparece embaixo do nome da música.', 'brand.off': 'Desligada neste perfil. O cartão não mostra a sua marca.',
+      'brand.none': 'Escreva seu @ ou escolha uma logo. Ela entra no cartão sozinha.', 'brand.on': 'Aparece junto da música, no cartão.', 'brand.off': 'Desligada neste perfil. O cartão não mostra a sua marca.',
       'brand.noLogo': 'PNG, JPG ou SVG. Com fundo transparente fica melhor.', 'brand.bad': 'Esse arquivo não é uma imagem que dê para usar. Tente um PNG ou JPG.', 'brand.added': 'Sua marca está no cartão',
       'tip.r.brand': 'Vale só para este perfil. O @ e a logo são os mesmos em todos.', 'tip.r.brandText': 'O que você escrever aparece igual no cartão.', 'tip.r.brandLogo': 'A imagem é diminuída e fica neste PC. Se você usa a conta 7ZONE, vai junto na sua cópia.',
       'h.idle': 'Quando nada toca', 
       'h.bar': 'Progresso', 'r.progress': 'Barra', 'r.times': 'Tempo', 'r.remaining': 'Tempo restante', 'r.remainingD': 'Quanto falta para acabar, no lugar da duração.',
       'h.bars': 'Barrinhas de som', 'r.bars': 'Mostrar', 'r.reactive': 'Seguir o som de verdade', 'r.reactiveD': 'Desligado, elas se mexem num ritmo fixo.',
+      'h.beat': 'Batida da música', 'r.beat': 'Pulsar com a batida', 'beat.off': 'A capa e uma luz em volta do cartão pulsam com o grave.', 'beat.app': 'Seguindo só este programa: {app}.', 'beat.pc': 'Seguindo todo o som do PC: jogo e voz também mexem no cartão.', 'beat.none': 'O Windows não deixou ouvir o som. Tentando de novo.', 'beat.calm': 'O Windows está com menos movimento ligado: o cartão não pulsa.',
       'h.anim': 'Entrada e saída', 'anim.in': 'Entrada', 'anim.out': 'Saída', 
       'h.vis': 'Quando aparece', 'r.hidePause': 'Esconder ao pausar', 'delay.0': 'Imediato',
       'r.showIdle': 'Manter o cartão na tela', 'r.showIdleD': 'Desligado, ele some do OBS até uma música tocar.',
@@ -607,13 +617,13 @@
       'liner.t': 'Recomendamos o Liner', 'liner.d': 'É o programa de música mais compatível: só ele passa a letra e a próxima música ao Nowbar. Você ouve por ele, no lugar do que usa hoje.', 'liner.go': 'Baixar o Liner', 'liner.skin': 'O Liner é um programa de música. Para ter a letra, ouça por ele.', 'liner.how': 'Na página que abriu, baixe o arquivo que termina em .exe.',
       'tab.guard': 'Proteção', 'h.nowSong': 'Tocando agora', 'h.marks': 'Músicas marcadas', 'h.hideApps': 'Esconder tudo de um programa',
       'mk.warn': 'Me avisar quando tocar', 'mk.warnD': 'Um aviso na sua tela, feito para ficar fora da live.', 'mk.warnOld': 'Este Windows é antigo e não consegue esconder o aviso da live, então ele não aparece.',
-      'mk.hide': 'Esconder nome e capa', 'mk.hideD': 'No cartão aparece “Música escondida”.', 'mk.none': 'Nada tocando', 'mk.noneD': 'Dê play numa música para marcar por aqui, ou use Adicionar música.',
+      'mk.hide': 'Esconder nome e capa', 'mk.hideD': 'No cartão aparece “Música escondida”.', 'mk.hideApp': 'Já está escondida: você escondeu tudo que vem de {app}.', 'mk.none': 'Nada tocando', 'mk.noneD': 'Dê play numa música para marcar por aqui, ou use Adicionar música.',
       'mk.empty': 'Nenhuma música marcada ainda.', 'mk.any': 'Qualquer artista', 'mk.last': 'Para tirar da lista, use o X.', 'mk.tWarn': 'Avisa', 'mk.tHide': 'Esconde', 'mk.del': 'Tirar da lista', 'mk.gone': 'Saiu da lista', 'mk.undo': 'Desfazer', 'mk.recent': 'Das suas últimas lives', 'mk.appsNote': 'Em tudo que tocar no programa ligado, o cartão mostra “Música escondida” no lugar do nome e da capa.', 'mk.add': 'Adicionar música…', 'mk.test': 'Ver como é o aviso',
       'mk.note': 'Quem marca é você: o Nowbar não sabe quais músicas têm direito autoral. O nome precisa ser igual ao que o programa mostra.',
       'mk.addT': 'Adicionar música', 'mk.addD': 'Escreva como o nome aparece no programa que toca.', 'mk.title': 'Nome da música', 'mk.artist': 'Artista', 'mk.artistPh': 'Vazio vale para qualquer artista', 'mk.save': 'Adicionar',
       'mk.sample': 'Nome da música', 'mk.sampleA': 'Artista', 'mk.noApps': 'Os programas aparecem aqui depois de tocar uma música.',
       'h.live': 'Depois da live', 'live.row': 'Resumo da live', 'live.pill': 'Resumo da live', 'live.kept': 'O resumo fica guardado na aba Música', 'live.none': 'Aparece aqui quando uma live ou gravação no OBS terminar.', 'live.on': 'Contando as músicas desta live.', 'live.mute': 'O OBS não conta ao Nowbar quando você está ao vivo. Na fonte do OBS, em Permissões da página, escolha “Acesso de leitura às informações de status do OBS”.',
-      'live.last': 'Última: {d}, {n}', 'live.t': 'Resumo da live', 'live.tRec': 'Resumo da gravação', 'live.when': '{d}, das {a} às {b}', 'live.music': 'de música', 'live.count': 'músicas diferentes', 'live.top': 'Mais tocadas', 'live.songs': '{n} músicas', 'live.song1': '1 música', 'live.hid': 'Outras {n} tocadas estavam escondidas. O nome delas não foi guardado.', 'live.hid1': 'Outra tocada estava escondida. O nome dela não foi guardado.', 'live.less': 'menos de 1 min', 'live.delT': 'Apagar este resumo?', 'live.delD': 'Não dá para trazer de volta.',
+      'live.last': 'Última: {d}, {n}', 'live.t': 'Resumo da live', 'live.tRec': 'Resumo da gravação', 'live.when': '{d}, das {a} às {b}', 'live.music': 'de música', 'live.count': 'músicas diferentes', 'live.top': 'Mais tocadas', 'live.top5': 'As 5 mais tocadas', 'live.songs': '{n} músicas', 'live.song1': '1 música', 'live.hid': 'Outras {n} tocadas estavam escondidas. O nome delas não foi guardado.', 'live.hid1': 'Outra tocada estava escondida. O nome dela não foi guardado.', 'live.less': 'menos de 1 min', 'live.delT': 'Apagar este resumo?', 'live.delD': 'Não dá para trazer de volta.',
       'vis.playing': 'No OBS: aparecendo', 'vis.paused-shown': 'No OBS: aparecendo, pausado', 'vis.paused-wait': 'Pausado: some do OBS em {n} s',
       'vis.paused-hidden': 'Pausado: escondido no OBS', 'vis.idle-hidden': 'Nada tocando: escondido no OBS', 'vis.idle-shown': 'Nada tocando: mostrando o texto de espera',
       'vis.change': 'Música nova: na tela por {n} s', 'vis.change-hidden': 'Escondido até a música mudar', 'vis.demo': 'Exemplo. No OBS, aparece quando uma música tocar',
@@ -711,7 +721,7 @@
       'tip.skin.macos': 'Imita uma janela, com três botões coloridos em cima.',
       'tip.skin.shell': 'Imita uma janela de comandos. Usa a própria letra, não a escolhida em Texto e marca.',
       'tip.skin.discord': 'Imita o “Ouvindo” do perfil do Discord, com o nome do programa em cima.',
-      'tip.skin.lyrics': 'A letra em destaque. Só com o Liner: com outro programa, vira um cartão baixo, sem letra.',
+      'tip.skin.lyrics': 'A letra em destaque. Só com o Liner, um programa de música: com outro, vira um cartão baixo, sem letra.',
       'tip.skin.island': 'Fechada, mostra só a capa e as barrinhas. Abre por 7 segundos a cada música nova.',
       'tip.skin.cassette': 'Uma fita com a capa no rótulo. As rodas param quando a música pausa.',
       'tip.skin.turntable': 'O disco gira do lado da capa e volta para dentro dela quando a música pausa.',
@@ -723,6 +733,11 @@
       'tip.lyricsWords': 'Vale para as músicas em que o Liner tem o tempo de cada palavra.',
       'tip.lyricsNext': 'Nos modelos baixos aparece só a linha atual.',
       'tip.lyricsShift': 'Para a direita, a letra aparece mais tarde.',
+      'skin.vertical': 'Vertical', 'tip.skin.vertical': 'Capa e letras bem grandes, para lives em pé no TikTok e no Shorts.',
+      'vertNote': 'Para lives em pé (1080 × 1920): use {w} × {h} na fonte do OBS. Deixe o cartão longe da direita e de baixo, onde ficam os botões e o chat do TikTok.',
+      'edit.move': 'Mover as peças', 'edit.noteSkin': 'Quer a capa do outro lado? Use “Mover as peças”, embaixo do cartão.', 'edit.noteBar': 'Para encurtar ou esticar a barra, use “Mover as peças”, embaixo do cartão, e puxe a ponta dela.', 'edit.hint': 'Arraste cada peça para onde quiser', 'edit.std': 'Voltar ao padrão', 'edit.undo': 'Desfazer', 'edit.ok': 'Pronto',
+      'piece.cover': 'Capa', 'piece.text': 'Título e artista', 'piece.bar': 'Barra e tempo', 'piece.sound': 'Barrinhas de som', 'piece.lyrics': 'Letra',
+      'tip.move': 'Arraste a capa, o texto e a barra dentro do cartão. Vale só para este modelo, neste perfil.',
       'tip.skin.pill': 'Uma cápsula bem baixa. Não mostra os tempos da música.',
       'tip.skin.glass': 'O fundo é a própria capa, bem borrada.',
       'tip.skin.ticker': 'Uma faixa larga, boa para o rodapé da cena. Não mostra os tempos da música.',
@@ -755,6 +770,7 @@
       'tip.remaining': 'Por exemplo, “-1:20” no fim da barra.',
       'tip.bars': 'Mexem enquanto a música toca e param quando ela pausa.',
       'tip.barsReactive': 'Seguem o volume do programa que está tocando ou, se o Nowbar não o reconhecer, de todo o PC. Nada é gravado.',
+      'tip.beat': 'Ouve o som só para achar a batida. Nada é gravado nem sai deste PC.',
       'tip.reveal': 'Só acontece quando o cartão volta à tela. Se ele já está nela, trocar de música não repete.',
       'tip.exit': 'Acontece quando o cartão se esconde, como ao pausar.',
       'tip.hideOnPause': 'Desligado, o cartão continua no OBS com a música pausada.',
@@ -802,12 +818,13 @@
       'h.extra': 'Also show', 'r.album': 'Album', 'r.next': 'Next song', 'r.nextD': 'Only with Liner, an app that plays YouTube Music.',
       'r.source': 'Where it comes from', 'r.sourceD': '“via Spotify”, “via browser”…',
       'h.brand': 'Your brand', 'r.brand': 'Show on the card', 'r.brandText': 'Your @ or name', 'r.brandPh': '@yourname', 'r.brandLogo': 'Your logo',
-      'brand.none': 'Write your @ or choose a logo. It goes on the card by itself.', 'brand.on': 'Shows below the song name.', 'brand.off': 'Off in this profile. The card does not show your brand.',
+      'brand.none': 'Write your @ or choose a logo. It goes on the card by itself.', 'brand.on': 'Shows on the card, next to the song.', 'brand.off': 'Off in this profile. The card does not show your brand.',
       'brand.noLogo': 'PNG, JPG or SVG. A transparent background looks best.', 'brand.bad': 'That file is not an image we can use. Try a PNG or JPG.', 'brand.added': 'Your brand is on the card',
       'tip.r.brand': 'Only for this profile. The @ and the logo are the same in all of them.', 'tip.r.brandText': 'What you write shows on the card exactly like that.', 'tip.r.brandLogo': 'The image is made smaller and stays on this PC. If you use the 7ZONE account, it goes along in your copy.',
       'h.idle': 'When nothing is playing', 
       'h.bar': 'Progress', 'r.progress': 'Bar', 'r.times': 'Time', 'r.remaining': 'Remaining time', 'r.remainingD': 'How much is left, instead of the duration.',
       'h.bars': 'Sound bars', 'r.bars': 'Show', 'r.reactive': 'Follow the real sound', 'r.reactiveD': 'When off, they move at a fixed pace.',
+      'h.beat': 'Beat of the song', 'r.beat': 'Pulse with the beat', 'beat.off': 'The cover and a light around the card pulse with the bass.', 'beat.app': 'Following only this app: {app}.', 'beat.pc': 'Following all the sound of the PC: games and voices move the card too.', 'beat.none': "Windows didn't let us hear the sound. Trying again.", 'beat.calm': 'Windows is set to show less motion: the card does not pulse.',
       'h.anim': 'Entry and exit', 'anim.in': 'Entry', 'anim.out': 'Exit', 
       'h.vis': 'When it shows', 'r.hidePause': 'Hide when paused', 'delay.0': 'Immediately',
       'r.showIdle': 'Keep the card on screen', 'r.showIdleD': 'When off, it leaves OBS until a song plays.',
@@ -832,13 +849,13 @@
       'liner.t': 'We recommend Liner', 'liner.d': 'It is the most compatible music app: only Liner shares the lyrics and the next song with Nowbar. You listen in it, instead of the app you use today.', 'liner.go': 'Get Liner', 'liner.skin': 'Liner is a music app. To get the lyrics, listen in it.', 'liner.how': 'On the page that opened, download the file that ends in .exe.',
       'tab.guard': 'Protection', 'h.nowSong': 'Playing now', 'h.marks': 'Marked songs', 'h.hideApps': 'Hide everything from an app',
       'mk.warn': 'Warn me when it plays', 'mk.warnD': 'A warning on your screen, made to stay out of the live.', 'mk.warnOld': 'This Windows is old and can\'t keep the warning out of the live, so it doesn\'t show.',
-      'mk.hide': 'Hide name and cover', 'mk.hideD': 'The card shows “Hidden song”.', 'mk.none': 'Nothing playing', 'mk.noneD': 'Press play on a song to mark it here, or use Add song.',
+      'mk.hide': 'Hide name and cover', 'mk.hideD': 'The card shows “Hidden song”.', 'mk.hideApp': 'Already hidden: you hid everything that comes from {app}.', 'mk.none': 'Nothing playing', 'mk.noneD': 'Press play on a song to mark it here, or use Add song.',
       'mk.empty': 'No marked songs yet.', 'mk.any': 'Any artist', 'mk.last': 'To remove it, use the X.', 'mk.tWarn': 'Warns', 'mk.tHide': 'Hides', 'mk.del': 'Remove from the list', 'mk.gone': 'Off the list', 'mk.undo': 'Undo', 'mk.recent': 'From your latest lives', 'mk.appsNote': 'For everything an app that is on plays, the card shows “Hidden song” instead of the name and cover.', 'mk.add': 'Add song…', 'mk.test': 'See the warning',
       'mk.note': 'You are the one who marks: Nowbar does not know which songs are copyrighted. The name has to match what the app shows.',
       'mk.addT': 'Add song', 'mk.addD': 'Write the name as it shows in the app that plays it.', 'mk.title': 'Song name', 'mk.artist': 'Artist', 'mk.artistPh': 'Empty means any artist', 'mk.save': 'Add',
       'mk.sample': 'Song name', 'mk.sampleA': 'Artist', 'mk.noApps': 'Apps show up here after they play a song.',
       'h.live': 'After the live', 'live.row': 'Live summary', 'live.pill': 'Live summary', 'live.kept': 'The summary stays in the Music tab', 'live.none': 'Shows up here when a live or recording in OBS ends.', 'live.on': 'Counting the songs of this live.', 'live.mute': 'OBS doesn\'t tell Nowbar when you are live. In the OBS source, under Page permissions, pick “Read access to OBS status information”.',
-      'live.last': 'Latest: {d}, {n}', 'live.t': 'Live summary', 'live.tRec': 'Recording summary', 'live.when': '{d}, {a} to {b}', 'live.music': 'of music', 'live.count': 'different songs', 'live.top': 'Most played', 'live.songs': '{n} songs', 'live.song1': '1 song', 'live.hid': 'Another {n} plays were hidden songs. Their names were not kept.', 'live.hid1': 'Another play was a hidden song. Its name was not kept.', 'live.less': 'under 1 min', 'live.delT': 'Delete this summary?', 'live.delD': 'It can\'t be brought back.',
+      'live.last': 'Latest: {d}, {n}', 'live.t': 'Live summary', 'live.tRec': 'Recording summary', 'live.when': '{d}, {a} to {b}', 'live.music': 'of music', 'live.count': 'different songs', 'live.top': 'Most played', 'live.top5': 'Top 5 most played', 'live.songs': '{n} songs', 'live.song1': '1 song', 'live.hid': 'Another {n} plays were hidden songs. Their names were not kept.', 'live.hid1': 'Another play was a hidden song. Its name was not kept.', 'live.less': 'under 1 min', 'live.delT': 'Delete this summary?', 'live.delD': 'It can\'t be brought back.',
       'vis.playing': 'In OBS: showing', 'vis.paused-shown': 'In OBS: showing, paused', 'vis.paused-wait': 'Paused: leaves OBS in {n} s',
       'vis.paused-hidden': 'Paused: hidden in OBS', 'vis.idle-hidden': 'Nothing playing: hidden in OBS', 'vis.idle-shown': 'Nothing playing: showing the idle text',
       'vis.change': 'New song: on screen for {n} s', 'vis.change-hidden': 'Hidden until the song changes', 'vis.demo': 'Example. In OBS, it shows when a song plays',
@@ -936,7 +953,7 @@
       'tip.skin.macos': 'Looks like a window, with three colored buttons on top.',
       'tip.skin.shell': 'Looks like a command window. It uses its own typeface, not the one chosen in Text and brand.',
       'tip.skin.discord': 'Looks like the “Listening to” box of a Discord profile, with the app name on top.',
-      'tip.skin.lyrics': 'The lyrics come first. Only with Liner: with another app it is a low card, with no lyrics.',
+      'tip.skin.lyrics': 'The lyrics come first. Only with Liner, a music app: with another one it is a low card, with no lyrics.',
       'tip.skin.island': 'Closed, it shows just the cover and the bars. It opens for 7 seconds on each new song.',
       'tip.skin.cassette': 'A tape with the cover on its label. The reels stop when the song is paused.',
       'tip.skin.turntable': 'The record spins next to the cover and slides back in when the song is paused.',
@@ -948,6 +965,11 @@
       'tip.lyricsWords': 'For songs where Liner knows the time of each word.',
       'tip.lyricsNext': 'The low layouts show just the current line.',
       'tip.lyricsShift': 'To the right, the lyrics come later.',
+      'skin.vertical': 'Vertical', 'tip.skin.vertical': 'Very big cover and text, for upright lives on TikTok and Shorts.',
+      'vertNote': 'For upright lives (1080 × 1920): set the OBS source to {w} × {h}. Keep the card away from the right and the bottom, where TikTok puts its buttons and chat.',
+      'edit.move': 'Move the pieces', 'edit.noteSkin': 'Want the cover on the other side? Use “Move the pieces”, under the card.', 'edit.noteBar': 'To make the bar shorter or longer, use “Move the pieces”, under the card, and pull its end.', 'edit.hint': 'Drag each piece where you want it', 'edit.std': 'Back to default', 'edit.undo': 'Undo', 'edit.ok': 'Done',
+      'piece.cover': 'Cover', 'piece.text': 'Title and artist', 'piece.bar': 'Bar and time', 'piece.sound': 'Sound bars', 'piece.lyrics': 'Lyrics',
+      'tip.move': 'Drag the cover, the text and the bar inside the card. Only for this layout, in this profile.',
       'tip.skin.pill': 'A very low capsule. It does not show the song times.',
       'tip.skin.glass': 'The background is the cover itself, heavily blurred.',
       'tip.skin.ticker': 'A wide strip, good for the bottom of the scene. It does not show the song times.',
@@ -980,6 +1002,7 @@
       'tip.remaining': 'For example, “-1:20” at the end of the bar.',
       'tip.bars': 'They move while the song plays and stop when it pauses.',
       'tip.barsReactive': 'They follow the volume of the app that is playing or, if Nowbar does not recognize it, of the whole PC. Nothing is recorded.',
+      'tip.beat': 'It listens only to find the beat. Nothing is recorded or leaves this PC.',
       'tip.reveal': 'Only happens when the card returns to the screen. If it is already there, a new song does not repeat it.',
       'tip.exit': 'Happens when the card hides, such as when you pause.',
       'tip.hideOnPause': 'When off, the card stays in OBS while the song is paused.',
@@ -1040,6 +1063,7 @@
     ticket: '<path class="b" d="M8 11h51a4 4 0 0 0 8 0h11a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H67a4 4 0 0 0-8 0H8a4 4 0 0 1-4-4V15a4 4 0 0 1 4-4Z"/>' + r('c', 9, 16, 18, 18, 2) + r('l', 31, 19, 24, 4) + r('m', 31, 27, 18, 2.5, 1.2) + '<path d="M63 18v15" stroke="#fff" stroke-opacity=".4" stroke-dasharray="2 2"/>' + r('l', 70, 17, 7, 2, 0) + r('l', 70, 21, 7, 1, 0) + r('l', 70, 24, 7, 3, 0) + r('l', 70, 29, 7, 1, 0) + r('l', 70, 32, 7, 2, 0),
     neon: '<rect x="8" y="11" width="72" height="28" rx="7" fill="none" stroke="#ff8fc0" stroke-width="5" opacity=".28"/><rect class="k" x="8" y="11" width="72" height="28" rx="7" stroke="#ff8fc0" stroke-width="1.6"/>' + r('c', 14, 17, 16, 16, 3) + r('l', 35, 19, 28, 4) + r('m', 35, 27, 36, 2.5, 1.2),
     pixel: '<path class="c" d="M8 9h72v3h3v26h-3v3H8v-3H5V12h3Z"/><path class="k" d="M9 13h70v24H9Z"/>' + r('c', 13, 17, 16, 16, 0) + r('l', 34, 18, 12, 4, 0) + r('l', 48, 18, 16, 4, 0) + r('m', 34, 28, 5, 4, 0) + r('m', 41, 28, 5, 4, 0) + r('m', 48, 28, 5, 4, 0) + r('m', 55, 28, 5, 4, 0),
+    vertical: r('b', 30, 1, 28, 48, 4) + r('c', 33, 4, 22, 22, 2.5) + r('l', 33, 30, 22, 5.5, 2) + r('m', 33, 38, 15, 3.5, 1.5) + r('m', 33, 44, 22, 2, 1),
   };
   const COVERS = {
     square: r('c', 29, 10, 30, 30, 5), circle: '<circle class="c" cx="44" cy="25" r="16"/>',
@@ -1091,7 +1115,7 @@
     $$('.tab').forEach(b => { b.setAttribute('aria-label', b.textContent.trim()); });
     applyTips(); paintOthers();
     if (lastVis) showVis(lastVis);
-    showNow(); paintLives();
+    showNow(); paintLives(); paintEdit();
     paint();
   }
 
@@ -1117,7 +1141,7 @@
     $('#setupRow').style.display = J.setup ? '' : 'none'; $('#setupD').textContent = T(inst ? 'setup.in' : 'setup.out'); $('#setup').textContent = T(inst ? 'setup.manage' : 'setup.install');
   }
 
-  const obsSize = () => { const k = Math.max(1, S.scale || 1); return { w: Math.round(80 * k) * 10, h: Math.round(60 * k) * 10 }; };
+  const obsSize = () => { const k = Math.max(1, S.scale || 1), [w, h] = S.skin === 'vertical' ? [70, 120] : [80, 60]; return { w: Math.round(w * k) * 10, h: Math.round(h * k) * 10 }; };
   function paint() {
     $$('.pics[data-key], .seg[data-key]').forEach(g => g.querySelectorAll('[data-v]').forEach(t => { const on = t.dataset.v == S[g.dataset.key]; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); }));
     $$('input[type=checkbox][data-key]').forEach(i => i.checked = !!S[i.dataset.key]);
@@ -1129,7 +1153,7 @@
     const ly = S.showLyrics || S.skin === 'lyrics', shift = S.lyricsShift || 0;
     $$('[data-lyrics]').forEach(e => { e.classList.toggle('dim', !ly); e.inert = !ly; });
     $('#lyShiftVal').textContent = Math.abs(shift) < .05 ? T('val.std') : (shift > 0 ? '+' : '−') + Math.abs(shift).toFixed(1).replace('.', LANG === 'en' ? '.' : ',') + ' s';
-    showLyricsState(); showBrandState(); paintMarks();
+    showLyricsState(); showBrandState(); showBeatState(); paintMarks();
     $$('#when [data-v]').forEach(b => { const on = (b.dataset.v === 'change') === !!S.songChangeOnly; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $$('[data-when]').forEach(e => { e.style.display = (e.dataset.when === 'change') === !!S.songChangeOnly ? '' : 'none'; });
     const pickOn = (box, input, val, fallback) => {
@@ -1144,7 +1168,7 @@
     const idle = WIDGET_IDLE[S.lang] || WIDGET_IDLE.pt;
     $('#idleTitle').placeholder = idle[0]; $('#idleArtist').placeholder = idle[1];
     $('#pRen').disabled = $('#pDel').disabled = P === MAIN;
-    $('#sizeNote').textContent = S.scale > 1 ? T('sizeNote', { p: pct(S.scale), ...obsSize() }) : '';
+    $('#sizeNote').textContent = S.skin === 'vertical' ? T('vertNote', obsSize()) : S.scale > 1 ? T('sizeNote', { p: pct(S.scale), ...obsSize() }) : '';
     $('#guide4').innerHTML = T('guide.4', obsSize());
   }
   function showLyricsState() {  // why the lyrics are or aren't there right now
@@ -1161,8 +1185,13 @@
     if ((img.getAttribute('src') || '') !== src) src ? img.src = src : img.removeAttribute('src');
     $('#brandRm').style.display = src ? '' : 'none';
   }
+  function showBeatState() {  // what it is listening to
+    const d = NOW || {}, from = S.beat && d.active && d.status === 'playing' ? d.beat : '';
+    const calm = S.beat && matchMedia('(prefers-reduced-motion: reduce)').matches;  // the card skips it too
+    $('#beatState').textContent = T('beat.' + (calm ? 'calm' : from || 'off'), { app: appName(d.app) });
+  }
   function flush() { if (!saveTimer) return; clearTimeout(saveTimer); saveTimer = null; return post('/api/settings?p=' + encodeURIComponent(P), S); }
-  function set(k, v) { S[k] = v; paint(); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 150); }
+  function set(k, v) { if (k === 'skin' && v !== S.skin) setEdit(false); S[k] = v; paint(); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 150); }
   const saveUi = b => { Object.assign(uiPending, b); clearTimeout(uiTimer); uiTimer = setTimeout(() => { post('/api/ui', uiPending); uiPending = {}; }, 250); };
   const replay = () => $('#preview').contentWindow.postMessage({ type: 'np-replay' }, '*');
 
@@ -1199,6 +1228,7 @@
     const art = d && d.has_art ? `url("/art?v=${d.art_version}")` : ''; if ($('#mkArt')._a !== art) { $('#mkArt')._a = art; $('#mkArt').style.backgroundImage = art; $('#mkArt').innerHTML = art ? '' : NOTE; }
     $$('[data-song]').forEach(e => { e.style.display = d && d.title ? '' : 'none'; });
     $('#mkWarn').checked = !!(m && m.warn); $('#mkHide').checked = !!(m && m.hide);
+    $('#mkHideD').textContent = d && (S.hiddenApps || []).includes(d.app) ? T('mk.hideApp', { app: appName(d.app) }) : T('mk.hideD');
     $('#mkWarnD').textContent = T(can ? 'mk.warnD' : 'mk.warnOld'); $('#mkTest').style.display = can ? '' : 'none';
     const apps = [...new Set([...(J ? J.apps : []), ...(S.hiddenApps || [])])], key = JSON.stringify([LANG, list, apps, S.hiddenApps, gone]);
     if (key === marksKey) return;  // keep the keyboard focus when nothing changed
@@ -1255,7 +1285,7 @@
     if ($('#livePick')._o !== o) { $('#livePick')._o = o; $('#livePick').innerHTML = o; }
     $('#livePick').style.display = l.length > 1 ? '' : 'none'; $('#livePick').value = x.start;
     $('#liveT').textContent = T(x.kind === 'rec' ? 'live.tRec' : 'live.t'); $('#liveWhen').textContent = T('live.when', { d: day(x.start), a: hour(x.start), b: hour(x.end) });
-    $('#liveMusic').textContent = span(x.music); $('#liveCount').textContent = x.songs;
+    $('#liveMusic').textContent = span(x.music); $('#liveCount').textContent = x.songs; $('#liveTopT').textContent = T(x.songs > 5 ? 'live.top5' : 'live.top');
     $('#liveTop').innerHTML = x.top.map((t, i) => `<li><i>${i + 1}</i><div><div class="one">${esc(t.t)}</div><div class="d one">${esc(t.a)}</div></div><span>${t.n}×</span></li>`).join('');
     $('#liveHid').textContent = x.hidden ? T(x.hidden === 1 ? 'live.hid1' : 'live.hid', { n: x.hidden }) : '';
   }
@@ -1517,15 +1547,53 @@
   for (const el of [$('#bar'), $('#brand')]) el.addEventListener('dblclick', e => { if (!e.target.closest('button, select')) toggleMax(); });
 
   // preview: what OBS shows right now, and why
-  function showVis(v) { lastVis = v; $('#chipText').textContent = T('vis.' + v.reason, { n: v.extra }); }
+  function showVis(v) { lastVis = v; $('#chipText').textContent = editing ? T('edit.hint') : T('vis.' + v.reason, { n: v.extra }); }
   window.addEventListener('message', e => { if (e.data && e.data.type === 'np-vis') showVis(e.data); });
   $('#replay').addEventListener('click', replay);
+
+  // moving the pieces: the preview draws the handles and tells what moved; this side saves it
+  let editing = false, undo = null;
+  const toPreview = m => $('#preview').contentWindow.postMessage(m, '*');
+  const layoutNow = () => (S.layout || {})[S.skin];
+  function setEdit(on) {
+    if (on === editing) return;
+    editing = on; undo = null;
+    document.body.classList.toggle('editing', on);
+    $('#preview').tabIndex = on ? 0 : -1;
+    toPreview({ type: 'np-edit', on, names: Object.fromEntries(['cover', 'text', 'bar', 'sound', 'lyrics'].map(k => [k, T('piece.' + k)])) });
+    setH(previewH); paintEdit();
+    if (lastVis) showVis(lastVis);
+  }
+  function paintEdit() {
+    $('#moveStd').textContent = T(undo ? 'edit.undo' : 'edit.std');
+    $('#moveStd').disabled = !undo && !layoutNow();
+  }
+  function keepLayout(l) {
+    const all = { ...S.layout };
+    if (Object.keys(l).length) all[S.skin] = l; else delete all[S.skin];
+    set('layout', all); paintEdit();
+  }
+  $('#move').addEventListener('click', () => setEdit(true));
+  $('#moveOk').addEventListener('click', () => { setEdit(false); $('#move').focus({ focusVisible: false }); });
+  $('#moveStd').addEventListener('click', () => {
+    const back = undo || {};
+    undo = undo ? null : layoutNow();
+    toPreview({ type: 'np-edit-set', layout: back }); keepLayout(back);
+  });
+  window.addEventListener('message', e => {
+    const d = e.data || {};
+    if (e.source !== $('#preview').contentWindow) return;
+    if (d.type === 'np-edit-done') setEdit(false);
+    if (d.type === 'np-layout' && d.skin === S.skin && (d.p || MAIN) === P) { if (Object.keys(d.layout).length) undo = null; keepLayout(d.layout); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && editing && !$('dialog[open]')) setEdit(false); });
 
   // preview / settings divider
   const divider = $('#divider');
   const clampH = h => Math.max(120, Math.min(document.body.clientHeight - 300, h));
   let previewH = 220;
-  const setH = h => { previewH = h; root.style.setProperty('--ph', clampH(h) + 'px'); };
+  const TALL = ['gallery', 'spotlight', 'polaroid', 'vertical'];  // while moving the pieces, the preview grows to show them well
+  const setH = h => { previewH = h; root.style.setProperty('--ph', clampH(editing ? Math.max(h, TALL.includes(S.skin) ? 520 : 340) : h) + 'px'); };
   window.addEventListener('resize', () => setH(previewH));
   divider.addEventListener('mousedown', e => {
     const startY = e.clientY, startH = $('#stage').getBoundingClientRect().height;
@@ -1553,6 +1621,7 @@
 
   async function load(name, first) {
     const j = await (await fetch('/api/settings?p=' + encodeURIComponent(name ?? P), { cache: 'no-store' })).json();
+    if (editing) setEdit(false);
     J = j; P = j.profile; S = j.settings;
     $('#url').value = j.url;
     const src = '/widget?preview=1' + (P !== MAIN ? '&p=' + encodeURIComponent(P) : '');
@@ -1584,7 +1653,7 @@
     if (document.hidden) { resting = true; return; }
     try {
       NOW = await (await fetch('/api/now?panel=1', { cache: 'no-store' })).json();
-      showNow(); showLyricsState(); paintMarks();
+      showNow(); showLyricsState(); showBeatState(); paintMarks();
       if ($('.pane.on').matches('[data-pane="fonte"], [data-pane="protecao"]') && !saveTimer) {  // players that just started
         const j = await (await fetch('/api/settings?p=' + encodeURIComponent(P), { cache: 'no-store' })).json();
         if (j.profile === P) { J.apps = j.apps; fillDynamic(); paintMarks(); }

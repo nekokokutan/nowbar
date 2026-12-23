@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.11.0 (2026-12-23)
+
+- Visual editor: drag the pieces of the card where you want them, and make the bar longer or shorter.
+- New Vertical layout, tall and narrow, for the side of the screen or a phone live. Now there are 20 layouts.
+- Pulse with the beat: the cover and the glow move with the bass of the song.
+- Hidden songs: the cover of a hidden song can't show up for a moment on the next one.
+- The live summary no longer loses songs when the card is in another scene for up to 10 minutes.
+- Only when the song changes: the card leaves right away when you choose it, and stays out after an update.
+- Uninstalling tries again by itself when Windows is holding a file.
+
 ## 1.10.0 (2026-12-22)
 
 - Mark a song and Nowbar warns you on your PC when it starts. The warning is made to stay out of your live.

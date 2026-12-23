@@ -1,22 +1,20 @@
 {
  "en": [
-  "Mark a song and Nowbar warns you on your PC when it starts. The warning is made to stay out of your live.",
-  "Hide the name and cover of a song, or of everything that comes from one app.",
-  "Your logo or @ on the card, in all 19 layouts.",
-  "Summary after the live: which songs played and for how long. It stays on your PC.",
-  "Easier to choose when the card shows: all the time, or only when the song changes.",
-  "Lyrics: we recommend Liner, the player that works best with Nowbar.",
-  "Account: sign in or create it in one screen, and it says so when there were too many tries.",
-  "Our other apps now open their page on our site."
+  "Visual editor: drag the pieces of the card where you want them, and make the bar longer or shorter.",
+  "New Vertical layout, tall and narrow, for the side of the screen or a phone live. Now there are 20 layouts.",
+  "Pulse with the beat: the cover and the glow move with the bass of the song.",
+  "Hidden songs: the cover of a hidden song can't show up for a moment on the next one.",
+  "The live summary no longer loses songs when the card is in another scene for up to 10 minutes.",
+  "Only when the song changes: the card leaves right away when you choose it, and stays out after an update.",
+  "Uninstalling tries again by itself when Windows is holding a file."
  ],
  "pt": [
-  "Marque uma música e o Nowbar avisa no seu PC quando ela começa. O aviso é feito para não aparecer na live.",
-  "Esconda o nome e a capa de uma música, ou de tudo que vem de um programa.",
-  "Sua logo ou seu @ no cartão, nos 19 modelos.",
-  "Resumo depois da live: quais músicas tocaram e por quanto tempo. Fica só no seu PC.",
-  "Mais fácil escolher quando o cartão aparece: sempre, ou só quando a música muda.",
-  "Letra: recomendamos o Liner, o programa de música mais compatível com o Nowbar.",
-  "Conta: entrar ou criar em uma tela só, com aviso quando houve muitas tentativas.",
-  "Nossos outros apps agora abrem a página deles no nosso site."
+  "Editor de visual: arraste as peças do cartão para onde quiser e estique ou encurte a barra.",
+  "Modelo novo Vertical, alto e estreito, para o canto da tela ou live no celular. Agora são 20 modelos.",
+  "Pulsar com a batida: a capa e a luz se mexem com o grave da música.",
+  "Músicas escondidas: a capa de uma música escondida não aparece mais por um instante na música seguinte.",
+  "O resumo da live não perde mais músicas quando o cartão fica em outra cena por até 10 minutos.",
+  "Só quando a música troca: o cartão sai na hora em que você escolhe isso, e não volta depois de uma atualização.",
+  "Desinstalar tenta de novo sozinho quando o Windows está segurando um arquivo."
  ]
 }

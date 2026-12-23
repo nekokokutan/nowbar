@@ -115,12 +115,22 @@ def _plain_dir(path, parent, name):
     return stat.S_ISDIR(st.st_mode) and not st.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT
 
 
+def _patient(do, *paths):
+    """An antivirus or a busy PC can hold a file for a moment: tries for 5 seconds before giving up."""
+    for _ in range(20):
+        try:
+            return do(*paths)
+        except PermissionError:
+            time.sleep(.25)
+    return do(*paths)
+
+
 def _remove_files(folder, names):
     for n in names:
         p = os.path.join(folder, n)
         try:
             if stat.S_ISREG(os.lstat(p).st_mode):
-                os.remove(p)
+                _patient(os.remove, p)
         except FileNotFoundError:
             pass
         except OSError as e:
@@ -276,7 +286,7 @@ def uninstall(data=False, say=_quiet):
                 trash = os.path.join(tempfile.gettempdir(), name)
                 try:
                     try:
-                        os.replace(EXE, trash)
+                        _patient(os.replace, EXE, trash)
                     except OSError:  # the temporary folder is on another drive
                         trash = os.path.join(PROGRAMS, name)
                         os.replace(EXE, trash)

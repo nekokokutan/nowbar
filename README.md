@@ -13,7 +13,7 @@
   <a href="../../releases/latest"><img src="media/download.png" alt="Download Nowbar" width="320"></a>
 </p>
 
-<p align="center"><b>✦ New in 1.10:</b> a warning when a song you marked starts, songs you can hide, your logo or @ on the card, and a summary after the live.</p>
+<p align="center"><b>✦ New in 1.11:</b> drag the pieces of the card where you want them, a Vertical layout, and a pulse with the beat.</p>
 
 <p align="center"><sub>Windows may show a blue "protected your PC" screen, because the installer has no paid signature yet.<br>Click <b>More info → Run anyway</b>, or <a href="#-is-it-safe">check the file first</a>.</sub></p>
 
@@ -49,7 +49,7 @@ That's it. Keep Nowbar open while you stream, it can sit in the tray. Play a son
 - **Where the music comes from:** whatever Windows lists as "now playing", the same thing you see on the volume popup. Pick one app or let it follow any of them.
 - **Lyrics:** turn them on in **Text**, or pick the **Lyrics** layout. They come from Liner (a music app), which keeps them on your PC, so they show up only when Liner is playing and has timed lyrics for the song. Other players don't share theirs. If they come early or late, adjust the timing right there.
 - **Songs you'd rather not show:** mark a song and pick what happens. Nowbar can warn you on your PC when it starts, hide its name and cover on the card, or both. You can also hide everything that comes from one app. The card then says "Hidden song". The music itself keeps playing, so your live still hears it.
-- **Your logo or @:** add it once and it shows on the card, in all 19 layouts.
+- **Your logo or @:** add it once and it shows on the card, in all 20 layouts.
 - **After the live:** a summary of the songs that played and for how long. It works with OBS and never leaves your PC.
 - **7ZONE account (optional):** sign in with a code sent to your email, no password, and your profiles come back on any PC. One sign-in is enough for all our apps that have the account. Your settings are locked on your PC before they're uploaded, and not even we can read them. Save your recovery code: without it, or another signed-in PC, the copy can't be recovered, not even by us. What's on your PC stays there.
 - **Light on your PC:** when nothing is showing the card and the panel is closed, Nowbar rests, then wakes up right away with the right song. In our test, sitting in the tray with music playing, memory went from 550 MB to 148 MB and the processor stayed almost idle. If OBS was open before Nowbar, click **Refresh** on the source once.
@@ -72,7 +72,7 @@ That's it. Keep Nowbar open while you stream, it can sit in the tray. Play a son
 ## ✦ Is it safe?
 
 - **Who makes it:** [Neko_Kokutan](https://github.com/nekokokutan), part of [7ZONE](https://7zone.com.br). Anyone can read [the code](src).
-- **What it reads:** the song Windows says is playing, and how loud the sound is, to move the bars. It doesn't record sound. With Liner open, it also reads Liner's own files, lyrics included, and never changes them.
+- **What it reads:** the song Windows says is playing, and how loud the sound is, to move the bars. With Pulse with the beat on, it also listens to the sound to find the beat. It doesn't record sound. With Liner open, it also reads Liner's own files, lyrics included, and never changes them.
 - **What it connects to:** GitHub for updates, Google Fonts for the letters, and, for some Liner songs, the site that hosts the cover picture. If you sign in to the optional 7ZONE account or send feedback, also our server.
 - **What stays on your PC:** your profiles and settings, in `%APPDATA%\NowPlayingWidget` (the folder kept an old name). It works without an account. If you choose to sign in, a locked copy of them goes to our server. The card's link is on `127.0.0.1`, which only your own PC can open.
 - **Updates:** the version list sits in our [ae-plugins](https://github.com/nekokokutan/ae-plugins) repo, shared by our apps. A new .exe only gets installed if its SHA-256 matches that list and the entry carries our signature.
@@ -113,7 +113,7 @@ The parts made by others keep their own licenses, listed in the [third-party not
 <summary><b>🇧🇷 Em português</b></summary>
 <br>
 
-A **Nowbar** mostra no OBS a música que está tocando, com capa, tempo e 19 visuais. Dá para pôr sua logo ou seu @ no cartão, esconder o nome e a capa de uma música, e ver depois da live o que tocou. Funciona com Spotify, YouTube ou qualquer player que o Windows enxergue. É grátis, com o código visível para conferir, em português, para Windows 10 e 11.
+A **Nowbar** mostra no OBS a música que está tocando, com capa, tempo e 20 visuais. Dá para pôr sua logo ou seu @ no cartão, esconder o nome e a capa de uma música, e ver depois da live o que tocou. Funciona com Spotify, YouTube ou qualquer player que o Windows enxergue. É grátis, com o código visível para conferir, em português, para Windows 10 e 11.
 
 O código está aqui para você conferir se é seguro, já que o app tem login, e para sugerir melhorias no [Discord da 7ZONE](https://dc.7zone.com.br). **Não é permitido copiar para outros projetos, compartilhar nem vender.**
 

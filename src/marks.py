@@ -60,13 +60,15 @@ def for_card(marks, apps, song):
 class Warner:
     """Says once, when a marked song starts. Pausing and resuming doesn't repeat it."""
     def __init__(self, show):
-        self.show, self.last = show, None
+        self.show, self.last, self.told = show, None, False
 
     def follow(self, marks, song):
         if not song.get("active") or song.get("status") != "playing":
             return
         key = (norm(song.get("title")), norm(song.get("artist")))
         if key != self.last:
-            self.last = key
-            if has(marks, song, "warn"):
+            late = self.last and self.last == (key[0], "")  # the same song, and the player only now sent the artist
+            told, self.last = late and self.told, key
+            self.told = told or has(marks, song, "warn")
+            if self.told and not told:
                 self.show(song.get("title") or "", song.get("artist") or "")
