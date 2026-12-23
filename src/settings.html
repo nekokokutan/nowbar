@@ -1275,7 +1275,7 @@
     $('#beatState').textContent = T('beat.' + (calm ? 'calm' : from || 'off'), { app: appName(d.app) });
   }
   function flush() { if (!saveTimer) return; clearTimeout(saveTimer); saveTimer = null; return post('/api/settings?p=' + encodeURIComponent(P), S); }
-  function set(k, v) { if (k === 'skin' && v !== S.skin) setEdit(false); S[k] = v; paint(); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 150); }
+  function set(k, v) { if (k === 'skin' && v !== S.skin) setEdit(false); S[k] = v; paint(); $('#preview').contentWindow.postMessage({ type: 'np-set', s: S }, '*'); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 150); }
   const saveUi = b => { Object.assign(uiPending, b); clearTimeout(uiTimer); uiTimer = setTimeout(() => { post('/api/ui', uiPending); uiPending = {}; }, 250); };
   const replay = () => $('#preview').contentWindow.postMessage({ type: 'np-replay' }, '*');
 

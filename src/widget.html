@@ -56,6 +56,7 @@
   :is(.skin-spotlight, .skin-solo, .skin-tape, .skin-radio) #cover.swap { animation-name: pop-full; }  /* the cover touches the edges: it grows, so no dark border shows */
   @keyframes pop-full { 35% { transform: scale(1.045) } }
   /* a new song: the text comes in instead of just switching */
+  #card.cut, #card.cut *, #card.cut *::before, #card.cut *::after { transition: none !important; }
   #card.fresh :is(#titleLine, #artistLine, #albumLine, #ring) { animation: new-text .5s cubic-bezier(.2,.8,.2,1) backwards; } #card.fresh #artistLine { animation-delay: .06s; } #card.fresh #albumLine { animation-delay: .1s; }
   @keyframes new-text { from { opacity: 0; transform: translateY(7px) } } #card.fresh #ring { animation-name: fade-in; }
   #card.paused #cover { filter: brightness(.72); }
@@ -588,8 +589,8 @@
   /* circle: the name goes around the cover. What doesn't fit there stays below */
   #ring { display: none; position: absolute; left: 0; top: 0; width: 320px; height: 320px; pointer-events: none; }
   .skin-ring #ring { display: block; }
-  #ring svg { display: block; width: 320px; height: 320px; overflow: visible; animation: spin 26s linear infinite; } :is(#card.paused, #card.idle) #ring svg { animation-play-state: paused; }
-  #ring text { fill: var(--fg); font-family: var(--font); font-weight: 700; } body.upper #ring text { text-transform: uppercase; } body.outline #ring text { paint-order: stroke; stroke: #000; stroke-width: 3px; }
+  #ring div { width: 320px; height: 320px; color: var(--fg); font-family: var(--font); font-weight: 700; animation: spin 26s linear infinite; } :is(#card.paused, #card.idle) #ring div { animation-play-state: paused; }
+  #ring b { position: absolute; left: 60px; top: 0; width: 200px; height: 160px; transform-origin: 50% 100%; text-align: center; white-space: pre; font-weight: inherit; }
   .skin-ring #card { width: 320px; overflow: visible; }
   .skin-ring #body { flex-direction: column; gap: 0; min-height: 320px; padding-top: 62px; box-sizing: border-box; }
   .skin-ring #frame b:nth-of-type(1) { left: 0; top: 0; width: 320px; height: 320px; border-radius: 50%; background: rgba(var(--card-rgb), var(--bga)); }
@@ -669,7 +670,7 @@
   #card.ly-one #lyNext { display: none; }
   #lyr.in { animation: ly-in .32s cubic-bezier(.2,.8,.2,1); }
   @keyframes ly-in { from { opacity: 0; transform: translateY(7px) } to { opacity: 1; transform: none } }
-  body.outline #lyr { text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 4px rgba(0,0,0,.9); }
+  body.outline :is(#lyr, #ring) { text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 4px rgba(0,0,0,.9); }
   body.upper #lyNow { text-transform: uppercase; letter-spacing: .02em; }
   /* low cards: the lyrics take the artist's line */
   #meta #lyr { margin: 0; padding: 0; text-align: left; --ly: 13px; line-height: 1.4; }
@@ -733,7 +734,7 @@
     <div id="body">
       <div id="deco"><b></b><i></i><i></i></div>
       <div id="cover"><div id="pauseIco"><i></i><i></i></div></div>
-      <div id="ring"><svg viewBox="0 0 320 320"><path id="ringPath" fill="none" d="M160 37a123 123 0 1 1-.01 0"/><text><textPath href="#ringPath"></textPath></text></svg></div>
+      <div id="ring"><div></div></div>
       <div id="meta">
         <div id="label"></div>
         <div class="line" id="titleLine"><span id="title">—</span></div>
@@ -831,7 +832,19 @@
     root.style.setProperty('--tint-ink', lum(fill) > .45 ? '#111' : '#fff');
   }
 
+  let cutTimer = null;
+  function cutMotion() {  // another layout: what the one before was still doing stops here
+    clearTimeout(freshTimer); clearTimeout(cutTimer);
+    card.classList.remove('fresh', 'anim-in'); cover.classList.remove('swap'); card.classList.add('cut');
+    $('stage').style.display = 'none';  // drawn again from nothing: the browser kept old pieces of the scenery on screen
+    if (rise) { rise.cancel(); rise = null; }
+    pulseBy(0);
+    cutTimer = setTimeout(() => card.classList.remove('cut'), 80);
+  }
+
   function applySettings(s) {
+    const other = !!S && S.skin !== s.skin;
+    if (other) cutMotion();
     S = s;
     document.body.className = [PREVIEW ? 'preview' : '', 'skin-' + s.skin, 'align-' + (s.align || 'left'), s.shadow === false ? 'noshadow' : '',
       s.border ? 'border' : '', s.uppercase ? 'upper' : '', s.textOutline ? 'outline' : ''].join(' ');
@@ -891,6 +904,7 @@
     openIsland();
     setupLevel(s.bars !== false && s.barsReactive !== false);
     applyTint();
+    if (other) { void card.offsetWidth; $('stage').style.display = ''; }
     requestAnimationFrame(fitAll);
     setupBeat();
   }
@@ -981,16 +995,23 @@
     const name = [$('title').textContent, $('artist').textContent].filter(Boolean).join(' – '), of = [name, S.font, S.uppercase, document.fonts.status].join('|');
     if (of === ringOf) return;
     ringOf = of;
-    const text = $('ring').querySelector('text'), path = text.firstElementChild, turn = 2 * Math.PI * 123, gap = '\u2002•\u2002';
-    const size = (t, px) => { text.style.fontSize = px + 'px'; path.removeAttribute('textLength'); path.textContent = t.replace(/ /g, '\u00a0'); return path.getComputedTextLength() || 1; };
-    text.style.fontSize = '';
+    const turn = 2 * Math.PI * 123, gap = '\u2002•\u2002', c = drawRing.c || (drawRing.c = document.createElement('canvas').getContext('2d'));
+    c.font = `700 100px "${S.font || 'Poppins'}", Inter, "Segoe UI", sans-serif`;
+    const say = t => S.uppercase ? t.toUpperCase() : t, wide = t => c.measureText(say(t)).width / 100;
     let px = 23, one = name + gap;
-    // measured off the circle: what doesn't fit on a path isn't counted
-    const wide = t => { const c = drawRing.c || (drawRing.c = document.createElement('canvas').getContext('2d')); c.font = `700 100px "${S.font || 'Poppins'}", Inter, "Segoe UI", sans-serif`; return c.measureText(S.uppercase ? t.toUpperCase() : t).width / 100; };
     if (wide(one) * px > turn) px = Math.max(16, turn / wide(one));
     if (wide(one) * px > turn) { let n = name; while (n.length > 4 && wide(n + '…' + gap) * px > turn) n = n.slice(0, -1); one = n.trim() + '…' + gap; }
-    size(one.repeat(Math.max(1, Math.floor(turn / (wide(one) * px)))), px);
-    path.setAttribute('textLength', (turn - 1).toFixed(1));
+    // letter by letter, each one turned to its place. Not text on an SVG path: that kept the size of the layout shown before
+    const all = one.repeat(Math.max(1, Math.floor(turn / (wide(one) * px))));
+    const parts = /[\u0590-\u08ff]/.test(all) ? all.split(/(?<=\s)/) : window.Intl && Intl.Segmenter ? [...new Intl.Segmenter().segment(all)].map(x => x.segment) : [...all];
+    const loose = (turn - wide(all) * px) / parts.length, m = c.measureText('A'), box = $('ring').firstElementChild;
+    box.style.fontSize = px + 'px'; box.style.lineHeight = 74 - ((m.fontBoundingBoxAscent || 105) - (m.fontBoundingBoxDescent || 35)) * px / 100 + 'px';
+    let done = '';
+    box.replaceChildren(...parts.map((t, i) => {
+      const b = document.createElement('b'), from = wide(done) * px, to = wide(done += t) * px;
+      b.textContent = say(t); b.style.transform = `rotate(${(((from + to) / 2 + (i + .5) * loose) / turn * 360).toFixed(2)}deg)`;
+      return b;
+    }));
   }
 
   // Island: opens for a new song, and stays open while there are lyrics
@@ -1409,6 +1430,7 @@
 
     const key = idle ? '__idle__' : d.hidden ? '__hidden__' : d.title + '|' + d.artist;
     const changed = key !== lastKey;
+    const again = before === key;  // only the settings changed, not the song
     same = before !== null && (before === key || d.position > (S.visibleDuration || 8)); before = null;
     if (changed) {
       lastKey = key;
@@ -1416,7 +1438,7 @@
       $('artist').textContent = idle ? (S.idleArtist || L().idleArtist) : (d.artist || '');
       $('dcHead').textContent = idle ? L().notListening : L().listening.replace('{app}', appName(d.app));
       if (idle) { setArt(S.hasIdleCover ? '/idle-cover?v=' + sv : ''); lastArt = null; }
-      fresh();
+      if (!again) fresh();
       openIsland();
       requestAnimationFrame(fitAll);
     }
@@ -1437,11 +1459,11 @@
     if (S.beat || beatSrc) setupBeat();
   }
 
-  let freshTimer = null;
+  let freshTimer = null, rise = null;
   function fresh() {
     card.classList.remove('fresh'); void card.offsetWidth; card.classList.add('fresh');
     clearTimeout(freshTimer); freshTimer = setTimeout(() => card.classList.remove('fresh'), 2600);
-    if (S.skin === 'toast' && shown) card.animate({ translate: ['0 70px', '0 -5px', '0 0'], opacity: [0, 1, 1], offset: [0, .7, 1] }, { duration: 620, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    if (S.skin === 'toast' && shown) rise = card.animate({ translate: ['0 70px', '0 -5px', '0 0'], opacity: [0, 1, 1], offset: [0, .7, 1] }, { duration: 620, easing: 'cubic-bezier(.2,.8,.3,1)' });
   }
 
   const put = (el, v) => { if (el.textContent !== v) el.textContent = v; };
@@ -1477,11 +1499,16 @@
   }
   requestAnimationFrame(tick);
 
+  let setAt = -1e9;  // when the panel last sent a choice straight to its preview
   async function loadSettings() {
-    const r = await fetch('/api/settings?p=' + encodeURIComponent(PROFILE), { cache: 'no-store' });
+    const from = performance.now(), r = await fetch('/api/settings?p=' + encodeURIComponent(PROFILE), { cache: 'no-store' });
     const j = await r.json();
+    if (setAt > from) return;  // a newer choice is already on screen
     sv = j.version;
-    applySettings({ ...j.settings, hasIdleCover: j.hasIdleCover, hasBrand: j.hasBrand });
+    useSettings({ ...j.settings, hasIdleCover: j.hasIdleCover, hasBrand: j.hasBrand });
+  }
+  function useSettings(s) {
+    applySettings(s);
     if (lastKey) before = lastKey;
     lastKey = '';  // re-render texts (idle texts may have changed)
   }
@@ -1524,7 +1551,7 @@
       const r = await fetch('/api/now' + (PREVIEW ? '?demo=1' : onAir === null ? '' : '?obs=' + onAir + air), { cache: 'no-store' });
       const d = await r.json();
       if (d.v !== version) { if (version) { try { sessionStorage.nowbarSong = lastKey; } catch {} return location.reload(); } version = d.v; }  // Nowbar was updated: so is the card
-      if (d.sv !== sv) await loadSettings();
+      if (d.sv !== sv && performance.now() - setAt > 1200) await loadSettings();
       render(d);
     } catch (e) {
       if (!PREVIEW) hide();
@@ -1537,13 +1564,15 @@
   if (PREVIEW) window.addEventListener('message', e => {
     const d = e.data || {};
     if (e.source !== parent) return;
+    if (d.type === 'np-set' && S && d.s) { setAt = performance.now(); useSettings({ ...S, ...d.s }); if (D) render(D); }  // right away, without waiting for the save
     if (d.type === 'np-edit') d.on ? startEdit(d.names) : stopEdit();
     if (d.type === 'np-edit-set' && edit) { moved = goodLayout(d.layout); fitAll(); tellLayout(); }
   });
+  let replayTimer = null;
   window.addEventListener('message', e => {  // panel: "test animation"
     if (e.data && e.data.type === 'np-replay' && shown) {
       hide();
-      setTimeout(() => { show(); if (S.skin !== 'toast') fresh(); }, 650);  // the button shows the layout's own movement too
+      clearTimeout(replayTimer); replayTimer = setTimeout(() => { show(); if (S.skin !== 'toast') fresh(); }, 650);  // the button shows the layout's own movement too
     }
   });
 
