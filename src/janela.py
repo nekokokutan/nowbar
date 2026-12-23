@@ -206,6 +206,9 @@ class Account:
             if name == "open":
                 threading.Thread(target=self.open, daemon=True).start()
                 return {}
+            if name == "remind":
+                r = self.client.remind()
+                return r and {**r, "app": self.client.app, "lang": self.lang()}
             if name == "name":
                 return self.client.set_name(str(arg)[:400])
             if name == "feedback":  # empty: what goes along, shown in the box

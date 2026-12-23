@@ -1063,7 +1063,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(other_apps())
         if path.startswith("/apps/") and path[6:-4] in [a["id"] for a in other_apps()]:
             return self.send_file(path[1:], "image/png")
-        if path in ("/conta/cartao.js", "/conta/canto.js", "/conta/conta-nowbar-ui.js", "/conta/feedback.js"):
+        if path in ("/conta/cartao.js", "/conta/canto.js", "/conta/conta-nowbar-ui.js", "/conta/feedback.js", "/conta/lembrete.js"):
             return self.send_file(path[1:], "text/javascript; charset=utf-8")
         if path == "/icon":
             return self.send_file("icon.ico", "image/x-icon")

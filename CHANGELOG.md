@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.1 (2026-12-24)
+
+- Weekly reminder for people without a 7ZONE account: a small card with one line per week. "Not now" closes it, and people with an account never see it.
+
 ## 1.12.0 (2026-12-23)
 
 - 20 new layouts: turntable, radio, tape player, jukebox, developing photo, lock screen, handheld, notification, car stereo, LED sign, sound wave, anime, graffiti, glitch, cutout, Y2K, circle, slim, cover only and big text.

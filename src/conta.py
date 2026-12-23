@@ -314,7 +314,14 @@ class Client:
         self._sync_file, self._asked = os.path.join(self.dir, "ajustes-%s.json" % app), os.path.join(self.dir, "sem-login")
 
     # ----- requests
-    def _http(self, method, path, body=None, token="", wait=None):
+    def _http(self, *a, **k):
+        for i in range(1, 6):  # busy: the front door is full for everyone, not for this person. Tries again by itself for a few seconds.
+            r = self._http1(*a, **k)
+            if not r.get("busy") or i == 5:
+                return r
+            time.sleep(.5 * i + secrets.randbelow(500) / 1000)
+
+    def _http1(self, method, path, body=None, token="", wait=None):
         h = {"User-Agent": "7ZONE", "Accept": "application/json"}
         if body is not None:
             h["Content-Type"] = "application/json"
@@ -395,17 +402,32 @@ class Client:
             self.sync_name()
         return {**self.status(), "offline": False}
 
+    def _guarded(self, path, body, seed, token="", wait=None):
+        """Under a flood the service asks for a little computing before it accepts (about a second). No one notices; thousands of requests do."""
+        r = self._http("POST", path, body, token, wait=wait)
+        w = r.get("work")
+        if r.get("error") != "wait" or not isinstance(w, dict) or type(w.get("salt")) is not str or type(w.get("bits")) is not int or not 0 <= w["bits"] <= 24:
+            return r
+        head = hashlib.sha256(f"{w['salt']}:{hashlib.sha256(seed.encode('utf-8')).hexdigest()}:".encode("ascii"))
+        for n in range(2 ** 28):
+            h = head.copy()
+            h.update(b"%d" % n)
+            if int.from_bytes(h.digest()[:4], "big") >> (32 - w["bits"]) == 0:
+                return self._http("POST", path, {**body, "work": {"salt": w["salt"], "n": n}}, token, wait=wait)
+        return r
+
     def send_code(self, email, lang):
-        r = self._http("POST", "/api/v1/code", {"email": email, "lang": lang, "app": self.app}, wait=max(self.timeout, 28))
+        r = self._guarded("/api/v1/code", {"email": email, "lang": lang, "app": self.app}, email, wait=max(self.timeout, 28))
         if r.get("error"):
             return _error(r, ("email", "wait", "closed"))
         self._ask, self._misses = r["id"], 0
         return {}
 
     def feedback(self, version, lang, kind, text):
-        """Goes to the public suggestions channel, with or without an account. Only what the person sees in the box is sent."""
-        r = self._http("POST", "/api/v1/feedback", {"app": self.app, "version": version, "lang": lang, "kind": kind, "text": text}, wait=max(self.timeout, 20))
-        return _error(r, ("short", "long", "link", "wait")) if r.get("error") else {}
+        """Goes to the public suggestions channel, with or without an account. Only what the person sees in the box is sent; the sign-in goes along just to count toward the account's own limit."""
+        a = self.store.read()
+        r = self._guarded("/api/v1/feedback", {"app": self.app, "version": version, "lang": lang, "kind": kind, "text": text}, text, (a or {}).get("token") or "", wait=max(self.timeout, 20))
+        return _error(r, ("short", "long", "link", "wait", "full", "off")) if r.get("error") else {"held": True} if r.get("held") else {}
 
     def verify(self, code):
         if not self._ask:
@@ -623,6 +645,33 @@ class Client:
     def offer(self):
         """The account is optional: the window shows by itself once per PC."""
         return not self.off and self.status()["state"] == "out" and not os.path.exists(self._asked)
+
+    def remind(self):
+        """Weekly reminder (same rules and same file as remind() in conta.js). Returns which line to show and marks the week as done, or None."""
+        week, noted = 7 * 86400, os.path.join(self.dir, "lembrete.json")
+        try:
+            if self.off or self.status()["state"] != "out" or any(f.startswith("visto-") for f in os.listdir(self.dir)):
+                return None
+            at, n = 0, -1
+            try:
+                with open(noted, encoding="utf-8") as h:
+                    j = json.load(h)
+                if type(j["n"]) is int:
+                    at, n = float(j["at"]) / 1000, j["n"]
+            except (OSError, ValueError, KeyError, TypeError):
+                pass  # first one
+            t = time.time()
+            start = max(at, os.path.getmtime(self._asked))
+            if t - start < week and start - t < week:  # a clock that was wrong for a while does not silence it forever
+                return None
+            n = (n + 1) % 40
+            tmp = "%s.%d.tmp" % (noted, os.getpid())
+            with open(tmp, "w", encoding="utf-8") as h:
+                json.dump({"at": int(t * 1000), "n": n}, h)
+            os.replace(tmp, noted)
+            return {"n": n}
+        except OSError:
+            return None
 
     # ----- settings (same answers as sync() in conta.js)
     def _mark(self, a, text):

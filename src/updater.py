@@ -30,7 +30,7 @@ import ed25519
 
 # Windows tools by full path: never a file with the same name next to the .exe
 SYS32 = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32")
-VERSION = "1.12.0"
+VERSION = "1.12.1"
 MANIFEST = os.environ.get("NPW_UPDATE_MANIFEST") or "https://raw.githubusercontent.com/nekokokutan/ae-plugins/main/version.json"
 REPO = "https://github.com/nekokokutan/nowbar"
 RELEASES = REPO + "/releases/latest"
