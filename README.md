@@ -13,7 +13,7 @@
   <a href="../../releases/latest"><img src="media/download.png" alt="Download Nowbar" width="320"></a>
 </p>
 
-<p align="center"><b>✦ New in 1.11:</b> drag the pieces of the card where you want them, a Vertical layout, and a pulse with the beat.</p>
+<p align="center"><b>✦ New in 1.12:</b> 20 more layouts, now 40 in all: turntable, radio, jukebox, a photo that develops, anime, graffiti and more. Plus 11 photo papers and smoother song changes.</p>
 
 <p align="center"><sub>Windows may show a blue "protected your PC" screen, because the installer has no paid signature yet.<br>Click <b>More info → Run anyway</b>, or <a href="#-is-it-safe">check the file first</a>.</sub></p>
 
@@ -113,7 +113,7 @@ The parts made by others keep their own licenses, listed in the [third-party not
 <summary><b>🇧🇷 Em português</b></summary>
 <br>
 
-A **Nowbar** mostra no OBS a música que está tocando, com capa, tempo e 20 visuais. Dá para pôr sua logo ou seu @ no cartão, esconder o nome e a capa de uma música, e ver depois da live o que tocou. Funciona com Spotify, YouTube ou qualquer player que o Windows enxergue. É grátis, com o código visível para conferir, em português, para Windows 10 e 11.
+A **Nowbar** mostra no OBS a música que está tocando, com capa, tempo e 40 visuais. Dá para pôr sua logo ou seu @ no cartão, esconder o nome e a capa de uma música, e ver depois da live o que tocou. Funciona com Spotify, YouTube ou qualquer player que o Windows enxergue. É grátis, com o código visível para conferir, em português, para Windows 10 e 11.
 
 O código está aqui para você conferir se é seguro, já que o app tem login, e para sugerir melhorias no [Discord da 7ZONE](https://dc.7zone.com.br). **Não é permitido copiar para outros projetos, compartilhar nem vender.**
 
