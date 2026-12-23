@@ -3,6 +3,9 @@
 ## 1.12.0 (2026-12-23)
 
 - 20 new layouts: turntable, radio, tape player, jukebox, developing photo, lock screen, handheld, notification, car stereo, LED sign, sound wave, anime, graffiti, glitch, cutout, Y2K, circle, slim, cover only and big text.
+- 11 photo papers for the Photo and Developing layouts: white, aged, kraft, black, pink, blue, grid, dots, stripes, rainbow or your background color.
+- Smoother song changes in every layout: the old cover melts into the new one and the text comes in softly.
+- Long names go and come back with soft edges, instead of jumping to the start.
 - Layouts are now in five groups, so it is easier to find one.
 - Poster layout: the bar shows again with the light theme.
 

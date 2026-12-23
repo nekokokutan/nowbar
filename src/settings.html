@@ -174,6 +174,7 @@
   /* picture choices */
   .pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
   .pics h4 { grid-column: 1 / -1; margin: 8px 2px 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--text-2); } .pics h4:first-child { margin-top: 0; }
+  #papers { grid-column: 1 / -1; padding: 10px; } #papers[hidden] { display: none; } #papers h4 { margin: 0 2px 8px; }
   .pics button { display: grid; gap: 7px; padding: 6px 6px 8px; border-radius: 13px; text-align: center; background: var(--card); font-size: 12px; line-height: 15px; }
   .pics button > span { display: block; }
   .pics .art { height: 58px; border-radius: 8px; background: rgba(0,0,0,.28); display: grid; place-items: center; overflow: hidden; }
@@ -763,6 +764,8 @@
       'tip.skin.solo': 'Fica só a capa. O nome aparece por 7 segundos a cada música nova.',
       'tip.skin.big': 'Nome e artista bem grandes, para ler de longe.',
       'skins.0': 'Básicos', 'skins.1': 'Objetos', 'skins.2': 'Telas', 'skins.3': 'Estilos', 'skins.4': 'Formatos',
+      'paper.white': 'Branca', 'paper.aged': 'Antiga', 'paper.kraft': 'Papelão', 'paper.black': 'Preta', 'paper.pink': 'Rosa', 'paper.blue': 'Azul', 'paper.grid': 'Quadriculada', 'paper.dots': 'Bolinhas', 'paper.stripes': 'Listrada', 'paper.rainbow': 'Colorida', 'paper.own': 'Cor do fundo',
+      'h.paper': 'Papel da foto', 'tip.paper.own': 'Usa a cor de fundo que você escolher em Cores.',
       'vertNote': 'Para lives em pé (1080 × 1920): use {w} × {h} na fonte do OBS. Deixe o cartão longe da direita e de baixo, onde ficam os botões e o chat do TikTok.',
       'edit.move': 'Mover as peças', 'edit.noteSkin': 'Quer a capa do outro lado? Use “Mover as peças”, embaixo do cartão.', 'edit.noteBar': 'Para encurtar ou esticar a barra, use “Mover as peças”, embaixo do cartão, e puxe a ponta dela.', 'edit.hint': 'Arraste cada peça para onde quiser', 'edit.std': 'Voltar ao padrão', 'edit.undo': 'Desfazer', 'edit.ok': 'Pronto',
       'piece.cover': 'Capa', 'piece.text': 'Título e artista', 'piece.bar': 'Barra e tempo', 'piece.sound': 'Barrinhas de som', 'piece.lyrics': 'Letra',
@@ -1017,6 +1020,8 @@
       'tip.skin.solo': 'Just the cover. The name shows for 7 seconds with each new song.',
       'tip.skin.big': 'Very big title and artist, to read from far away.',
       'skins.0': 'Basic', 'skins.1': 'Objects', 'skins.2': 'Screens', 'skins.3': 'Styles', 'skins.4': 'Shapes',
+      'paper.white': 'White', 'paper.aged': 'Aged', 'paper.kraft': 'Kraft', 'paper.black': 'Black', 'paper.pink': 'Pink', 'paper.blue': 'Blue', 'paper.grid': 'Grid', 'paper.dots': 'Dots', 'paper.stripes': 'Stripes', 'paper.rainbow': 'Rainbow', 'paper.own': 'Background',
+      'h.paper': 'Photo paper', 'tip.paper.own': 'Uses the background color you pick in Colors.',
       'vertNote': 'For upright lives (1080 × 1920): set the OBS source to {w} × {h}. Keep the card away from the right and the bottom, where TikTok puts its buttons and chat.',
       'edit.move': 'Move the pieces', 'edit.noteSkin': 'Want the cover on the other side? Use “Move the pieces”, under the card.', 'edit.noteBar': 'To make the bar shorter or longer, use “Move the pieces”, under the card, and pull its end.', 'edit.hint': 'Drag each piece where you want it', 'edit.std': 'Back to default', 'edit.undo': 'Undo', 'edit.ok': 'Done',
       'piece.cover': 'Cover', 'piece.text': 'Title and artist', 'piece.bar': 'Bar and time', 'piece.sound': 'Sound bars', 'piece.lyrics': 'Lyrics',
@@ -1136,6 +1141,10 @@
     solo: r('c', 21, 2, 46, 46, 7) + '<path d="M40 33V17l12-3v15" fill="none" stroke="#fff" stroke-width="2.200"/><circle class="l" cx="37.500" cy="33" r="3.200"/><circle class="l" cx="49.500" cy="29.500" r="3.200"/>',
     big: r('b', 1, 9, 86, 32, 4) + r('c', 5, 13, 24, 24, 3) + r('l', 34, 14, 48, 11, 2) + r('m', 34, 29, 36, 7, 2),
   };
+  // papers of the two photo layouts: a small photo each
+  const PAPER_ART = { white: '#faf9f5', aged: '#f0e0ba', kraft: '#c7a071', black: '#18181b', pink: '#ffd6e3', blue: '#cce4f7', grid: '#fdfdfa', dots: '#fff8ec', stripes: '#fffafa', rainbow: 'url(#pRain)', own: '#4a474d' };
+  const PAPER_MARK = { aged: '<path d="M28 2h32v46H28z" fill="none" stroke="#7a4e16" stroke-opacity=".4" stroke-width="3"/>', grid: '<path d="M36 1v48M44 1v48M52 1v48M27 9h34M27 17h34M27 25h34M27 33h34M27 41h34" stroke="#4678be" stroke-opacity=".5"/>', dots: '<path d="M31 5h30M31 38h30M31 45h30" stroke="#f4785a" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 8"/>', stripes: '<path d="M27 11L37 1M27 23L49 1M27 35L61 1M27 47L61 13M37 49l24-24M49 49l12-12" stroke="#ff7896" stroke-opacity=".55" stroke-width="3"/>', rainbow: '<defs><linearGradient id="pRain" x2=".4" y2="1"><stop stop-color="#ff9db5"/><stop offset=".35" stop-color="#ffd98f"/><stop offset=".67" stop-color="#a9e6c6"/><stop offset="1" stop-color="#9dbcff"/></linearGradient></defs>', own: '<path d="M44 36.500c2.500 3 3.500 4.300 3.500 6a3.500 3.500 0 0 1-7 0c0-1.700 1-3 3.500-6Z" fill="#ff8fc0"/>' };
+  const PHOTO = { instant: 1, polaroid: 1 };
   const COVERS = {
     square: r('c', 29, 10, 30, 30, 5), circle: '<circle class="c" cx="44" cy="25" r="16"/>',
     vinyl: '<circle class="k" cx="44" cy="25" r="17"/><circle cx="44" cy="25" r="12.500" fill="none" stroke="#fff" stroke-opacity=".16"/><circle class="c" cx="44" cy="25" r="8"/><circle class="k" cx="44" cy="25" r="1.800"/>',
@@ -1166,7 +1175,7 @@
 
   // five groups, so forty layouts are easy to look through
   const SKIN_GROUPS = ['compact boxy gallery minimal pill glass ticker spotlight lyrics', 'player turntable cassette tape radio jukebox instant polaroid ticket', 'macos shell discord toast lock island handheld car led', 'wave neon glitch pixel manga graffiti paper y2k', 'ring solo big slim vertical'].map(g => g.split(' '));
-  $('#skins').innerHTML = SKIN_GROUPS.map((g, i) => `<h4 data-t="skins.${i}"></h4>` + g.map(v => [v, SKINS[v]]).map(([v, d]) => `<button data-v="${v}"><span class="art"><svg viewBox="0 0 88 50">${d}</svg></span><span data-t="skin.${v}"></span></button>`).join('')).join('');
+  $('#skins').innerHTML = SKIN_GROUPS.map((g, i) => `<h4 data-t="skins.${i}"></h4>` + g.map(v => [v, SKINS[v]]).map(([v, d]) => `<button data-v="${v}"><span class="art"><svg viewBox="0 0 88 50">${d}</svg></span><span data-t="skin.${v}"></span></button>`).join('') + (g.includes('instant') ? `<div class="card" id="papers"><h4 data-t="h.paper"></h4><div class="pics" data-key="paper">` + Object.entries(PAPER_ART).map(([v, c]) => `<button data-v="${v}"><span class="art"><svg viewBox="0 0 88 50"><rect x="27" y="1" width="34" height="48" rx="1.500" fill="${c}"/>${PAPER_MARK[v] || ''}${r('c', 30, 4, 28, 28, 1)}</svg></span><span data-t="paper.${v}"></span></button>`).join('') + '</div></div>' : '')).join('');
   $('#covers').innerHTML = Object.entries(COVERS).map(([v, d]) => `<button data-v="${v}"><span class="art"><svg viewBox="0 0 88 50">${d}</svg></span><span data-t="cover.${v}"></span></button>`).join('');
   $('#font').innerHTML = FONTS.map(f => `<option>${f}</option>`).join('');
   const swatch = c => `<button class="sw" data-v="${c}" style="background:${c}" aria-label="${c}"></button>`;
@@ -1216,7 +1225,9 @@
 
   const obsSize = () => { const k = Math.max(1, S.scale || 1), [w, h] = S.skin === 'vertical' ? [70, 120] : [80, 60]; return { w: Math.round(w * k) * 10, h: Math.round(h * k) * 10 }; };
   function paint() {
-    $$('.pics[data-key], .seg[data-key]').forEach(g => g.querySelectorAll('[data-v]').forEach(t => { const on = t.dataset.v == S[g.dataset.key]; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); }));
+    $('#papers').hidden = !PHOTO[S.skin];
+    const paper = S.paper || (S.skin === 'polaroid' && S.bgColor ? 'own' : 'white');
+    $$('.pics[data-key], .seg[data-key]').forEach(g => g.querySelectorAll('[data-v]').forEach(t => { const on = t.dataset.v == (t.closest('[data-key]').dataset.key === 'paper' ? paper : S[g.dataset.key]); t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); }));
     $$('input[type=checkbox][data-key]').forEach(i => i.checked = !!S[i.dataset.key]);
     $$('input[type=text][data-key], select[data-key], input[type=range][data-key]').forEach(i => { if (document.activeElement !== i || i.type === 'range') i.value = S[i.dataset.key] ?? ''; });
     $$('input[type=range]').forEach(i => i.style.setProperty('--p', 100 * (i.value - i.min) / (i.max - i.min) + '%'));
@@ -1268,7 +1279,7 @@
   const saveUi = b => { Object.assign(uiPending, b); clearTimeout(uiTimer); uiTimer = setTimeout(() => { post('/api/ui', uiPending); uiPending = {}; }, 250); };
   const replay = () => $('#preview').contentWindow.postMessage({ type: 'np-replay' }, '*');
 
-  $$('.pics[data-key], .seg[data-key]').forEach(g => g.addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (!t) return; set(g.dataset.key, t.dataset.v);
+  $$('.pics[data-key], .seg[data-key]').forEach(g => g.addEventListener('click', e => { const t = e.target.closest('[data-v]'); if (!t || t.closest('[data-key]') !== g) return; set(g.dataset.key, t.dataset.v);
  }));
   $$('input[type=checkbox][data-key]').forEach(i => i.addEventListener('change', () => set(i.dataset.key, i.checked)));
   $$('input[type=text][data-key]').forEach(i => i.addEventListener('input', () => set(i.dataset.key, i.value)));

@@ -111,6 +111,7 @@ PROFILE_DEFAULTS = {
                             # jukebox instant lock handheld toast car led wave manga graffiti glitch paper y2k ring slim solo big
     "layout": {},           # pieces moved by hand: {skin: {piece: {x, y, w, a}}}, only for edited skins
     "cover": "square",      # square circle vinyl canvas none
+    "paper": "",            # Photo and Developing: "" (white) black pink blue aged kraft grid dots stripes rainbow own
     "round": 1.0,           # corner roundness multiplier (0..2)
     "bga": 0.85,            # background opacity (0..1, 1 = fully opaque)
     "bgColor": "",          # background color #rrggbb ("" = theme default)
