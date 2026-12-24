@@ -21,11 +21,12 @@
 
 <br>
 
-<p align="center"><img src="media/skins-1110.gif" alt="20 looks, one click" width="100%"></p>
+<p align="center"><img src="media/skins-1120.gif" alt="40 looks, one click: turntable, radio, jukebox, anime, car stereo, graffiti and more" width="100%"></p>
+<p align="center"><img src="media/papers-1120.gif" alt="A photo that develops: a new song prints a new photo, on one of 11 papers" width="100%"></p>
 <p align="center"><img src="media/lyrics-193.gif" alt="8 new looks, and the lyrics in time: Lyrics, Record, Cassette, Neon, Island, Photo, Ticket and Pixel" width="100%"></p>
 <p align="center"><img src="media/brand-1100.gif" alt="Your logo or @ on the card, and a marked song that shows as Hidden song, without its name or cover" width="100%"></p>
 <p align="center"><img src="media/editor-1110.gif" alt="Move the pieces: drag the cover, the text or the bar, and pull the end of the bar to make it shorter" width="100%"></p>
-<p align="center"><img src="media/vertical-1110.gif" alt="Vertical: a tall layout for the side of the screen or a phone live" width="100%"></p>
+<p align="center"><img src="media/vertical-1120.gif" alt="Vertical: a tall layout for the side of the screen or a phone live" width="100%"></p>
 <p align="center"><img src="media/beat-1110.gif" alt="Pulse with the beat: the cover and the light behind the card move with the bass" width="100%"></p>
 <p align="center"><img src="media/colors-193.gif" alt="Colors from the cover" width="100%"></p>
 
