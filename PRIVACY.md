@@ -4,7 +4,7 @@
 
 ## English
 
-*Updated December 23, 2026. One page for all our apps. Rittomi, Flare, Nowbar, Whisk and Tikko send us nothing, unless you sign in to the optional 7ZONE account or click Send feedback. The After Effects plug-ins, Nexus and Flow do use our servers, and each one is explained below.*
+*Updated December 24, 2026. One page for all our apps. Rittomi, Flare, Nowbar, Whisk and Tikko send us nothing, unless you sign in to the optional 7ZONE account or click Send feedback. The After Effects plug-ins, Nexus and Flow do use our servers, and each one is explained below.*
 
 ### True for every app here
 
@@ -22,7 +22,7 @@ Every app here works without it. If you never sign in, nothing in this part is s
 - **What we can't read:** your settings, your programs, icons and times from Tikko, your Whisk history, your name and the picture you picked. They're encrypted on your PC before they're sent, and the key never reaches us.
 - **What we can read:** your email, language, when you created and last used the account, each signed-in PC (its name, Windows version, app and dates), and the IP address of each sign-in. We also see the size and date of each copy, and which app it's from. Tikko's times go as one copy per month.
 - **What goes in the copy:**
-  - **Flare:** the networks and alerts you chose, your options and your Discord webhooks. Never the logins of the networks, cookies or the alert history.
+  - **Flare:** the networks, pages and alerts you chose, your options and your Discord webhooks. Never the logins of the networks, cookies or the alert history.
   - **Nowbar:** your profiles and options, the songs you marked, and your own cover image and logo if they're up to 120 KB together.
   - **Whisk:** the language, automatic cleaning and its limit, closing programs together and that list (name and folder of each program), game mode (on or off), the warning when a program stops responding (on or off), the "Never touch" list (name and folder of each program), and automatic updates. Since version 1.4, also the notices for each temperature, and the usage history with the summary: use and temperatures by hour, how much each program freed, with its name and icon, and the PC's name. Program folders in the history stay on your PC. The PC is recognized by a scrambled code made from the motherboard number; the number itself is not sent. Turn the history off in **PC health** and it stops going.
   - **Tikko:** your options, your daily goals, and the programs it counts: name, folder, color, category, a small icon and the time in each one per day, in use and idle. It includes the programs Tikko finds by itself since version 1.3, unless you turn off "Keep all of them in the 7ZONE account" in Settings, which also deletes what already went. The names of programs you stopped counting go too. The timeline (at what time you used each program) and the times your PC was on never leave your PC. The times of all your PCs are added up. Times from before you signed in go too.
@@ -46,7 +46,8 @@ Every app here works without it. If you never sign in, nothing in this part is s
 ### Flare
 
 - **On your PC:** your alerts, Discord webhooks, alert history (with parts of messages) and the logins of the networks you connect. Folder: `%APPDATA%\VGen Notifier`. Since version 2.16, webhooks are encrypted. Since version 2.19, login cookies are encrypted too, by Windows for your user. Telegram is the exception: it keeps its login in the page's own storage, which is **not** encrypted. Someone using your Windows account could still reach your logins. In versions before 2.19, login cookies are not encrypted. Updated from 2.15? The safety copy from that update still has your old webhooks readable, until two newer copies replace it.
-- **What goes out:** Flare opens the networks you added, with your own login, to read what's new. If you use Discord, each alert goes to the webhook you chose, including parts of private messages if you turned those alerts on.
+- **What goes out:** Flare opens the networks you added, with your own login, to read what's new. If you use Discord, each alert goes to the webhook you chose, including parts of private messages if you turned those alerts on. Since version 2.20, it can also watch a page you paste: it opens that page to compare the price or the text, and keeps the last reading on your PC.
+- **Alerts in your stream (since 2.20):** off until you turn it on. OBS gets them from Flare on your own PC, with a private link, and nothing goes online that way. Your viewers see the alerts you picked. Private messages are never included.
 - **What goes to us:** with the 7ZONE account, a locked copy of your settings goes to our server, and with Send feedback, your message goes too, both as explained above.
 - **Delete it all:** uninstall and tick **Also delete my settings and login**. Since version 2.16 that includes the safety copies. The 7ZONE account is deleted separately, inside the app.
 
@@ -100,7 +101,7 @@ The [7ZONE policy](https://7zone.com.br/privacidade) also covers our sites. If t
 
 ## Português
 
-*Atualizado em 23 de dezembro de 2026. Uma página só para todos os nossos apps. Rittomi, Flare, Nowbar, Whisk e Tikko não enviam nada para nós, a não ser que você entre na conta 7ZONE, que é opcional, ou envie um feedback. Os plug-ins de After Effects, o Nexus e o Flow usam nossos servidores, e cada um está explicado abaixo.*
+*Atualizado em 24 de dezembro de 2026. Uma página só para todos os nossos apps. Rittomi, Flare, Nowbar, Whisk e Tikko não enviam nada para nós, a não ser que você entre na conta 7ZONE, que é opcional, ou envie um feedback. Os plug-ins de After Effects, o Nexus e o Flow usam nossos servidores, e cada um está explicado abaixo.*
 
 ### Vale para todos os apps daqui
 
@@ -118,7 +119,7 @@ Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte �
 - **O que não conseguimos ler:** seus ajustes, seus programas, ícones e tempos do Tikko, seu histórico do Whisk, seu nome e a figura que você escolheu. Eles são criptografados no seu PC antes de sair, e a chave nunca chega até nós.
 - **O que conseguimos ler:** seu e-mail, o idioma, quando você criou e usou a conta pela última vez, cada PC conectado (nome, versão do Windows, app e datas) e o endereço IP de cada entrada. Também vemos o tamanho e a data de cada cópia, e de qual app ela é. Os tempos do Tikko vão em uma cópia por mês.
 - **O que vai na cópia:**
-  - **Flare:** as redes e os avisos que você escolheu, suas opções e os webhooks do Discord. Nunca os logins das redes, os cookies nem o histórico de avisos.
+  - **Flare:** as redes, as páginas e os avisos que você escolheu, suas opções e os webhooks do Discord. Nunca os logins das redes, os cookies nem o histórico de avisos.
   - **Nowbar:** seus perfis e opções, as músicas que você marcou, e a sua própria imagem de capa e a sua logo, se tiverem até 120 KB juntas.
   - **Whisk:** o idioma, a limpeza automática e o limite dela, fechar programas junto e essa lista (nome e pasta de cada programa), o modo jogo (ligado ou não), o aviso de programa travado (ligado ou não), a lista "Nunca tocar" (nome e pasta de cada programa), e a atualização automática. Desde a versão 1.4, também os avisos de cada temperatura e o histórico de uso com o resumo: uso e temperaturas por hora, quanto cada programa liberou, com nome e ícone, e o nome do PC. As pastas dos programas do histórico não saem do PC. O PC é reconhecido por um código embaralhado feito a partir do número da placa-mãe; o número em si não é enviado. Se você desligar o histórico em **Saúde do PC**, ele para de ir.
   - **Tikko:** suas opções, suas metas do dia e os programas que ele conta: nome, pasta, cor, categoria, um ícone pequeno e o tempo em cada um por dia, em uso e ocioso. Entram também os programas que o Tikko acha sozinho desde a versão 1.3, a não ser que você desligue "Guardar todos na conta 7ZONE" em Ajustes, o que também apaga o que já foi. Os nomes dos programas que você parou de contar também vão. A linha do tempo (em que horas você usou cada programa) e as horas em que o PC ficou ligado nunca saem do seu PC. Os tempos de todos os seus PCs são somados. Os tempos de antes de você entrar também vão.
@@ -142,7 +143,8 @@ Todos os apps daqui funcionam sem ela. Se você nunca entrar, nada desta parte �
 ### Flare
 
 - **No seu PC:** seus avisos, webhooks do Discord, histórico de avisos (com trechos de mensagens) e os logins das redes que você conecta. Pasta: `%APPDATA%\VGen Notifier`. Desde a versão 2.16, os webhooks são criptografados. Desde a versão 2.19, os cookies de login também são, pelo Windows, para o seu usuário. A exceção é o Telegram: ele guarda o login no armazenamento da própria página, que **não** é criptografado. Quem usar a sua conta do Windows ainda pode chegar aos seus logins. Nas versões anteriores à 2.19, os cookies de login não são criptografados. Atualizou da 2.15? A cópia de segurança feita nessa atualização ainda tem os webhooks antigos legíveis, até duas cópias mais novas a substituírem.
-- **O que sai:** o Flare abre as redes que você adicionou, com o seu próprio login, para ler as novidades. Se você usa o Discord, cada aviso vai para o webhook que você escolheu, com trechos de mensagens privadas se você ligou esses avisos.
+- **O que sai:** o Flare abre as redes que você adicionou, com o seu próprio login, para ler as novidades. Se você usa o Discord, cada aviso vai para o webhook que você escolheu, com trechos de mensagens privadas se você ligou esses avisos. Desde a versão 2.20, ele também pode vigiar uma página que você colar: abre essa página para comparar o preço ou o texto e guarda a última leitura no seu PC.
+- **Avisos na live (desde a 2.20):** desligado até você ligar. O OBS recebe os avisos do Flare no seu próprio PC, por um link particular, e nada vai para a internet por esse caminho. Quem assiste vê os avisos que você escolheu. Mensagens privadas nunca entram.
 - **O que vem para nós:** com a conta 7ZONE, uma cópia trancada dos seus ajustes vai para o nosso servidor e, com o Enviar feedback, a sua mensagem também, como explicado acima.
 - **Apagar tudo:** desinstale e marque **Apagar também meus ajustes e login**. Desde a versão 2.16, isso inclui as cópias de segurança. A conta 7ZONE é apagada à parte, dentro do app.
 
